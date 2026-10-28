@@ -65,6 +65,14 @@ Native reflow scroll events use that preceding decision even if they arrive
 before a resize notification. Explicit Latest jumps settle immediately, so
 intermediate animation events cannot revoke following during another reflow.
 
+`redactSensitive` owns product-neutral JSON presentation redaction. It clones
+nested values, applies one normalized secret-key rule, masks URL userinfo and
+secret query parameters, and accepts caller-declared sensitive paths. Products
+own copy and field classification. Call it before deriving both summary targets
+and detailed JSON. Original invocation data remains unchanged for authorization
+and execution; redaction is not a permission check or a general free-text secret
+scanner. `JsonInspector` never silently changes its caller's data.
+
 `JsonInspector` reuses the one icon-only `CopyButton` and its clipboard feedback.
 Caller-owned translated copy labels name the control and its tooltip; they do
 not replace icon geometry with text in a square button. Disclosure remains

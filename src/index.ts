@@ -301,3 +301,4 @@ export {
 } from "./feedback/inline-notice.js";
 
 export { SuiteSwitcher, type SuiteSwitcherProduct, type SuiteSwitcherDestination, type SuiteSwitcherProps } from "./navigation/suite-switcher.js";
+export { isSensitiveKey, redactSensitive, type RedactionOptions } from "./data/redact-sensitive.js";

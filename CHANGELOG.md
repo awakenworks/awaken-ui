@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.18.0
+
+- Add pure `redactSensitive` and `isSensitiveKey` presentation helpers for nested
+  JSON, header/camelCase keys, URL credentials and explicit sensitive paths.
+  Callers own translated replacement text; original invocation data is preserved.
+
 - Use the stronger existing accent ink for compact Agent badges, chips and
   status pills so small text remains readable on canvas and muted surfaces.
 
