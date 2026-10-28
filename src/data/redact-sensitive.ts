@@ -12,8 +12,9 @@ export function isSensitiveKey(key: string): boolean {
     .replace(/[^a-zA-Z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "")
     .toLowerCase();
-  return /(^|_)(password|passphrase|authorization|cookie|credentials?|secret|token)$/.test(name)
-    || /(^|_)(api|private|signing|secret)_key$/.test(name);
+  if (/(^|_)(id|ref|reference|count|present|expires_at)$/.test(name)) return false;
+  return /(^|_)(password|passphrase|authorization|cookie|credentials?|secret|token)(_|$)/.test(name)
+    || /(^|_)(api|private|signing|secret)_key(_|$)/.test(name);
 }
 
 export function redactSensitive(value: unknown, options: RedactionOptions = {}): unknown {

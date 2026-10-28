@@ -7,7 +7,7 @@ describe("presentation redaction", () => {
     // value shape, and metadata names. R1 secret-bearing key -> whole value
     // masked; R2 ordinary ids/counts -> exact; R3 every branch -> no mutation.
     for (const key of ["accessToken", "refresh_token", "X-API-Key", "APIKey", "clientSecret",
-      "privateKey", "Authorization", "Proxy-Authorization", "Set-Cookie", "credentials"]) {
+      "privateKey", "secret_value", "accessTokenValue", "AuthorizationHeader", "apiKeyValue", "Authorization", "Proxy-Authorization", "Set-Cookie", "credentials"]) {
       const input = { nested: [{ [key]: { synthetic: "canary" }, credential_id: "ref", token_count: 3 }] };
       const before = JSON.stringify(input);
       expect(isSensitiveKey(key)).toBe(true);
