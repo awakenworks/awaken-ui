@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.18.1
+
+- Keep qualified secret-value names masked while preserving opaque references
+  and count metadata. Publish a fresh archive identity for immutable consumers.
+
 ## 0.18.0
 
 - Add pure `redactSensitive` and `isSensitiveKey` presentation helpers for nested
