@@ -6,7 +6,7 @@ import { cx } from "../internal/cx.js";
 const MARKDOWN_HINT = /[`*_#>|~\n]|\]\(|https?:\/\//;
 const SAFE_URI = /^(?:(?:https?|mailto):|#|\/(?!\/)|[?.]|(?:\.{1,2}\/)|[A-Za-z0-9._~!$&'()*+,;=@%-]+(?:[/?#]|$))/i;
 const TAGS = ["a", "b", "blockquote", "br", "code", "del", "div", "em", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "img", "input", "li", "ol", "p", "pre", "s", "span", "strong", "table", "tbody", "td", "th", "thead", "tr", "ul"];
-const ATTRS = ["alt", "aria-label", "checked", "class", "colspan", "href", "rowspan", "src", "title", "type"];
+const ATTRS = ["alt", "aria-label", "checked", "disabled", "class", "colspan", "href", "rowspan", "src", "title", "type"];
 
 export function hasMarkdown(text: string): boolean {
   return MARKDOWN_HINT.test(text);
@@ -38,14 +38,28 @@ export function renderSafeMarkdown(markdown: string): string {
     return `<img src="${escapeAttribute(safe)}" alt="${escapeAttribute(text)}"${titleAttr}>`;
   };
   const html = marked.parse(markdown, { async: false, gfm: true, renderer });
-  return DOMPurify.sanitize(html, {
+  const fragment = DOMPurify.sanitize(html, {
     ALLOWED_TAGS: TAGS,
     ALLOWED_ATTR: ATTRS,
     ALLOWED_URI_REGEXP: SAFE_URI,
     ALLOW_DATA_ATTR: false,
     FORBID_ATTR: ["onerror", "onload", "onclick", "style", "target"],
     FORBID_TAGS: ["button", "form", "iframe", "object", "script", "style", "svg"],
+    RETURN_DOM_FRAGMENT: true,
   });
+  // These are read-only Markdown states, never task mutation controls. Derive
+  // names from the already sanitized item's own text, excluding nested tasks.
+  for (const checkbox of fragment.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')) {
+    const item = checkbox.closest("li")?.cloneNode(true) as HTMLElement | undefined;
+    item?.querySelectorAll("input, ul, ol").forEach(node => node.remove());
+    const label = item?.textContent?.replace(/\s+/g, " ").trim();
+    if (!label) { checkbox.remove(); continue; }
+    checkbox.disabled = true;
+    checkbox.setAttribute("aria-label", label);
+  }
+  const container = fragment.ownerDocument.createElement("div");
+  container.append(fragment);
+  return container.innerHTML;
 }
 
 export type ChatMarkdownProps = {

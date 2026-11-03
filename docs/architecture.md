@@ -217,6 +217,16 @@ time; it does not authenticate a publisher or prove API behavioral equivalence.
 External asset directories must be deployed immutably for the serving process
 lifetime. Browser startup and recovery remain with each product's frontend.
 
+## Read-only Markdown tasks
+
+The existing Markdown renderer and sanitizer own generated task-list semantics.
+After sanitization, native checkboxes retain their disabled and checked state.
+Each name comes from its own sanitized list-item text, excluding nested lists;
+empty markers expose no unnamed control. Rendering, pointer and keyboard input
+perform no product task mutation. Product-specific interactive task editors
+remain explicit callers with their own command authority, rather than inheriting
+editable controls from model-generated Markdown.
+
 ## Duplication rule
 
 Once a product migrates a responsibility to `@awaken/ui`, its local

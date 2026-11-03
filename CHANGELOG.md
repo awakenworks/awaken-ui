@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.18.2
+
+- Render generated Markdown tasks as disabled native checkbox states named from
+  their own sanitized item text. Nested task names remain independent; blank
+  markers expose no unnamed control. Model output cannot imply a task mutation.
+
 ## 0.18.1
 
 - Keep qualified secret-value names masked while preserving opaque references

@@ -31,6 +31,33 @@ describe("safe chat markdown", () => {
     expect(html).toContain("<strong>safe</strong>");
   });
 
+  it("names checked and unchecked task states without making them editable", async () => {
+    // DT-TASK: GFM unchecked/checked x rich inline content -> own readable
+    // name and native checked state, always disabled. Pointer activation must
+    // not change generated task state or imply a persisted product command.
+    const user = userEvent.setup();
+    render(<ChatMarkdown body={'- [ ] Confirm **delivery** & timing\n- [x] Read `notes` from [Lin](https://example.test)'} copyCodeLabel="Copy" copiedCodeLabel="Copied" copyFailedLabel="Failed" />);
+    const pending = screen.getByRole("checkbox", { name: "Confirm delivery & timing" });
+    const done = screen.getByRole("checkbox", { name: "Read notes from Lin" });
+    expect(pending).toBeDisabled(); expect(pending).not.toBeChecked();
+    expect(done).toBeDisabled(); expect(done).toBeChecked();
+    await user.click(pending); await user.click(done);
+    expect(pending).not.toBeChecked(); expect(done).toBeChecked();
+  });
+
+  it("keeps nested task names independent and omits nameless controls", () => {
+    // DT-NESTED: parent + child tasks -> parent does not absorb child names;
+    // blank task -> no unnamed checkbox. The same sanitizer excludes raw HTML
+    // inputs before semantic enrichment, with no new HTML execution path.
+    const html = renderSafeMarkdown('- [ ] Parent **task**\n  - [x] Child `task`\n\n- [ ] \n\n<input type="checkbox" aria-label="injected" onclick="alert(1)">');
+    const {container} = render(<div dangerouslySetInnerHTML={{__html:html}} />);
+    expect(screen.getByRole("checkbox", { name: "Parent task" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Child task" })).toBeChecked();
+    expect(container.querySelectorAll('input[type="checkbox"]')).toHaveLength(2);
+    expect(screen.queryByRole("checkbox", {name:"injected"})).not.toBeInTheDocument();
+    expect(html).not.toContain("onclick");
+  });
+
   it("adds a localized copy affordance to fenced code", () => {
     render(
       <ChatMarkdown
