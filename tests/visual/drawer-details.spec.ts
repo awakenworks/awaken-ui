@@ -59,7 +59,7 @@ for (const direction of ["ltr", "rtl"] as const) test(`dismissible details retai
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
   const resumed = page.getByRole("dialog", { name: "Retained details" });
   await expect(resumed).toBeVisible(); await expect(resumed).toHaveAttribute("aria-modal", "true");
-  await input.focus(); await page.keyboard.press("Escape");
+  await input.click(); await expect(input).toBeFocused(); await page.keyboard.press("Escape");
   await expect(resumed).toBeHidden(); await expect(opener).toBeFocused();
   await opener.click(); await expect(input).toHaveValue("Unsent detail and command state");
   expect(await page.evaluate(() => window.drawerDetailLifecycle)).toEqual(lifecycle);
