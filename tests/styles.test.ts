@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../src/styles");
 const aggregate = readFileSync(resolve(root, "components.css"), "utf8");
 const core = readFileSync(resolve(root, "components-core.css"), "utf8");
+const overlays = readFileSync(resolve(root, "components-overlays.css"), "utf8");
 const chat = readFileSync(resolve(root, "components-chat.css"), "utf8");
 const forms = readFileSync(resolve(root, "components-forms-data.css"), "utf8");
 const layout = readFileSync(resolve(root, "components-layout-navigation.css"), "utf8");
@@ -39,6 +40,7 @@ describe("shared browser styling", () => {
     expect(aggregate.trim().split(/\r?\n/)).toEqual([
       '@import "./icons.css";',
       '@import "./components-core.css";',
+      '@import "./components-overlays.css";',
       '@import "./components-feedback-identity.css";',
       '@import "./components-chat.css";',
       '@import "./components-forms-data.css";',
@@ -49,10 +51,10 @@ describe("shared browser styling", () => {
 
   it("stabilizes layout only for primary vertical scroll regions", () => {
     expect(core).toMatch(/\.ui-data-grid__scroll\s*\{[^}]*scrollbar-gutter:\s*stable/s);
-    expect(core).toMatch(/\.ui-dialog__body\s*\{[^}]*scrollbar-gutter:\s*stable/s);
+    expect(overlays).toMatch(/\.ui-dialog__body\s*\{[^}]*scrollbar-gutter:\s*stable/s);
     expect(chat).toMatch(/\.ui-chat-list__viewport\s*\{[^}]*scrollbar-gutter:\s*stable/s);
-    expect(`${core}\n${chat}\n${forms}`).not.toContain("scrollbar-width:");
-    expect(`${core}\n${chat}\n${forms}`).not.toContain("::-webkit-scrollbar");
+    expect(`${core}\n${overlays}\n${chat}\n${forms}`).not.toContain("scrollbar-width:");
+    expect(`${core}\n${overlays}\n${chat}\n${forms}`).not.toContain("::-webkit-scrollbar");
   });
 
   it("contains Markdown tables inside narrow chat bubbles without replacing table semantics", () => {

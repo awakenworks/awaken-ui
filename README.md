@@ -123,6 +123,19 @@ The existing mode controls and caller-labelled show/hide action reveal the same
 mounted content. Controlled `mode="describe"` also reveals the rail without
 resetting its retained preference. Products still own modes and every command.
 
+Pass `railWidth={360}` when the assistant needs a fixed reading width. The
+Workbench uses its own container size to dock that rail when it fits and show the
+same retained rail in the original Drawer when it does not. Supply `showRail`
+and `hideRail` labels for explicit opening and closing; Resize, Escape and mode
+changes do not reset caller inputs. Do not add a second assistant for phones.
+
+Drawer's default remains a modal overlay. Set `keepMounted` to retain child
+state while closed; `modal={false}` supports an in-place editor and confines
+Escape to its focused popup. `closeOnOutsidePress={false}` preserves that editor
+while the user works elsewhere. `restoreFocusTo` selects the same caller-owned
+focus destination contract as Dialog. Keep the Drawer mounted if its inputs
+must survive closing.
+
 The icon and event-marker slots are decorative; repeat their meaning in text.
 Before releasing or migrating these primitives, follow the automated and
 manual gates in [docs/accessibility-validation.md](docs/accessibility-validation.md).

@@ -2,12 +2,19 @@ import { X } from "../icons/index.js";
 import {
   forwardRef,
   useId,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
   type HTMLAttributes,
   type ReactNode,
+  type RefObject,
 } from "react";
-import { HeadlessDialog, modalOpenChange } from "../internal/headless/dialog.js";
+import { HeadlessDialog, modalOpenChange, useModalPresentationFocus } from "../internal/headless/dialog.js";
 import { cx } from "../internal/cx.js";
 import { Button } from "../primitives/button.js";
+import { revealFocusTarget } from "../forms/reveal-and-focus.js";
 
 export type DrawerSide = "start" | "end";
 export type DrawerSize = "sm" | "md" | "lg";
@@ -38,9 +45,17 @@ export interface DrawerProps
   readonly titleId?: string;
   readonly closeIcon?: ReactNode;
   readonly classes?: DrawerClasses;
+  /** Keep one child tree and its inputs while closed. */
+  readonly keepMounted?: boolean;
+  readonly modal?: boolean;
+  /** Inline is a non-modal dock; overlay retains the default side panel. */
+  readonly presentation?: "overlay" | "inline";
+  readonly inlineContainer?: HTMLElement | RefObject<HTMLElement | null> | undefined;
+  readonly portalContainer?: HTMLElement | RefObject<HTMLElement | null>;
+  readonly restoreFocusTo?: RefObject<HTMLElement | null>;
 }
 
-/** A modal side panel for detail and management surfaces. */
+/** One side-panel owner for modal overlays, retained non-modal editors and docks. */
 export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
   function Drawer(
     {
@@ -54,6 +69,12 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
       footer,
       onOpenChange,
       open,
+      keepMounted = false,
+      modal = true,
+      presentation = "overlay",
+      inlineContainer,
+      portalContainer,
+      restoreFocusTo,
       side = "end",
       size = "md",
       title,
@@ -65,15 +86,48 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
     const generatedTitleId = useId();
     const titleId = suppliedTitleId ?? generatedTitleId;
     const descriptionId = useId();
+    const popup = useRef<HTMLDivElement | null>(null);
+    const effectiveModal = presentation === "overlay" && modal;
+    // The host, and therefore React's Portal container, never changes. Moving
+    // only this owned DOM host avoids remounting a conversation on resize.
+    const [host] = useState(() => typeof document === "undefined" ? null : document.createElement("div"));
+    useLayoutEffect(() => {
+      if (!host) return;
+      const selected = presentation === "inline" ? inlineContainer : portalContainer;
+      const container = selected && ("current" in selected ? selected.current : selected);
+      const destination = container ?? host.ownerDocument.body;
+      if (host.parentNode === destination) return;
+      host.className = "ui-drawer-host";
+      const focused = host.ownerDocument.activeElement;
+      const retainedFocus = focused instanceof HTMLElement && host.contains(focused) ? focused : null;
+      const preserving = destination as HTMLElement & { moveBefore?: (node: Node, child: Node | null) => void };
+      if (host.isConnected && preserving.moveBefore) preserving.moveBefore(host, null);
+      else destination.appendChild(host);
+      if (retainedFocus?.isConnected && !retainedFocus.closest("[hidden], [inert]")) retainedFocus.focus({ preventScroll: true });
+    }, [host, presentation, inlineContainer, portalContainer]);
+    useEffect(() => () => { host?.remove(); }, [host]);
+    const presentationOrigin = useModalPresentationFocus(open, effectiveModal, popup);
+    const setPopup = useCallback((node: HTMLDivElement | null) => {
+      popup.current = node;
+      if (typeof ref === "function") {
+        const cleanup = (ref as (value: HTMLDivElement | null) => void | (() => void))(node);
+        if (typeof cleanup === "function") return () => { popup.current = null; cleanup(); };
+      } else if (ref) ref.current = node;
+    }, [ref]);
     return (
       <HeadlessDialog.Root
-        disablePointerDismissal={!closeOnOutsidePress}
-        onOpenChange={modalOpenChange(onOpenChange)}
+        disablePointerDismissal={presentation === "inline" || !closeOnOutsidePress}
+        modal={effectiveModal}
+        onOpenChange={modalOpenChange(onOpenChange, {
+          allowsEscape: presentation !== "inline",
+          escapeWithin: !effectiveModal ? popup : undefined,
+        })}
         open={open}
       >
-        <HeadlessDialog.Portal>
-          <HeadlessDialog.Backdrop className={cx("ui-overlay__backdrop", classes?.backdrop)} />
-          <HeadlessDialog.Viewport className={cx("ui-drawer__viewport", classes?.viewport)}>
+        <HeadlessDialog.Portal container={host} keepMounted={keepMounted} className="ui-drawer__portal" data-presentation={presentation}>
+          {effectiveModal ? <HeadlessDialog.Backdrop hidden={!open} className={cx("ui-overlay__backdrop", classes?.backdrop)} /> : null}
+          <HeadlessDialog.Viewport hidden={keepMounted && !open || undefined} data-modal={effectiveModal && open || undefined}
+            data-presentation={presentation} className={cx("ui-drawer__viewport", classes?.viewport)}>
             <HeadlessDialog.Popup
               {...props}
               aria-describedby={description ? descriptionId : undefined}
@@ -81,7 +135,15 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
               className={cx("ui-drawer", classes?.panel, className)}
               data-side={side}
               data-size={size}
-              ref={ref}
+              data-presentation={presentation}
+              hidden={keepMounted && !open || undefined}
+              role={presentation === "inline" ? "region" : "dialog"}
+              aria-modal={presentation === "overlay" ? effectiveModal : undefined}
+              initialFocus={presentation === "inline" ? false : undefined}
+              finalFocus={presentation === "inline" ? false : () => restoreFocusTo
+                ? revealFocusTarget(restoreFocusTo.current, true) ?? null
+                : presentationOrigin.current ? revealFocusTarget(presentationOrigin.current, true) ?? true : true}
+              ref={setPopup}
             >
               <header className={cx("ui-dialog__header", classes?.header)}>
                 <div className="ui-dialog__heading">

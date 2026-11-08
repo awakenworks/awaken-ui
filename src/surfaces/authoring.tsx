@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Drawer } from "../overlays/drawer.js";
 import { cx } from "../internal/cx.js";
 import { Button } from "../primitives/button.js";
 
@@ -169,6 +170,8 @@ export interface DesignWorkbenchProps {
    * Describe always reveals the mounted rail. Later prop changes never reset
    * the user's preference or the caller-owned content. */
   readonly defaultRailCollapsed?: boolean;
+  /** Preferred and minimum dock reading width, in CSS pixels. */
+  readonly railWidth?: number;
   readonly className?: string;
 }
 
@@ -191,9 +194,34 @@ export function DesignWorkbench({
   footer,
   railPosition = "start",
   defaultRailCollapsed = false,
+  railWidth,
   className,
 }: DesignWorkbenchProps) {
   const [railCollapsed, setRailCollapsed] = useState(defaultRailCollapsed);
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  const [compact, setCompact] = useState(false);
+  const railElement = useRef<HTMLDivElement | null>(null);
+  const selectedWidth = railWidth && Number.isFinite(railWidth) && railWidth > 0 ? railWidth : undefined;
+  const railStyle = selectedWidth ? {
+    "--ui-design-rail-width": `${selectedWidth}px`,
+    "--ui-design-rail-min-width": `${selectedWidth}px`,
+  } as CSSProperties : undefined;
+  useLayoutEffect(() => {
+    if (!element) return;
+    const measure = () => {
+      const available = element.getBoundingClientRect().width;
+      if (available <= 0) return;
+      const rootSize = parseFloat(getComputedStyle(element.ownerDocument.documentElement).fontSize) || 16;
+      const minimumRail = selectedWidth ?? (railElement.current
+        ? parseFloat(getComputedStyle(railElement.current).minInlineSize) || 16 * rootSize : 16 * rootSize);
+      const gap = parseFloat(getComputedStyle(element).columnGap) || 0;
+      setCompact(available < minimumRail + 25 * rootSize + gap);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element, selectedWidth]);
   const hasTest = test !== undefined && Boolean(labels.test && labels.testPanel);
   const activeMode = mode === "test" && !hasTest ? "design" : mode;
   // A product can open Describe after a repair/test request. Derive its visible
@@ -205,6 +233,9 @@ export function DesignWorkbench({
   return (
     <div
       className={cx("ui-design-workbench", className)}
+      ref={setElement}
+      style={railStyle}
+      data-compact={compact || undefined}
       data-mode={activeMode}
       data-rail-position={railPosition}
       data-rail-collapsed={collapsed || undefined}
@@ -235,14 +266,25 @@ export function DesignWorkbench({
           variant="ghost"
         >{collapsed ? labels.showRail : labels.hideRail}</Button> : null}
       </div>
-      <section
-        aria-label={labels.rail}
-        className="ui-design-workbench__pane ui-design-workbench__rail"
+      <Drawer
+        open={!collapsed}
+        keepMounted
+        presentation={compact ? "overlay" : "inline"}
+        inlineContainer={element ?? undefined}
+        ref={railElement}
+        title={labels.rail}
+        closeLabel={labels.hideRail ?? labels.design}
+        side={railPosition}
+        className="ui-design-workbench__rail"
+        classes={{ header: "ui-design-workbench__rail-header", body: "ui-design-workbench__rail-body" }}
+        style={railStyle}
         data-design-pane="describe"
-        hidden={collapsed}
-      >
-        {rail}
-      </section>
+        onOpenChange={(open) => {
+          if (open) { setRailCollapsed(false); return; }
+          setRailCollapsed(true);
+          if (activeMode === "describe") onModeChange("design");
+        }}
+      >{rail}</Drawer>
       <section
         aria-label={labels.editor}
         className="ui-design-workbench__pane ui-design-workbench__editor"

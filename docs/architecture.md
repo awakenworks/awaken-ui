@@ -128,10 +128,22 @@ default-input changes do not override the user's choice. Controlled Describe
 reveals the same rail without changing its retained preference; collapse uses
 native hidden semantics without discarding inputs, conversations or test state.
 The product still owns mode selection, availability and all command effects.
-On narrow screens an expanded conversation stays visible above the selected
-main pane through Design, Test and Review. The same explicit rail toggle can
-collapse it at every viewport; changing a main view never silently hides a
-conversation that the user left open. Native page scrolling remains unbounded.
+Workbench observes its actual available inline size, rather than assuming the
+browser viewport equals the editor width. A caller may select one rail reading
+width; when that rail and the main editor cannot fit, the original Drawer owns
+the narrow-screen modal presentation. The rail remains one mounted component
+across collapse, mode changes and resize. Drawer keeps one stable portal host
+and moves that host between its inline slot and overlay destination, so a
+container change cannot recreate a conversation or discard an uncontrolled draft.
+The same headless owner handles modal focus, dismissal and restoration; products
+must not attach a second assistant, focus trap or Escape listener.
+
+Drawer defaults to its existing modal overlay. Optional `modal={false}` keeps a
+non-modal retained editor operable without blocking background controls; Escape
+then belongs only to the focused popup. Inline presentation is non-modal and
+ignores Escape/outside dismissal. `keepMounted` retains the same children while
+closed, with native hidden semantics. These options own transient presentation
+only; draft scopes, API state, permissions and commands stay with the caller.
 
 ## Optional internationalization engine
 

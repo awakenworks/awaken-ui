@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { AuthoringGuide, AuthoringHeader, DesignWorkbench } from "../src/index.js";
@@ -115,7 +115,7 @@ describe("authoring chrome", () => {
       rail={<input aria-label="Message" defaultValue="Unsent" />} editor={<p>Editor</p>} review={<p>Changes</p>} />);
     expect(screen.queryByRole("button", { name: "Test" })).not.toBeInTheDocument();
     expect(container.firstElementChild).toHaveAttribute("data-mode", "design");
-    fireEvent.click(screen.getByRole("button", { name: "Hide assistant" }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Mode" })).getByRole("button", { name: "Hide assistant" }));
     expect(container.firstElementChild).toHaveAttribute("data-rail-collapsed", "true");
     fireEvent.click(screen.getByRole("button", { name: "Show assistant" }));
     expect(screen.getByRole("textbox", { name: "Message" })).toHaveValue("Unsent");
@@ -148,7 +148,7 @@ describe("authoring chrome", () => {
     await user.keyboard("{Enter}");
     const message = screen.getByRole("textbox", { name: "Message" });
     await user.type(message, " kept");
-    await user.click(screen.getByRole("button", { name: "Hide assistant" }));
+    await user.click(within(screen.getByRole("group", { name: "Mode" })).getByRole("button", { name: "Hide assistant" }));
     expect(toggle).toHaveFocus();
     rerender(<DesignWorkbench {...props} defaultRailCollapsed={false} mode={mode} />);
     expect(rail).toHaveAttribute("hidden");
@@ -178,13 +178,13 @@ describe("authoring chrome", () => {
       test: <p>Run</p>, review: <p>Changes</p>,
     };
     const { container, rerender } = render(<DesignWorkbench {...props} mode={mode} />);
-    fireEvent.click(screen.getByRole("button", { name: "Hide assistant" }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Mode" })).getByRole("button", { name: "Hide assistant" }));
     expect(container.firstElementChild).toHaveAttribute("data-rail-collapsed", "true");
     rerender(<DesignWorkbench {...props} mode="describe" />);
     expect(container.firstElementChild).not.toHaveAttribute("data-rail-collapsed");
-    expect(screen.getByRole("button", { name: "Hide assistant" })).toHaveAttribute("aria-expanded", "true");
+    expect(within(screen.getByRole("group", { name: "Mode" })).getByRole("button", { name: "Hide assistant" })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("textbox", { name: "Message" })).toHaveValue("Unsent request");
-    fireEvent.click(screen.getByRole("button", { name: "Hide assistant" }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Mode" })).getByRole("button", { name: "Hide assistant" }));
     expect(props.onModeChange).toHaveBeenCalledExactlyOnceWith("design");
     rerender(<DesignWorkbench {...props} mode="design" />);
     expect(container.firstElementChild).toHaveAttribute("data-rail-collapsed", "true");

@@ -1,0 +1,76 @@
+import { useEffect, useRef, useState } from "react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { Drawer } from "../src/index.js";
+
+describe("retained Drawer", () => {
+  it("retains one child and its draft through inline, overlay, close and reopen", async () => {
+    // DT-DRAWER R1 inline -> modal overlay -> closed -> inline keeps the same
+    // React child and uncontrolled input; R2 host placement changes only DOM,
+    // never mounts another transport/effect instance. Default modal tests stay
+    // owned by dialog.test; this is the additive retained presentation case.
+    const mounted = vi.fn(); const unmounted = vi.fn();
+    function Content() {
+      useEffect(() => { mounted(); return unmounted; }, []);
+      return <input aria-label="Retained draft" defaultValue="Original" />;
+    }
+    const slot = document.createElement("div"); document.body.append(slot);
+    const props = { title: "Retained editor", closeLabel: "Close editor", keepMounted: true,
+      onOpenChange: vi.fn(), inlineContainer: slot, children: <Content /> };
+    const view = render(<Drawer {...props} open presentation="inline" />);
+    const input = screen.getByLabelText("Retained draft");
+    await userEvent.type(input, " changed");
+    expect(slot).toContainElement(input);
+    view.rerender(<Drawer {...props} open presentation="overlay" />);
+    expect(slot).not.toContainElement(input);
+    expect(screen.getByLabelText("Retained draft")).toBe(input);
+    view.rerender(<Drawer {...props} open={false} presentation="overlay" />);
+    expect(screen.queryByRole("textbox", { name: "Retained draft" })).not.toBeInTheDocument();
+    view.rerender(<Drawer {...props} open presentation="inline" />);
+    expect(slot).toContainElement(input);
+    expect(screen.getByLabelText("Retained draft")).toHaveValue("Original changed");
+    expect(mounted).toHaveBeenCalledTimes(1); expect(unmounted).not.toHaveBeenCalled();
+    view.unmount(); slot.remove(); expect(unmounted).toHaveBeenCalledTimes(1);
+  });
+
+  it("confines non-modal Escape to its focused popup and restores the exact opener", async () => {
+    // DT-DRAWER R3 nonmodal + outside focus/Escape -> leave editor open, no
+    // focus steal; R4 popup focus/Escape -> one close and original opener;
+    // R5 reopening retains the exact node/draft. No product keyboard listener.
+    function Example() {
+      const [open, setOpen] = useState(false);
+      const opener = useRef<HTMLButtonElement>(null);
+      return <><button ref={opener} onClick={() => setOpen(true)}>Open retained editor</button>
+        <input aria-label="Other page field" />
+        <Drawer open={open} onOpenChange={setOpen} title="Local editor" closeLabel="Close local editor"
+          modal={false} keepMounted closeOnOutsidePress={false} restoreFocusTo={opener}>
+          <input aria-label="Editor value" defaultValue="Unsent" />
+        </Drawer></>;
+    }
+    const user = userEvent.setup(); render(<Example />);
+    const opener = screen.getByRole("button", { name: "Open retained editor" });
+    await user.click(opener);
+    const input = screen.getByLabelText("Editor value"); await user.type(input, " draft");
+    const outside = screen.getByLabelText("Other page field"); await user.click(outside);
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: "Local editor" })).toBeVisible(); expect(outside).toHaveFocus();
+    await user.click(input); await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Local editor" })).not.toBeInTheDocument());
+    await waitFor(() => expect(opener).toHaveFocus());
+    await user.click(opener); expect(screen.getByLabelText("Editor value")).toBe(input);
+    expect(input).toHaveValue("Unsent draft");
+  });
+
+  it("does not trap desktop inline focus or treat Escape as collapse", async () => {
+    // DT-DRAWER R6 inline dock + Tab/outside focus/Escape -> no dismissal or
+    // background inert behavior. The explicit close control remains an action.
+    const change = vi.fn(); const user = userEvent.setup();
+    render(<><Drawer open presentation="inline" onOpenChange={change} title="Dock" closeLabel="Close dock"><input aria-label="Dock input" /></Drawer><input aria-label="Main input" /></>);
+    await user.click(screen.getByLabelText("Dock input")); await user.keyboard("{Escape}");
+    await user.click(screen.getByLabelText("Main input")); expect(screen.getByLabelText("Main input")).toHaveFocus();
+    expect(change).not.toHaveBeenCalled();
+    await user.click(within(screen.getByRole("region", { name: "Dock" })).getByRole("button", { name: "Close dock" }));
+    expect(change).toHaveBeenCalledExactlyOnceWith(false);
+  });
+});

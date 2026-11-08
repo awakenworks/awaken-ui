@@ -1,13 +1,18 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 // Cause/effect decision table:
 // W1 desktop + long editor scroll -> controls and assistant remain in view;
 // W2 tall assistant + focus last input -> only its bounded rail scrolls;
 // W3 collapse/reopen or Test/Design -> uncontrolled drafts remain unchanged;
-// W4 mobile LTR/RTL -> retained conversation plus selected main view, ordinary
-// page scroll and no overflow. Only explicit collapse hides the conversation.
+// W4 compact LTR/RTL -> original modal Drawer retains the one conversation,
+// traps focus, closes with Escape and restores its opener without losing drafts.
 // W5 collapsed rail + product-controlled Describe -> visible assistant, same
 // draft; hide from Describe -> Design, not an empty conversation viewport.
+
+async function closeAssistant(page: Page) {
+  await page.getByRole("dialog", { name: "Design assistant" }).getByRole("button", { name: "Hide assistant" }).click();
+}
+
 for (const direction of ["ltr", "rtl"]) {
   for (const width of [320, 1280]) for (const side of ["start", "end"]) {
     test(`initially collapsed ${side} rail gives ${width}px ${direction} editing the full width`, async ({ page }) => {
@@ -38,7 +43,8 @@ for (const direction of ["ltr", "rtl"]) {
       // Value, visibility and reflow remain UI behavior, not a product command.
       await expect(page.getByLabel("Assistant message")).toBeVisible();
       await page.getByLabel("Assistant message").fill("retained optional request");
-      await modes.getByRole("button", { name: "Design", exact: true }).click();
+      if (width < 640) await closeAssistant(page);
+      else await modes.getByRole("button", { name: "Design", exact: true }).click();
       await expect(page.getByLabel("Design field 1", { exact: true })).toHaveValue("focused manual draft");
       if (width >= 640) {
         const hide = modes.getByRole("button", { name: "Hide assistant" });
@@ -89,30 +95,31 @@ for (const direction of ["ltr", "rtl"]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
-  test(`mobile ${direction} workbench keeps one unbounded page pane`, async ({ page }) => {
+  test(`mobile ${direction} workbench keeps one retained assistant in the original Drawer`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto("/workbench");
+    await page.goto("/workbench?rail=collapsed");
     await page.evaluate((dir) => { document.documentElement.dir = dir; }, direction);
     await page.getByLabel("Design field 1", { exact: true }).fill("retained mobile configuration");
-    await page.getByRole("button", { name: "Request assistance" }).click();
-    const rail = page.getByRole("region", { name: "Design assistant" });
-    await expect(rail).toHaveCSS("position", "static");
-    await expect(rail).toHaveCSS("max-height", "none");
-    await expect(page.getByRole("region", { name: "Structured design" })).toBeHidden();
+    const opener = page.getByRole("button", { name: "Request assistance" });
+    await opener.click();
+    const dialog = page.getByRole("dialog", { name: "Design assistant" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute("aria-modal", "true");
     await page.getByLabel("Assistant message").fill("mobile draft");
-    await page.getByRole("button", { name: "Review", exact: true }).click();
-    await expect(rail).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+    const modes = page.getByRole("group", { name: "Design modes" });
+    await modes.getByRole("button", { name: "Review", exact: true }).click();
     await expect(page.getByRole("region", { name: "Review workspace" })).toBeVisible();
-    await page.getByRole("button", { name: "Hide assistant", exact: true }).click();
-    await expect(rail).toBeHidden();
-    await page.getByRole("button", { name: "Show assistant", exact: true }).click();
-    await page.getByRole("button", { name: "Test", exact: true }).click();
-    await expect(rail).toBeVisible();
-    await page.getByLabel("Test input").fill("retained mobile test");
-    await page.getByRole("button", { name: "Design", exact: true }).click();
-    await expect(page.getByLabel("Design field 1", { exact: true })).toHaveValue("retained mobile configuration");
+    await modes.getByRole("button", { name: "Show assistant" }).click();
     await expect(page.getByLabel("Assistant message")).toHaveValue("mobile draft");
-    await page.getByRole("button", { name: "Describe", exact: true }).click();
+    await closeAssistant(page);
+    await modes.getByRole("button", { name: "Test", exact: true }).click();
+    await page.getByLabel("Test input").fill("retained mobile test");
+    await modes.getByRole("button", { name: "Design", exact: true }).click();
+    await expect(page.getByLabel("Design field 1", { exact: true })).toHaveValue("retained mobile configuration");
+    await modes.getByRole("button", { name: "Describe", exact: true }).click();
     await expect(page.getByLabel("Assistant message")).toHaveValue("mobile draft");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
@@ -138,9 +145,62 @@ test("a hidden composer reflows its retained draft on reveal and viewport change
   await expect(input).toBeVisible();
   await page.setViewportSize({ width: 360, height: 800 });
   await page.locator("html").evaluate(node => { node.setAttribute("dir", "rtl"); });
-  await modes.getByRole("button", { name: "Describe", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Design assistant" })).toBeVisible();
   await expect(input).toHaveValue(value);
   await input.fill("مسودة محفوظة\n".repeat(4));
   expect(await input.evaluate(node => node.clientHeight)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+
+for (const direction of ["ltr", "rtl"] as const) test(`actual resize retains one rail and moves focus only for the ${direction} modal presentation`, async ({ page }) => {
+  // DT-RESPONSIVE R1 container fits 360px rail + editor -> docked, free focus;
+  // R2 actual browser resize cannot fit -> same child/DOM/draft in modal Drawer;
+  // R3 Tab remains inside; R4 wider resize -> same child docked, no trap;
+  // R5 collapse/reopen -> values and mount counters stay unchanged. No second
+  // conversation/controller or fake CSS geometry can satisfy these assertions.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/workbench?width=360");
+  await page.evaluate(dir => { document.documentElement.dir = dir; }, direction);
+  const dock = page.getByRole("region", { name: "Design assistant" });
+  await expect(dock).toBeVisible();
+  expect(Math.round((await dock.boundingBox())!.width)).toBe(360);
+  await page.getByLabel("Assistant note").fill("uncontrolled assistant draft");
+  await page.getByLabel("Design field 1", { exact: true }).fill("retained editor draft");
+  const lifecycle = await page.evaluate(() => window.workbenchRailLifecycle);
+  expect(lifecycle!.mounts).toBeGreaterThan(0);
+  await page.setViewportSize({ width: 720, height: 844 });
+  const dialog = page.getByRole("dialog", { name: "Design assistant" });
+  await expect(dialog).toBeVisible();
+  await expect.poll(() => dialog.evaluate(node => node.contains(document.activeElement))).toBe(true);
+  await expect(page.getByLabel("Assistant note")).toHaveValue("uncontrolled assistant draft");
+  for (let index = 0; index < 6; index++) {
+    await page.keyboard.press("Tab");
+    await expect.poll(() => dialog.evaluate(node => node.contains(document.activeElement))).toBe(true);
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(dock).toBeVisible();
+  await expect(page.getByLabel("Assistant note")).toHaveValue("uncontrolled assistant draft");
+  await page.getByLabel("Design field 1", { exact: true }).focus();
+  await page.keyboard.press("Escape"); await expect(dock).toBeVisible();
+  const modes = page.getByRole("group", { name: "Design modes" });
+  await modes.getByRole("button", { name: "Hide assistant" }).click();
+  await modes.getByRole("button", { name: "Show assistant" }).click();
+  await expect(page.getByLabel("Assistant note")).toHaveValue("uncontrolled assistant draft");
+  await expect(page.getByLabel("Design field 1", { exact: true })).toHaveValue("retained editor draft");
+  expect(await page.evaluate(() => window.workbenchRailLifecycle)).toEqual(lifecycle);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("a constrained editor uses the same Drawer even on a wide browser", async ({ page }) => {
+  // DT-RESPONSIVE R6 viewport wide but actual editor container too narrow ->
+  // original modal Drawer, not an overflowing 360px split or another assistant.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/workbench?width=360&container=744&rail=collapsed");
+  const workbench = page.locator(".ui-design-workbench");
+  await expect(workbench).toHaveAttribute("data-compact", "true");
+  await page.getByRole("button", { name: "Request assistance" }).click();
+  await expect(page.getByRole("dialog", { name: "Design assistant" })).toBeVisible();
+  expect(await page.getByLabel("Assistant note").count()).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
