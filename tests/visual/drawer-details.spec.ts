@@ -37,6 +37,10 @@ for (const direction of ["ltr", "rtl"] as const) test(`dismissible details retai
   const confirmation = page.getByRole("alertdialog", { name: "Review detail change?" });
   await expect(confirmation).toBeVisible();
   await expect(confirmation.getByRole("button", { name: "Keep editing", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(confirmation).toHaveCount(0); await expect(inline).toBeVisible();
+  await page.getByRole("button", { name: "Review change", exact: true }).click();
+  await expect(confirmation.getByRole("button", { name: "Keep editing", exact: true })).toBeFocused();
   // DD7 a higher confirmation already owns focus while the lower dock becomes
   // modal: resize must not hide it, steal focus or replace the return origin.
   for (const width of [390, 1280, 390]) {
@@ -49,8 +53,9 @@ for (const direction of ["ltr", "rtl"] as const) test(`dismissible details retai
   await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
   await expect(confirmation).toBeVisible();
   await expect(page.locator(".ui-drawer")).not.toHaveAttribute("aria-modal");
-  await confirmation.getByRole("button", { name: "Keep editing", exact: true }).focus();
-  await page.keyboard.press("Escape");
+  // A real pointer click must reach the upper decision: a visually lower
+  // retained host cannot intercept it after being moved to document.body.
+  await confirmation.getByRole("button", { name: "Keep editing", exact: true }).click();
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
   const resumed = page.getByRole("dialog", { name: "Retained details" });
   await expect(resumed).toBeVisible(); await expect(resumed).toHaveAttribute("aria-modal", "true");

@@ -160,3 +160,5 @@
 .ui-drawer__viewport[data-presentation="inline"] { display: contents; }
 .ui-drawer[data-presentation="inline"] { width: auto; height: auto; max-height: none; box-shadow: none; border-radius: var(--ui-radius-surface); }
 .ui-drawer__viewport[hidden], .ui-drawer[hidden] { display: none; }
+.ui-drawer__viewport[data-modal-suspended] { z-index: calc(var(--ui-z-overlay) - 1); }
+.ui-drawer__viewport[data-modal-suspended] > .ui-drawer { pointer-events: none; }

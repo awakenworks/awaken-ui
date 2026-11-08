@@ -155,6 +155,9 @@ Closed and non-requested-modal drawers have no boundary subscription. It never
 records the higher popup as a lower return destination.
 The same engine resumes the lower modal after confirmation closes. This is a
 subscription to the existing focus/DOM boundary, not another modal-stack registry.
+The same suspended presentation sits below the existing overlay layer and cannot
+intercept pointer actions aimed at the higher modal. Moving its stable host does
+not promote it over a confirmation through document order.
 Queued confirmations are composed beside their caller content, so the engine's
 structural nested state alone cannot describe this peer boundary. The adapter
 does not duplicate that engine: only an already-open presentation transition

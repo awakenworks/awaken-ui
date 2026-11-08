@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.19.2
+
+- Keep a yielded responsive popup below the existing overlay layer and disable
+  its pointer hit area, so it cannot cover or intercept a higher confirmation
+  after its retained host moves to the document overlay destination.
+
 ## 0.19.1
 
 - Keep a higher modal confirmation authoritative when an open dock changes to

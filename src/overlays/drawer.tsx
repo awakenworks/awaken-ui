@@ -134,7 +134,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
       >
         <HeadlessDialog.Portal container={host} keepMounted={keepMounted} className="ui-drawer__portal" data-presentation={presentation}>
           {effectiveModal ? <HeadlessDialog.Backdrop hidden={!open} className={cx("ui-overlay__backdrop", classes?.backdrop)} /> : null}
-          <HeadlessDialog.Viewport hidden={keepMounted && !open || undefined} data-modal={effectiveModal && open || undefined}
+          <HeadlessDialog.Viewport hidden={keepMounted && !open || undefined} data-modal={effectiveModal && open || undefined} data-modal-suspended={suspendedModal || undefined}
             data-presentation={presentation} className={cx("ui-drawer__viewport", classes?.viewport)}>
             <HeadlessDialog.Popup
               {...props}
