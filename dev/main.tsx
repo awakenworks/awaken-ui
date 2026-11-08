@@ -1,6 +1,7 @@
 import { BrandGallery } from "./brand-gallery.js";
 import { ChatGallery } from "./chat-gallery.js";
 import { DesignWorkbenchGallery } from "./design-workbench-gallery.js";
+import { DrawerDetailsGallery } from "./drawer-details-gallery.js";
 import { StrictMode, useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -477,7 +478,7 @@ createRoot(document.getElementById("root")!).render(
       regionLabel="Notifications"
     >
       <ConfirmProvider>
-        {window.location.pathname === "/workbench" ? <DesignWorkbenchGallery /> : window.location.pathname === "/chat" ? <ChatGallery /> : <Gallery />}
+        {window.location.pathname === "/drawer-details" ? <DrawerDetailsGallery /> : window.location.pathname === "/workbench" ? <DesignWorkbenchGallery /> : window.location.pathname === "/chat" ? <ChatGallery /> : <Gallery />}
       </ConfirmProvider>
     </ToastProvider>
   </StrictMode>,

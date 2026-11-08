@@ -140,8 +140,14 @@ must not attach a second assistant, focus trap or Escape listener.
 
 Drawer defaults to its existing modal overlay. Optional `modal={false}` keeps a
 non-modal retained editor operable without blocking background controls; Escape
-then belongs only to the focused popup. Inline presentation is non-modal and
-ignores Escape/outside dismissal. `keepMounted` retains the same children while
+then belongs only to the focused popup. Inline presentation defaults to a
+persistent non-modal dock that ignores Escape/outside dismissal. An explicit
+`inlineBehavior="dismissible"` uses the same headless owner for focus entry,
+scoped Escape and the caller's return-focus ref, while keeping background work
+interactive. It changes neither the portal nor the mounted children when the
+presentation becomes an overlay. Nested confirmations retain their own Escape;
+products do not add a document listener or manual restoration effect.
+`keepMounted` retains the same children while
 closed, with native hidden semantics. These options own transient presentation
 only; draft scopes, API state, permissions and commands stay with the caller.
 

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.19.0
+
+- Let a retained Drawer opt into dismissible inline details. The same popup
+  owns focus entry, scoped Escape and explicit return focus across responsive
+  inline/overlay changes, preserving drafts and child controllers. Persistent
+  editor rails retain their existing default behavior.
+- Keep a closed retained inline popup hidden even when its viewport uses the
+  inline layout recipe; presentation changes never reveal closed content.
+
 ## 0.18.2
 
 - Render generated Markdown tasks as disabled native checkbox states named from

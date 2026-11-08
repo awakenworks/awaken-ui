@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Drawer } from "../src/index.js";
+import { ConfirmProvider, Drawer, useConfirm } from "../src/index.js";
 
 describe("retained Drawer", () => {
   it("retains one child and its draft through inline, overlay, close and reopen", async () => {
@@ -72,5 +72,64 @@ describe("retained Drawer", () => {
     expect(change).not.toHaveBeenCalled();
     await user.click(within(screen.getByRole("region", { name: "Dock" })).getByRole("button", { name: "Close dock" }));
     expect(change).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
+  it("uses the original scoped dismissal and return owner for optional inline details", async () => {
+    // DT-DRAWER R7 dismissible inline -> focus inside, no modal/background
+    // trap; R8 outside Escape -> no close; R9 inside Escape -> one close and
+    // exact caller opener. R6 above still owns the default persistent behavior.
+    function Example() {
+      const [open, setOpen] = useState(false);
+      const opener = useRef<HTMLButtonElement>(null);
+      return <><button ref={opener} onClick={() => setOpen(true)}>Open detail</button><input aria-label="Outside detail" />
+        <Drawer open={open} onOpenChange={setOpen} presentation="inline" inlineBehavior="dismissible" keepMounted
+          title="Inline detail" closeLabel="Close detail" restoreFocusTo={opener}><input aria-label="Detail draft" defaultValue="Retained" /></Drawer></>;
+    }
+    const user = userEvent.setup(); render(<Example />);
+    const opener = screen.getByRole("button", { name: "Open detail" });
+    await user.click(opener);
+    const detail = screen.getByRole("region", { name: "Inline detail" });
+    await waitFor(() => expect(detail).toContainElement(document.activeElement as HTMLElement));
+    const outside = screen.getByLabelText("Outside detail"); await user.click(outside);
+    await user.keyboard("{Escape}"); expect(detail).toBeVisible(); expect(outside).toHaveFocus();
+    await user.click(screen.getByLabelText("Detail draft")); await user.keyboard("{Escape}");
+    await waitFor(() => expect(detail).not.toBeVisible());
+    await waitFor(() => expect(opener).toHaveFocus());
+  });
+
+  it("resolves a changed explicit return target only when inline details close", async () => {
+    // DT-DRAWER R10 removed opener -> caller-selected stable fallback; R11
+    // declined close -> retained popup/draft, with no premature focus return.
+    const user = userEvent.setup();
+    const opener = document.createElement("button"); document.body.append(opener);
+    const fallback = document.createElement("h1"); fallback.tabIndex = -1; document.body.append(fallback);
+    const target = { get current() { return opener.isConnected ? opener : fallback; } };
+    const change = vi.fn(() => false);
+    const props = { title: "Fenced detail", closeLabel: "Close fenced detail", presentation: "inline" as const, inlineBehavior: "dismissible" as const,
+      restoreFocusTo: target, onOpenChange: change, children: <input aria-label="Fenced draft" /> };
+    const view = render(<Drawer {...props} open />);
+    const input = screen.getByLabelText("Fenced draft"); await user.type(input, "unsent"); opener.remove();
+    await user.keyboard("{Escape}"); expect(change).toHaveBeenCalledOnce();
+    expect(input).toBeVisible(); expect(input).toHaveFocus(); expect(input).toHaveValue("unsent");
+    view.rerender(<Drawer {...props} onOpenChange={() => undefined} open={false} />);
+    await waitFor(() => expect(fallback).toHaveFocus());
+    view.unmount(); fallback.remove();
+  });
+
+  it("leaves a nested confirmation's Escape with its own popup", async () => {
+    // DT-DRAWER R12 a focused nested confirmation -> only that popup closes;
+    // the retained detail remains open and keeps its child/draft instance.
+    function Content() {
+      const confirm = useConfirm();
+      return <button onClick={() => void confirm({ title: "Confirm detail", confirmLabel: "Proceed", cancelLabel: "Keep" })}>Open inner confirmation</button>;
+    }
+    const change = vi.fn(); const user = userEvent.setup();
+    render(<ConfirmProvider><Drawer open onOpenChange={change} presentation="inline" inlineBehavior="dismissible" title="Outer detail" closeLabel="Close outer"><Content /></Drawer></ConfirmProvider>);
+    await user.click(screen.getByRole("button", { name: "Open inner confirmation" }));
+    expect(screen.getByRole("alertdialog", { name: "Confirm detail" })).toBeVisible();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(screen.getByRole("region", { name: "Outer detail" })).toBeVisible();
+    expect(change).not.toHaveBeenCalled();
   });
 });

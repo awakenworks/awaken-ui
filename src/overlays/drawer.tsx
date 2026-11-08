@@ -50,6 +50,9 @@ export interface DrawerProps
   readonly modal?: boolean;
   /** Inline is a non-modal dock; overlay retains the default side panel. */
   readonly presentation?: "overlay" | "inline";
+  /** Persistent docks keep page focus. Dismissible details use this same
+   * engine's focus entry, popup-scoped Escape and explicit return target. */
+  readonly inlineBehavior?: "persistent" | "dismissible";
   readonly inlineContainer?: HTMLElement | RefObject<HTMLElement | null> | undefined;
   readonly portalContainer?: HTMLElement | RefObject<HTMLElement | null>;
   readonly restoreFocusTo?: RefObject<HTMLElement | null>;
@@ -72,6 +75,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
       keepMounted = false,
       modal = true,
       presentation = "overlay",
+      inlineBehavior = "persistent",
       inlineContainer,
       portalContainer,
       restoreFocusTo,
@@ -88,6 +92,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
     const descriptionId = useId();
     const popup = useRef<HTMLDivElement | null>(null);
     const effectiveModal = presentation === "overlay" && modal;
+    const persistentInline = presentation === "inline" && inlineBehavior === "persistent";
     // The host, and therefore React's Portal container, never changes. Moving
     // only this owned DOM host avoids remounting a conversation on resize.
     const [host] = useState(() => typeof document === "undefined" ? null : document.createElement("div"));
@@ -119,7 +124,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
         disablePointerDismissal={presentation === "inline" || !closeOnOutsidePress}
         modal={effectiveModal}
         onOpenChange={modalOpenChange(onOpenChange, {
-          allowsEscape: presentation !== "inline",
+          allowsEscape: !persistentInline,
           escapeWithin: !effectiveModal ? popup : undefined,
         })}
         open={open}
@@ -139,8 +144,8 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
               hidden={keepMounted && !open || undefined}
               role={presentation === "inline" ? "region" : "dialog"}
               aria-modal={presentation === "overlay" ? effectiveModal : undefined}
-              initialFocus={presentation === "inline" ? false : undefined}
-              finalFocus={presentation === "inline" ? false : () => restoreFocusTo
+              initialFocus={persistentInline ? false : undefined}
+              finalFocus={persistentInline ? false : () => restoreFocusTo
                 ? revealFocusTarget(restoreFocusTo.current, true) ?? null
                 : presentationOrigin.current ? revealFocusTarget(presentationOrigin.current, true) ?? true : true}
               ref={setPopup}

@@ -136,6 +136,13 @@ while the user works elsewhere. `restoreFocusTo` selects the same caller-owned
 focus destination contract as Dialog. Keep the Drawer mounted if its inputs
 must survive closing.
 
+For dismissible details that dock on a wide page, use
+`presentation="inline" inlineBehavior="dismissible"` with the same
+`restoreFocusTo` ref. It focuses the detail and closes on Escape while focus is
+inside; background focus stays independent. Change only `presentation` to
+`"overlay"` for a narrow viewport and keep the Drawer mounted. The default
+inline behavior remains a persistent editor rail.
+
 The icon and event-marker slots are decorative; repeat their meaning in text.
 Before releasing or migrating these primitives, follow the automated and
 manual gates in [docs/accessibility-validation.md](docs/accessibility-validation.md).

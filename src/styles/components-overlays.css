@@ -157,6 +157,6 @@
 .ui-drawer-host, .ui-drawer__portal { display: contents; }
 .ui-drawer__viewport:not([data-modal]) { pointer-events: none; }
 .ui-drawer__viewport:not([data-modal]) > .ui-drawer { pointer-events: auto; }
-.ui-drawer__viewport[hidden] { display: none; }
 .ui-drawer__viewport[data-presentation="inline"] { display: contents; }
 .ui-drawer[data-presentation="inline"] { width: auto; height: auto; max-height: none; box-shadow: none; border-radius: var(--ui-radius-surface); }
+.ui-drawer__viewport[hidden], .ui-drawer[hidden] { display: none; }
