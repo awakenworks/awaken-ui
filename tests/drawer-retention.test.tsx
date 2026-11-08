@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { ConfirmProvider, Drawer, useConfirm } from "../src/index.js";
+import { AlertDialog, ConfirmProvider, Drawer, useConfirm } from "../src/index.js";
 
 describe("retained Drawer", () => {
   it("retains one child and its draft through inline, overlay, close and reopen", async () => {
@@ -124,12 +124,62 @@ describe("retained Drawer", () => {
       return <button onClick={() => void confirm({ title: "Confirm detail", confirmLabel: "Proceed", cancelLabel: "Keep" })}>Open inner confirmation</button>;
     }
     const change = vi.fn(); const user = userEvent.setup();
-    render(<ConfirmProvider><Drawer open onOpenChange={change} presentation="inline" inlineBehavior="dismissible" title="Outer detail" closeLabel="Close outer"><Content /></Drawer></ConfirmProvider>);
+    const view = render(<ConfirmProvider><Drawer open keepMounted onOpenChange={change} presentation="inline" inlineBehavior="dismissible" title="Outer detail" closeLabel="Close outer"><Content /></Drawer></ConfirmProvider>);
     await user.click(screen.getByRole("button", { name: "Open inner confirmation" }));
     expect(screen.getByRole("alertdialog", { name: "Confirm detail" })).toBeVisible();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Keep" })).toHaveFocus());
+    view.rerender(<ConfirmProvider><Drawer open keepMounted onOpenChange={change} presentation="overlay" inlineBehavior="dismissible" title="Outer detail" closeLabel="Close outer"><Content /></Drawer></ConfirmProvider>);
+    expect(screen.getByRole("alertdialog", { name: "Confirm detail" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Keep" })).toHaveFocus();
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
-    expect(screen.getByRole("region", { name: "Outer detail" })).toBeVisible();
+    const resumed = screen.getByRole("dialog", { name: "Outer detail" });
+    expect(resumed).toBeVisible();
+    expect(resumed).toHaveAttribute("aria-modal", "true");
     expect(change).not.toHaveBeenCalled();
+  });
+
+  it("yields through body focus and a refused higher close, then resumes its original scope", async () => {
+    // DT-DRAWER R13 open dock + higher modal + responsive modal request ->
+    // upper stays accessible, lower yields even during transient body focus.
+    // R14 refused upper close -> no lower promotion; R15 accepted upper close
+    // -> lower modal resumes and eventually returns its ORIGINAL opener.
+    // R16 a closed keepMounted peer is not an active modal boundary.
+    function Example({ overlay = false, acceptsClose = false }) {
+      const [open, setOpen] = useState(false);
+      const [higher, setHigher] = useState(false);
+      return <><button onClick={() => setOpen(true)}>Open scope</button>
+        <Drawer open={open} onOpenChange={setOpen} keepMounted presentation={overlay ? "overlay" : "inline"} inlineBehavior="dismissible" title="Lower detail" closeLabel="Close lower">
+          <input aria-label="Lower draft" /><button onClick={() => setHigher(true)}>Open covering confirmation</button>
+        </Drawer>
+        <AlertDialog open={higher} onOpenChange={next => { if (!acceptsClose) return false; setHigher(next); }}
+          onConfirm={() => undefined} title="Covering confirmation" cancelLabel="Keep scope" confirmLabel="Apply" />
+        <Drawer open={false} keepMounted title="Dormant peer" closeLabel="Close dormant" onOpenChange={() => undefined}>Closed content</Drawer>
+      </>;
+    }
+    const user = userEvent.setup(); const view = render(<Example />);
+    const opener = screen.getByRole("button", { name: "Open scope" });
+    await user.click(opener);
+    const lower = screen.getByRole("region", { name: "Lower detail" });
+    await user.type(screen.getByLabelText("Lower draft"), "retained");
+    await user.click(screen.getByRole("button", { name: "Open covering confirmation" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Keep scope" })).toHaveFocus());
+    view.rerender(<Example overlay />);
+    expect(lower).not.toHaveAttribute("aria-modal", "true");
+    (document.activeElement as HTMLElement).blur();
+    expect(lower).not.toHaveAttribute("aria-modal", "true");
+    expect(screen.getByRole("alertdialog", { name: "Covering confirmation" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Keep scope" }));
+    expect(screen.getByRole("alertdialog")).toBeVisible();
+    expect(lower).not.toHaveAttribute("aria-modal", "true");
+    view.rerender(<Example overlay acceptsClose />);
+    await user.click(screen.getByRole("button", { name: "Keep scope" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(lower).toBeVisible();
+    await waitFor(() => expect(lower).toHaveAttribute("aria-modal", "true"));
+    const input = screen.getByLabelText("Lower draft"); expect(input).toHaveValue("retained");
+    await user.click(input); await user.keyboard("{Escape}");
+    await waitFor(() => expect(opener).toHaveFocus());
+    expect(lower).not.toHaveAttribute("aria-modal", "true");
   });
 });

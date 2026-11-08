@@ -76,6 +76,7 @@ export function AlertDialog({
         <HeadlessAlertDialog.Backdrop className={classes?.backdrop ?? "ui-overlay__backdrop"} />
         <HeadlessAlertDialog.Viewport className={classes?.viewport ?? "ui-overlay__viewport"}>
           <HeadlessAlertDialog.Popup
+            aria-modal={open ? true : undefined}
             aria-describedby={description ? descriptionId : undefined}
             aria-labelledby={titleId}
             className={classes?.panel ?? "ui-alert-dialog"}

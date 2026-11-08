@@ -37,12 +37,29 @@ for (const direction of ["ltr", "rtl"] as const) test(`dismissible details retai
   const confirmation = page.getByRole("alertdialog", { name: "Review detail change?" });
   await expect(confirmation).toBeVisible();
   await expect(confirmation.getByRole("button", { name: "Keep editing", exact: true })).toBeFocused();
+  // DD7 a higher confirmation already owns focus while the lower dock becomes
+  // modal: resize must not hide it, steal focus or replace the return origin.
+  for (const width of [390, 1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator(".ui-drawer")).toHaveAttribute("data-presentation", width < 1000 ? "overlay" : "inline");
+    await expect(confirmation.getByRole("button", { name: "Keep editing", exact: true })).toBeFocused();
+  }
+  // A transient body focus cannot promote the lower dialog while the higher
+  // modal remains connected/open. Do not derive ownership from focus alone.
+  await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
+  await expect(confirmation).toBeVisible();
+  await expect(page.locator(".ui-drawer")).not.toHaveAttribute("aria-modal");
+  await confirmation.getByRole("button", { name: "Keep editing", exact: true }).focus();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("alertdialog")).toHaveCount(0); await expect(inline).toBeVisible();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  const resumed = page.getByRole("dialog", { name: "Retained details" });
+  await expect(resumed).toBeVisible(); await expect(resumed).toHaveAttribute("aria-modal", "true");
   await input.focus(); await page.keyboard.press("Escape");
-  await expect(inline).toBeHidden(); await expect(opener).toBeFocused();
+  await expect(resumed).toBeHidden(); await expect(opener).toBeFocused();
   await opener.click(); await expect(input).toHaveValue("Unsent detail and command state");
   expect(await page.evaluate(() => window.drawerDetailLifecycle)).toEqual(lifecycle);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(inline).toBeVisible();
   await page.getByRole("button", { name: "Remove original row" }).click();
   await input.focus(); await page.keyboard.press("Escape");
   await expect(inline).toBeHidden(); await expect(page.getByRole("heading", { name: "Original detail list" })).toBeFocused();

@@ -91,7 +91,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
     const titleId = suppliedTitleId ?? generatedTitleId;
     const descriptionId = useId();
     const popup = useRef<HTMLDivElement | null>(null);
-    const effectiveModal = presentation === "overlay" && modal;
+    const requestedModal = presentation === "overlay" && modal;
     const persistentInline = presentation === "inline" && inlineBehavior === "persistent";
     // The host, and therefore React's Portal container, never changes. Moving
     // only this owned DOM host avoids remounting a conversation on resize.
@@ -111,7 +111,10 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
       if (retainedFocus?.isConnected && !retainedFocus.closest("[hidden], [inert]")) retainedFocus.focus({ preventScroll: true });
     }, [host, presentation, inlineContainer, portalContainer]);
     useEffect(() => () => { host?.remove(); }, [host]);
-    const presentationOrigin = useModalPresentationFocus(open, effectiveModal, popup);
+    // Move the stable host out of a hidden dock before the same headless owner
+    // normalizes focus for its modal presentation.
+    const { modal: effectiveModal, origin: presentationOrigin } = useModalPresentationFocus(open, requestedModal, popup);
+    const suspendedModal = requestedModal && !effectiveModal;
     const setPopup = useCallback((node: HTMLDivElement | null) => {
       popup.current = node;
       if (typeof ref === "function") {
@@ -121,7 +124,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
     }, [ref]);
     return (
       <HeadlessDialog.Root
-        disablePointerDismissal={presentation === "inline" || !closeOnOutsidePress}
+        disablePointerDismissal={presentation === "inline" || suspendedModal || !closeOnOutsidePress}
         modal={effectiveModal}
         onOpenChange={modalOpenChange(onOpenChange, {
           allowsEscape: !persistentInline,
@@ -143,7 +146,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
               data-presentation={presentation}
               hidden={keepMounted && !open || undefined}
               role={presentation === "inline" ? "region" : "dialog"}
-              aria-modal={presentation === "overlay" ? effectiveModal : undefined}
+              aria-modal={open && effectiveModal ? true : undefined}
               initialFocus={persistentInline ? false : undefined}
               finalFocus={persistentInline ? false : () => restoreFocusTo
                 ? revealFocusTarget(restoreFocusTo.current, true) ?? null

@@ -84,6 +84,7 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
           <HeadlessDialog.Viewport className={cx("ui-overlay__viewport", classes?.viewport)}>
             <HeadlessDialog.Popup
               {...props}
+              aria-modal={open ? true : undefined}
               aria-describedby={description ? descriptionId : undefined}
               aria-labelledby={titleId}
               className={cx("ui-dialog", classes?.panel, className)}

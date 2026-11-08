@@ -147,6 +147,18 @@ scoped Escape and the caller's return-focus ref, while keeping background work
 interactive. It changes neither the portal nor the mounted children when the
 presentation becomes an overlay. Nested confirmations retain their own Escape;
 products do not add a document listener or manual restoration effect.
+When an already-open dock becomes an overlay behind another modal, the existing
+headless presentation helper reads a stable boolean from the open peer DOM
+`aria-modal` boundary. It yields lower modality and outside dismissal while that boundary remains,
+including transient body focus, and ignores hidden/closed retained peers.
+Closed and non-requested-modal drawers have no boundary subscription. It never
+records the higher popup as a lower return destination.
+The same engine resumes the lower modal after confirmation closes. This is a
+subscription to the existing focus/DOM boundary, not another modal-stack registry.
+Queued confirmations are composed beside their caller content, so the engine's
+structural nested state alone cannot describe this peer boundary. The adapter
+does not duplicate that engine: only an already-open presentation transition
+yields, and normal initial opening, focus trapping and final focus stay there.
 `keepMounted` retains the same children while
 closed, with native hidden semantics. These options own transient presentation
 only; draft scopes, API state, permissions and commands stay with the caller.

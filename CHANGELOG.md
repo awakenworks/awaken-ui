@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.19.1
+
+- Keep a higher modal confirmation authoritative when an open dock changes to
+  an overlay. The existing headless owner yields lower modality until focus
+  returns, preserving the original opener and mounted child state. Modal Dialog
+  and AlertDialog now expose their actual `aria-modal` semantics explicitly.
+
 ## 0.19.0
 
 - Let a retained Drawer opt into dismissible inline details. The same popup
