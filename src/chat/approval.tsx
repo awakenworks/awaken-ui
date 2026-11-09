@@ -13,6 +13,8 @@ export type ChatApprovalProps = {
   readonly onApprove: () => void;
   readonly onReject: () => void;
   readonly pending?: boolean;
+  /** Withhold approval while leaving rejection and notes available unless pending. */
+  readonly approveDisabled?: boolean;
 };
 
 /** Product-neutral human-in-the-loop decision embedded in a transcript. */
@@ -28,6 +30,7 @@ export function ChatApproval({
   onApprove,
   onReject,
   pending = false,
+  approveDisabled = false,
 }: ChatApprovalProps) {
   return (
     <section className="ui-chat-approval">
@@ -46,7 +49,7 @@ export function ChatApproval({
       ) : null}
       <div className="ui-chat-approval__actions">
         <Button variant="ghost" disabled={pending} onClick={onReject}>{rejectLabel}</Button>
-        <Button variant="primary" loading={pending} onClick={onApprove}>{approveLabel}</Button>
+        <Button variant="primary" disabled={approveDisabled} loading={pending} onClick={onApprove}>{approveLabel}</Button>
       </div>
     </section>
   );

@@ -250,6 +250,15 @@ time; it does not authenticate a publisher or prove API behavioral equivalence.
 External asset directories must be deployed immutably for the serving process
 lifetime. Browser startup and recovery remain with each product's frontend.
 
+## Approval action presentation
+
+`ChatApproval` uses the original native Button disabled behavior for its two
+caller-owned decisions. Optional `approveDisabled` withholds approval while
+retaining rejection and the note; pending still blocks both decisions and note
+editing. Changing these inputs triggers no callback or note reset. Products own
+request identity, review evidence, authorization, retry and all effects; this
+presentation flag grants none of them.
+
 ## Read-only Markdown tasks
 
 The existing Markdown renderer and sanitizer own generated task-list semantics.

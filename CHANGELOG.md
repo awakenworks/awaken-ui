@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.20.0
+
+- Add optional `ChatApproval.approveDisabled` to withhold approval without
+  disabling rejection or the decision note. Pending still blocks every action;
+  products retain request, review, permission and effect ownership.
+
 ## 0.19.2
 
 - Keep a yielded responsive popup below the existing overlay layer and disable

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import {
   ChatApproval,
   ChatComposer,
@@ -89,6 +90,62 @@ describe("chat", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Allow" }));
     expect(approve).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    { rule: "A1", pending: false, approveDisabled: false, approve: true, reject: true },
+    { rule: "A2", pending: false, approveDisabled: true, approve: false, reject: true },
+    { rule: "A3", pending: true, approveDisabled: false, approve: false, reject: false },
+    { rule: "A4", pending: true, approveDisabled: true, approve: false, reject: false },
+  ])("$rule composes approval availability with pending without authorizing an effect", async (rule) => {
+    // Causes: C1 caller withholds approval, C2 an action is pending.
+    // A1 !C1&&!C2 -> both callbacks available; A2 C1&&!C2 -> rejection and
+    // notes stay available; A3/A4 C2 -> both callbacks and notes disabled.
+    // These are native presentation rules, never a permission/request decision.
+    const approve = vi.fn();
+    const reject = vi.fn();
+    const user = userEvent.setup();
+    render(<ChatApproval title="Review" approveLabel="Allow" rejectLabel="Deny"
+      onApprove={approve} onReject={reject} pending={rule.pending}
+      approveDisabled={rule.approveDisabled} note="Retain this note"
+      noteLabel="Decision note" onNoteChange={() => undefined} />);
+    const allow = screen.getByRole("button", { name: "Allow" });
+    const deny = screen.getByRole("button", { name: "Deny" });
+    expect(allow).toHaveProperty("disabled", !rule.approve);
+    expect(deny).toHaveProperty("disabled", !rule.reject);
+    expect(screen.getByRole("textbox", { name: "Decision note" })).toHaveProperty("disabled", rule.pending);
+    await user.click(allow);
+    await user.click(deny);
+    expect(approve).toHaveBeenCalledTimes(Number(rule.approve));
+    expect(reject).toHaveBeenCalledTimes(Number(rule.reject));
+  });
+
+  it("retains the note and keyboard rejection when approval availability changes", async () => {
+    // A5 changing only caller availability is inert: no callback, remount or
+    // note reset. A disabled approval is skipped by native keyboard focus;
+    // Enter on the still-enabled rejection reports that original callback.
+    const approve = vi.fn();
+    const reject = vi.fn();
+    const user = userEvent.setup();
+    const props = { title: "Review", approveLabel: "Allow", rejectLabel: "Deny",
+      onApprove: approve, onReject: reject, note: "Keep the original reason",
+      noteLabel: "Decision note", onNoteChange: () => undefined };
+    const { rerender } = render(<ChatApproval {...props} />);
+    const note = screen.getByRole("textbox", { name: "Decision note" });
+    rerender(<ChatApproval {...props} approveDisabled />);
+    expect(screen.getByRole("textbox", { name: "Decision note" })).toBe(note);
+    expect(note).toHaveValue("Keep the original reason");
+    expect(approve).not.toHaveBeenCalled();
+    expect(reject).not.toHaveBeenCalled();
+    await user.tab();
+    expect(note).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Deny" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(reject).toHaveBeenCalledOnce();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Allow" })).not.toHaveFocus();
+    expect(approve).not.toHaveBeenCalled();
   });
 
   it("detects whether streamed content should remain followed", () => {
