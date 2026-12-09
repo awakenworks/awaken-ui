@@ -6,20 +6,25 @@
 [data-ui-theme="oversight"] {
   --ui-color-canvas: var(--brand-bg-canvas);
   --ui-color-surface: var(--brand-bg-elevated);
+  --ui-color-surface-muted: var(--brand-bg-canvas);
+  --ui-color-surface-raised: var(--brand-bg-elevated);
   --ui-color-surface-hover: var(--brand-bg-hover);
   --ui-color-overlay: var(--brand-overlay);
   --ui-color-text: var(--brand-text);
   --ui-color-text-muted: var(--brand-text-soft);
   --ui-color-border: var(--brand-border);
+  --ui-color-border-strong: var(--brand-border);
   --ui-color-focus: var(--brand-focus);
   --ui-color-accent: var(--brand-accent);
   --ui-color-accent-hover: var(--brand-accent-hover);
+  --ui-color-accent-soft: color-mix(in srgb, var(--brand-accent) 12%, var(--brand-bg-elevated));
   --ui-color-on-accent: var(--brand-accent-text);
   --ui-color-danger: var(--brand-tone-error);
   --ui-color-danger-hover: var(--brand-tone-critical);
   --ui-color-on-danger: var(--brand-on-solid);
   --ui-color-success: var(--brand-tone-success);
   --ui-color-warning: var(--brand-tone-warn);
+  --ui-color-warning-text: var(--brand-tone-warn);
   --ui-font-body: var(--brand-font-body);
   --ui-font-mono: var(--brand-font-mono);
   --ui-radius-control: var(--brand-radius-md);

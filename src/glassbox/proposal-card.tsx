@@ -1,8 +1,17 @@
-import { useState, type HTMLAttributes, type ReactNode } from "react";
+import { useId, useState, type HTMLAttributes, type ReactNode } from "react";
+import { StatusPill } from "../data/badge.js";
+import { ChevronDown, ChevronRight } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
+import { Button } from "../primitives/button.js";
+import type { GlassBoxTone } from "./stage-indicator.js";
 
-export type GlassBoxProposalStatus = "pending" | "attention" | "approved" | "completed" | "rejected";
-export type GlassBoxTone = "neutral" | "info" | "success" | "warning" | "danger";
+export type { GlassBoxTone } from "./stage-indicator.js";
+export type GlassBoxProposalStatus =
+  | "pending"
+  | "attention"
+  | "approved"
+  | "completed"
+  | "rejected";
 
 export type GlassBoxDecisionBranch = {
   readonly branchKey: string;
@@ -13,6 +22,7 @@ export type GlassBoxDecisionBranch = {
   readonly tone?: GlassBoxTone;
   readonly actionLabel?: ReactNode;
   readonly disabled?: boolean;
+  readonly loading?: boolean;
 };
 
 export type GlassBoxProposalLabels = {
@@ -21,6 +31,7 @@ export type GlassBoxProposalLabels = {
   readonly recommendedBadge?: string;
   readonly impactPrefix?: string;
   readonly defaultBranchAction?: string;
+  readonly formatImpact?: (impact: ReactNode) => ReactNode;
 };
 
 export type GlassBoxProposalCardProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
@@ -28,9 +39,11 @@ export type GlassBoxProposalCardProps = Omit<HTMLAttributes<HTMLDivElement>, "ti
   readonly isException?: boolean;
   readonly sourceLabel?: ReactNode;
   readonly statusLabel?: ReactNode;
+  readonly confidence?: ReactNode;
   readonly headline: ReactNode;
   readonly receiptSummary?: ReactNode;
   readonly headerMeta?: ReactNode;
+  readonly alerts?: readonly ReactNode[];
   readonly branches?: readonly GlassBoxDecisionBranch[];
   readonly onSelectBranch?: (branchKey: string) => void;
   readonly actions?: ReactNode;
@@ -44,19 +57,22 @@ export type GlassBoxProposalCardProps = Omit<HTMLAttributes<HTMLDivElement>, "ti
 
 /**
  * Exception-first collapsible Glass-Box proposal card:
- * - Auto-expands when `status` is `pending` / `attention` or `isException` is true,
- *   highlighting the core decision, side-by-side comparison branches, and actions.
- * - Compresses into a compact 1-line green/settled receipt strip when `approved`,
- *   `completed`, or `rejected`, with 1-click expansion to inspect full evidence & details.
+ * - Auto-expands when `status` is `pending` / `attention` or `isException` is
+ *   true, highlighting the core decision, side-by-side branches, and actions.
+ * - Compresses into a compact 1-line settled receipt strip when `approved`,
+ *   `completed`, or `rejected`, and re-syncs automatically if the decision
+ *   state changes without requiring a React `key` reset.
  */
 export function GlassBoxProposalCard({
   status,
   isException = false,
   sourceLabel,
   statusLabel,
+  confidence,
   headline,
   receiptSummary,
   headerMeta,
+  alerts,
   branches,
   onSelectBranch,
   actions,
@@ -70,25 +86,31 @@ export function GlassBoxProposalCard({
   ...props
 }: GlassBoxProposalCardProps) {
   const needsHumanDecision = isException || status === "pending" || status === "attention";
-  const [uncontrolledExpanded, setUncontrolledExpanded] = useState<boolean | null>(
-    defaultExpanded ?? null
+  const [override, setOverride] = useState<{
+    readonly forDecision: boolean;
+    readonly expanded: boolean;
+  } | null>(() =>
+    defaultExpanded !== undefined
+      ? { forDecision: needsHumanDecision, expanded: defaultExpanded }
+      : null,
   );
+  const bodyId = useId();
 
   const isExpanded =
     controlledExpanded !== undefined
       ? controlledExpanded
-      : uncontrolledExpanded !== null
-        ? uncontrolledExpanded
+      : override !== null && override.forDecision === needsHumanDecision
+        ? override.expanded
         : needsHumanDecision;
 
   const hasExpandableBody = Boolean(
-    children || details || (branches && branches.length > 0) || actions
+    children || details || (alerts && alerts.length > 0) || (branches && branches.length > 0) || actions,
   );
 
   const toggleExpanded = () => {
     const next = !isExpanded;
     if (controlledExpanded === undefined) {
-      setUncontrolledExpanded(next);
+      setOverride({ forDecision: needsHumanDecision, expanded: next });
     }
     onExpandedChange?.(next);
   };
@@ -104,46 +126,58 @@ export function GlassBoxProposalCard({
     <div
       {...props}
       className={cx("ui-gb-proposal", className)}
-      data-status={status}
-      data-tone={tone}
       data-exception={isException ? "true" : "false"}
       data-expanded={isExpanded ? "true" : "false"}
+      data-status={status}
+      data-tone={tone}
     >
       <div className="ui-gb-proposal__header">
         <div className="ui-gb-proposal__title-row">
           {sourceLabel !== undefined ? (
-            <span className="ui-gb-chip" data-tone={isException ? "warning" : "info"}>
-              {sourceLabel}
-            </span>
+            <StatusPill tone={isException ? "warning" : "info"}>{sourceLabel}</StatusPill>
           ) : null}
           {statusLabel !== undefined ? (
-            <span className="ui-gb-chip" data-tone={tone}>
-              {statusLabel}
-            </span>
+            <StatusPill tone={tone}>{statusLabel}</StatusPill>
+          ) : null}
+          {confidence !== undefined ? (
+            <StatusPill tone="neutral">{confidence}</StatusPill>
           ) : null}
           <strong className="ui-gb-proposal__headline">{headline}</strong>
         </div>
         <div className="ui-gb-proposal__header-right">
           {headerMeta}
           {hasExpandableBody ? (
-            <button
-              type="button"
-              className="ui-gb-toggle"
+            <Button
+              aria-controls={bodyId}
               aria-expanded={isExpanded}
+              className="ui-gb-toggle"
+              icon={isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
               onClick={toggleExpanded}
+              size="sm"
+              variant="ghost"
             >
               {isExpanded ? collapseLabel : expandLabel}
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>
 
-      {!isExpanded && receiptSummary !== undefined ? (
+      {receiptSummary !== undefined ? (
         <div className="ui-gb-proposal__receipt">{receiptSummary}</div>
       ) : null}
 
-      {isExpanded ? (
-        <div className="ui-gb-proposal__body">
+      {isExpanded && hasExpandableBody ? (
+        <div className="ui-gb-proposal__body" id={bodyId}>
+          {alerts && alerts.length > 0 ? (
+            <div className="ui-gb-proposal__alerts">
+              {alerts.map((alert, idx) => (
+                <StatusPill key={idx} tone="warning">
+                  {alert}
+                </StatusPill>
+              ))}
+            </div>
+          ) : null}
+
           {children}
 
           {branches && branches.length > 0 ? (
@@ -159,9 +193,9 @@ export function GlassBoxProposalCard({
                     <div className="ui-gb-branch__head">
                       <strong className="ui-gb-branch__title">{branch.title}</strong>
                       {branch.recommended ? (
-                        <span className="ui-gb-chip" data-tone={branch.tone ?? "warning"}>
+                        <StatusPill tone={branch.tone ?? "warning"}>
                           {recommendedBadge}
-                        </span>
+                        </StatusPill>
                       ) : null}
                     </div>
                     {branch.summary !== undefined ? (
@@ -169,31 +203,37 @@ export function GlassBoxProposalCard({
                     ) : null}
                     {branch.impact !== undefined ? (
                       <div className="ui-gb-branch__impact">
-                        {impactPrefix}: {branch.impact}
+                        {labels?.formatImpact ? (
+                          labels.formatImpact(branch.impact)
+                        ) : (
+                          <>
+                            {impactPrefix}: {branch.impact}
+                          </>
+                        )}
                       </div>
                     ) : null}
                   </div>
                   {onSelectBranch ? (
-                    <button
-                      type="button"
-                      className="ui-button"
-                      data-variant={branch.recommended ? "primary" : "secondary"}
-                      data-size="sm"
-                      disabled={branch.disabled}
+                    <Button
+                      {...(branch.disabled !== undefined ? { disabled: branch.disabled } : {})}
+                      {...(branch.loading !== undefined ? { loading: branch.loading } : {})}
                       onClick={() => onSelectBranch(branch.branchKey)}
+                      size="sm"
+                      variant={branch.recommended ? "primary" : "secondary"}
                     >
                       {branch.actionLabel ?? defaultBranchAction}
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
               ))}
             </div>
           ) : null}
 
-          {actions !== undefined ? <div className="ui-gb-proposal__actions">{actions}</div> : null}
-          {details !== undefined ? <div className="ui-gb-proposal__details">{details}</div> : null}
-          {receiptSummary !== undefined ? (
-            <div className="ui-gb-proposal__receipt">{receiptSummary}</div>
+          {actions !== undefined ? (
+            <div className="ui-gb-proposal__actions">{actions}</div>
+          ) : null}
+          {details !== undefined ? (
+            <div className="ui-gb-proposal__details">{details}</div>
           ) : null}
         </div>
       ) : null}
