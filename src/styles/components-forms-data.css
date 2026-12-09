@@ -243,6 +243,13 @@
   padding: var(--ui-space-1) var(--ui-space-2);
 }
 
+.ui-badge--info,
+.ui-status-pill--info,
+.ui-chip--info {
+  color: var(--ui-color-accent);
+  background: var(--ui-color-accent-soft);
+}
+
 .ui-badge--success,
 .ui-status-pill--success,
 .ui-chip--success {

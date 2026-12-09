@@ -1,7 +1,15 @@
-import { useState, type HTMLAttributes, type ReactNode } from "react";
+import { useId, useState, type HTMLAttributes, type ReactNode } from "react";
+import { StatusPill } from "../data/badge.js";
+import { ChevronDown, ChevronRight } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
+import { Button } from "../primitives/button.js";
+import {
+  StageStateIcon,
+  toneForStageState,
+  type GlassBoxStageState,
+} from "./stage-indicator.js";
 
-export type GlassBoxStageState = "pending" | "running" | "done" | "warn" | "blocked";
+export type { GlassBoxStageState } from "./stage-indicator.js";
 
 export type GlassBoxPipelineStage = {
   readonly id: string;
@@ -19,6 +27,8 @@ export type GlassBoxPipelineRailLabels = {
   readonly collapse?: string;
   readonly enginePrefix?: string;
   readonly stateLabels?: Partial<Record<GlassBoxStageState, string>>;
+  readonly formatSummary?: (doneCount: number, totalCount: number) => ReactNode;
+  readonly formatEngine?: (engine: ReactNode) => ReactNode;
 };
 
 export type GlassBoxPipelineRailProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
@@ -40,9 +50,11 @@ const DEFAULT_STATE_LABELS: Record<GlassBoxStageState, string> = {
 };
 
 /**
- * Compact 1-line Glass-Box execution rail (~34px tall by default) to protect
- * viewport budget while letting operators expand the full multi-stage execution
- * provenance on demand.
+ * Compact 1-line Glass-Box execution rail to protect viewport budget while
+ * letting operators expand the full multi-stage execution provenance on demand.
+ * Automatically reveals details when `autoExpandOnIssue` sees a `warn` or
+ * `blocked` stage and exposes non-color state icons in both collapsed and
+ * expanded views.
  */
 export function GlassBoxPipelineRail({
   stages,
@@ -55,22 +67,28 @@ export function GlassBoxPipelineRail({
   className,
   ...props
 }: GlassBoxPipelineRailProps) {
-  const [uncontrolledExpanded, setUncontrolledExpanded] = useState<boolean | null>(null);
   const doneCount = stages.filter((s) => s.state === "done").length;
   const issueStage = stages.find((s) => s.state === "blocked" || s.state === "warn");
   const hasIssue = Boolean(issueStage);
+  const autoOpen = defaultExpanded || (autoExpandOnIssue && hasIssue);
+
+  const [override, setOverride] = useState<{
+    readonly forIssue: boolean;
+    readonly expanded: boolean;
+  } | null>(null);
+  const gridId = useId();
 
   const isExpanded =
     controlledExpanded !== undefined
       ? controlledExpanded
-      : uncontrolledExpanded !== null
-        ? uncontrolledExpanded
-        : defaultExpanded || (autoExpandOnIssue && hasIssue);
+      : override !== null && override.forIssue === hasIssue
+        ? override.expanded
+        : autoOpen;
 
   const toggleExpanded = () => {
     const next = !isExpanded;
     if (controlledExpanded === undefined) {
-      setUncontrolledExpanded(next);
+      setOverride({ forIssue: hasIssue, expanded: next });
     }
     onExpandedChange?.(next);
   };
@@ -80,20 +98,27 @@ export function GlassBoxPipelineRail({
   const expandLabel = labels?.expand ?? "Details";
   const collapseLabel = labels?.collapse ?? "Hide";
   const enginePrefix = labels?.enginePrefix ?? "Engine";
+  const summaryText = labels?.formatSummary
+    ? labels.formatSummary(doneCount, stages.length)
+    : `${badgePrefix} ${doneCount}/${stages.length}`;
 
   return (
     <div
       {...props}
       className={cx("ui-gb-rail", className)}
+      data-expanded={isExpanded ? "true" : "false"}
       data-has-issue={hasIssue ? "true" : "false"}
       data-issue-state={issueStage?.state ?? "none"}
-      data-expanded={isExpanded ? "true" : "false"}
     >
       <div className="ui-gb-rail__bar">
         <div className="ui-gb-rail__summary">
-          <span className="ui-gb-chip" data-tone={hasIssue ? (issueStage?.state === "blocked" ? "danger" : "warning") : "info"}>
-            {badgePrefix} {doneCount}/{stages.length}
-          </span>
+          <StatusPill
+            tone={
+              hasIssue ? (issueStage?.state === "blocked" ? "danger" : "warning") : "info"
+            }
+          >
+            {summaryText}
+          </StatusPill>
           <div className="ui-gb-rail__steps">
             {stages.map((stage, idx) => (
               <span
@@ -101,54 +126,67 @@ export function GlassBoxPipelineRail({
                 className="ui-gb-rail__step"
                 data-state={stage.state}
               >
-                {stage.order ?? idx + 1}.{stage.title}
+                <StageStateIcon state={stage.state} />
+                <span>
+                  {stage.order ?? idx + 1}.{stage.title}
+                </span>
+                <span className="ui-visually-hidden"> ({stateLabels[stage.state]})</span>
               </span>
             ))}
           </div>
           {extraSummary}
         </div>
-        <button
-          type="button"
-          className="ui-gb-toggle"
+        <Button
+          aria-controls={gridId}
           aria-expanded={isExpanded}
+          className="ui-gb-toggle"
+          icon={isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
           onClick={toggleExpanded}
+          size="sm"
+          variant="ghost"
         >
           {isExpanded ? collapseLabel : expandLabel}
-        </button>
+        </Button>
       </div>
 
       {isExpanded ? (
-        <div className="ui-gb-rail__grid">
+        <div className="ui-gb-rail__grid" id={gridId}>
           {stages.map((stage, idx) => (
             <div key={stage.id} className="ui-gb-rail__card" data-state={stage.state}>
               <div className="ui-gb-rail__card-head">
                 <strong className="ui-gb-rail__card-title">
-                  {stage.order ?? idx + 1}. {stage.title}
+                  <StageStateIcon state={stage.state} />
+                  <span>
+                    {stage.order ?? idx + 1}. {stage.title}
+                  </span>
                 </strong>
-                <span className="ui-gb-chip" data-tone={toneForStage(stage.state)}>
+                <StatusPill tone={toneForStageState(stage.state)}>
                   {stateLabels[stage.state]}
-                </span>
+                </StatusPill>
               </div>
               {stage.engineLabel !== undefined || stage.metric !== undefined ? (
                 <div className="ui-gb-rail__card-meta">
-                  {stage.engineLabel !== undefined ? <span>{enginePrefix}: {stage.engineLabel}</span> : null}
-                  {stage.engineLabel !== undefined && stage.metric !== undefined ? <span aria-hidden="true"> · </span> : null}
+                  {stage.engineLabel !== undefined ? (
+                    <span>
+                      {labels?.formatEngine
+                        ? labels.formatEngine(stage.engineLabel)
+                        : `${enginePrefix}: `}
+                      {labels?.formatEngine ? null : stage.engineLabel}
+                    </span>
+                  ) : null}
+                  {stage.engineLabel !== undefined && stage.metric !== undefined ? (
+                    <span aria-hidden="true"> · </span>
+                  ) : null}
                   {stage.metric !== undefined ? <span>{stage.metric}</span> : null}
                 </div>
               ) : null}
-              {stage.detail !== undefined ? <div className="ui-gb-rail__card-detail">{stage.detail}</div> : null}
+              {stage.detail !== undefined ? (
+                <div className="ui-gb-rail__card-detail">{stage.detail}</div>
+              ) : null}
             </div>
           ))}
         </div>
       ) : null}
     </div>
   );
-}
-
-function toneForStage(state: GlassBoxStageState): "success" | "info" | "warning" | "danger" | "neutral" {
-  if (state === "done") return "success";
-  if (state === "running") return "info";
-  if (state === "warn") return "warning";
-  if (state === "blocked") return "danger";
-  return "neutral";
 }
