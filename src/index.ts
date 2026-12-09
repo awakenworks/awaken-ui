@@ -302,3 +302,33 @@ export {
 
 export { SuiteSwitcher, type SuiteSwitcherProduct, type SuiteSwitcherDestination, type SuiteSwitcherProps } from "./navigation/suite-switcher.js";
 export { isSensitiveKey, redactSensitive, type RedactionOptions } from "./data/redact-sensitive.js";
+export {
+  InlineConfirmButton,
+  type InlineConfirmButtonProps,
+} from "./glassbox/inline-confirm-button.js";
+export {
+  TermHelp,
+  type TermHelpLabels,
+  type TermHelpProps,
+} from "./glassbox/term-help.js";
+export {
+  GlassBoxPipelineRail,
+  type GlassBoxPipelineRailLabels,
+  type GlassBoxPipelineRailProps,
+  type GlassBoxPipelineStage,
+  type GlassBoxStageState,
+} from "./glassbox/pipeline-rail.js";
+export {
+  GlassBoxProposalCard,
+  type GlassBoxDecisionBranch,
+  type GlassBoxProposalCardProps,
+  type GlassBoxProposalLabels,
+  type GlassBoxProposalStatus,
+  type GlassBoxTone,
+} from "./glassbox/proposal-card.js";
+export {
+  GlassBoxDependencyChain,
+  type GlassBoxDependencyChainLabels,
+  type GlassBoxDependencyChainProps,
+  type GlassBoxDependencyNode,
+} from "./glassbox/dependency-chain.js";
