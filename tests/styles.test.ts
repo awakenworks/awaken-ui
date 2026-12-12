@@ -47,6 +47,7 @@ describe("shared browser styling", () => {
       '@import "./components-layout-navigation.css";',
       '@import "./components-workbench.css";',
       '@import "./components-glassbox.css";',
+      '@import "./components-diff.css";',
     ]);
   });
 

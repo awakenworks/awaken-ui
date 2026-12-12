@@ -232,6 +232,16 @@ export {
   type JsonInspectorProps,
 } from "./data/json-inspector.js";
 export {
+  DiffView,
+  computeLineDiff,
+  parseUnifiedDiff,
+  type DiffAnnotation,
+  type DiffLineKind,
+  type DiffRow,
+  type DiffViewLabels,
+  type DiffViewProps,
+} from "./data/diff-view.js";
+export {
   Cluster,
   SplitPane,
   Stack,

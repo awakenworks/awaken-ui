@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../internal/cx.js";
 import { SegmentedControl } from "./segmented-control.js";
 
@@ -36,6 +36,8 @@ export interface SecretFieldProps {
   readonly onChange: (intent: SecretIntent) => void;
   readonly labels: SecretFieldLabels;
   readonly placeholder?: string;
+  readonly disabled?: boolean;
+  readonly inputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "onChange" | "id" | "disabled">;
   readonly classes?: SecretFieldClasses;
 }
 
@@ -46,6 +48,8 @@ export function SecretField({
   onChange,
   labels,
   placeholder,
+  disabled = false,
+  inputProps,
   classes,
 }: SecretFieldProps) {
   const inputId = useId();
@@ -69,7 +73,7 @@ export function SecretField({
         <SegmentedControl
           {...(labels.modeLabel ? { ariaLabel: labels.modeLabel } : {})}
           onChange={pick}
-          options={options.map((value) => ({ value, label: labels[value] }))}
+          options={options.map((value) => ({ value, label: labels[value], disabled }))}
           value={mode}
           {...(classes?.activeMode ? { activeClassName: classes.activeMode } : {})}
           {...(classes?.modeButton ? { buttonClassName: classes.modeButton } : {})}
@@ -79,9 +83,11 @@ export function SecretField({
       ) : null}
       {mode === "replace" ? (
         <input
+          {...inputProps}
           id={inputId}
           autoComplete="off"
-          className={cx("ui-input", "ui-secret-field__input", classes?.input)}
+          disabled={disabled}
+          className={cx("ui-input", "ui-secret-field__input", classes?.input, inputProps?.className)}
           onChange={(event) => {
             setValue(event.target.value);
             onChange({ mode: "replace", value: event.target.value });

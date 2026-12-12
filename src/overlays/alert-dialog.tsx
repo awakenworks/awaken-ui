@@ -1,4 +1,4 @@
-import { useId, useRef, type ReactNode } from "react";
+import { useId, useRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
 import { HeadlessAlertDialog, modalOpenChange } from "../internal/headless/dialog.js";
 import { cx } from "../internal/cx.js";
 import { Button } from "../primitives/button.js";
@@ -35,6 +35,7 @@ export interface AlertDialogProps {
   readonly onOpenChange: (open: boolean) => void;
   readonly title: ReactNode;
   readonly description?: ReactNode;
+  readonly children?: ReactNode;
   readonly impacts?: readonly AlertDialogImpact[];
   readonly confirmLabel: string;
   readonly cancelLabel: string;
@@ -45,6 +46,9 @@ export interface AlertDialogProps {
   readonly closeIcon?: ReactNode;
   readonly classes?: AlertDialogClasses;
   readonly role?: "alertdialog" | "dialog";
+  readonly panelProps?: HTMLAttributes<HTMLDivElement>;
+  readonly confirmButtonProps?: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick">;
+  readonly cancelButtonProps?: ButtonHTMLAttributes<HTMLButtonElement>;
 }
 
 /** Consequence-explicit confirmation dialog with safe initial focus. */
@@ -53,6 +57,7 @@ export function AlertDialog({
   confirmLabel,
   danger = false,
   description,
+  children,
   impacts,
   onConfirm,
   onOpenChange,
@@ -63,6 +68,9 @@ export function AlertDialog({
   closeIcon,
   classes,
   role = "alertdialog",
+  panelProps,
+  confirmButtonProps,
+  cancelButtonProps,
 }: AlertDialogProps) {
   const titleId = useId();
   const descriptionId = useId();
@@ -76,10 +84,11 @@ export function AlertDialog({
         <HeadlessAlertDialog.Backdrop className={classes?.backdrop ?? "ui-overlay__backdrop"} />
         <HeadlessAlertDialog.Viewport className={classes?.viewport ?? "ui-overlay__viewport"}>
           <HeadlessAlertDialog.Popup
+            {...panelProps}
             aria-modal={open ? true : undefined}
             aria-describedby={description ? descriptionId : undefined}
             aria-labelledby={titleId}
-            className={classes?.panel ?? "ui-alert-dialog"}
+            className={cx(classes?.panel ?? "ui-alert-dialog", panelProps?.className)}
             initialFocus={cancelRef}
             role={role}
           >
@@ -112,6 +121,7 @@ export function AlertDialog({
                   {description}
                 </HeadlessAlertDialog.Description>
               ) : null}
+            {children}
             {impacts && impacts.length > 0 ? (
               <ul className={classes?.impacts ?? "ui-alert-dialog__impacts"}>
                 {impacts.map((impact) => (
@@ -135,12 +145,13 @@ export function AlertDialog({
             <footer className={classes?.footer ?? "ui-dialog__footer"}>
               <HeadlessAlertDialog.Close
                 ref={cancelRef}
-                render={<Button className={classes?.cancelButton} variant="ghost" />}
+                render={<Button {...cancelButtonProps} className={cx(classes?.cancelButton, cancelButtonProps?.className)} variant="ghost" />}
               >
                 {cancelLabel}
               </HeadlessAlertDialog.Close>
               <Button
-                className={classes?.confirmButton}
+                {...confirmButtonProps}
+                className={cx(classes?.confirmButton, confirmButtonProps?.className)}
                 onClick={onConfirm}
                 variant={danger ? "danger" : "primary"}
               >
