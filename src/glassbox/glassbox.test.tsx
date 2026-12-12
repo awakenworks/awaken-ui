@@ -3,10 +3,12 @@ import { userEvent } from "@testing-library/user-event";
 import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  DelegationStamp,
   GlassBoxDependencyChain,
   GlassBoxPipelineRail,
   GlassBoxProposalCard,
   InlineConfirmButton,
+  PersonalRuleCard,
   TermHelp,
 } from "../index.js";
 
@@ -283,5 +285,95 @@ describe("Glass-Box shared primitives", () => {
 
     await user.click(screen.getByRole("button", { name: "Hide chain" }));
     expect(screen.queryByText("Run 4-step verification")).toBeNull();
+  });
+
+  it("DelegationStamp preserves accountable human identity and exposes owner take-over/pause controls", async () => {
+    const user = userEvent.setup();
+    const onPause = vi.fn();
+    const onTakeOver = vi.fn();
+
+    const { rerender } = render(
+      <DelegationStamp
+        accountableName="张伟"
+        state="delegated_running"
+        executorName="双引擎开发审查流"
+        stepProgress="2/4 步"
+        ruleVersionLabel="规则 v2"
+        canControl
+        onPause={onPause}
+        onTakeOver={onTakeOver}
+      />,
+    );
+
+    expect(screen.getByText("张伟")).toBeInTheDocument();
+    expect(screen.getByText(/按授权执行中.*双引擎开发审查流.*2\/4 步/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "暂停" }));
+    await user.click(screen.getByRole("button", { name: "我亲自接管" }));
+    expect(onPause).toHaveBeenCalledTimes(1);
+    expect(onTakeOver).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <DelegationStamp
+        accountableName="陈明"
+        state="virtual_workstation"
+        executorName="E2E 视觉验收工位"
+      />,
+    );
+    expect(screen.getByText("主管：陈明")).toBeInTheDocument();
+    expect(screen.getByText(/虚拟工位执行.*E2E 视觉验收工位/)).toBeInTheDocument();
+
+    rerender(
+      <DelegationStamp
+        accountableName="陈明"
+        state="mandatory_personal_only"
+      />,
+    );
+    expect(screen.getByText(/必须本人审阅/)).toBeInTheDocument();
+  });
+
+  it("PersonalRuleCard renders checkpoints, fork lineage, and arms two-step revoke", async () => {
+    const user = userEvent.setup();
+    const onToggle = vi.fn();
+    const onSimulate = vi.fn();
+    const onFork = vi.fn();
+    const onRevoke = vi.fn();
+
+    render(
+      <PersonalRuleCard
+        title="低风险单测自动快修"
+        priority={1}
+        active
+        mode="handle"
+        triggerSummary="任务分派给我"
+        conditionSummary="标签含 unit-test 且低风险"
+        executorLabel="单引擎快修子流程"
+        checkpoints={["方案确认", "看 Diff 后提 MR"]}
+        timeoutLabel="2 小时未处理自动接管"
+        forkedFrom="李四 · v3"
+        personalOnlyNotice="高危生产审批节点不可自动放行"
+        onToggle={onToggle}
+        onSimulate={onSimulate}
+        onFork={onFork}
+        onRevoke={onRevoke}
+      />,
+    );
+
+    expect(screen.getByText("低风险单测自动快修")).toBeInTheDocument();
+    expect(screen.getByText("Fork 自 李四 · v3")).toBeInTheDocument();
+    expect(screen.getByText("⏸ 方案确认")).toBeInTheDocument();
+    expect(screen.getByText(/高危生产审批节点不可自动放行/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "试算命中" }));
+    await user.click(screen.getByRole("button", { name: "Fork 副本" }));
+    await user.click(screen.getByRole("button", { name: "暂停" }));
+    expect(onSimulate).toHaveBeenCalledTimes(1);
+    expect(onFork).toHaveBeenCalledTimes(1);
+    expect(onToggle).toHaveBeenCalledWith(false);
+
+    // Revoke requires two clicks (InlineConfirmButton)
+    await user.click(screen.getByRole("button", { name: "撤销规则" }));
+    expect(onRevoke).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "确认撤销" }));
+    expect(onRevoke).toHaveBeenCalledTimes(1);
   });
 });

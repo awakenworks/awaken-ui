@@ -342,3 +342,13 @@ export {
   type GlassBoxDependencyChainProps,
   type GlassBoxDependencyNode,
 } from "./glassbox/dependency-chain.js";
+export {
+  DelegationStamp,
+  type DelegationExecutionState,
+  type DelegationStampProps,
+} from "./glassbox/delegation-stamp.js";
+export {
+  PersonalRuleCard,
+  type PersonalRuleCardProps,
+  type PersonalRuleMode,
+} from "./glassbox/personal-rule-card.js";
