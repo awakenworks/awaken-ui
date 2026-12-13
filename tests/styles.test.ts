@@ -94,11 +94,14 @@ describe("shared browser styling", () => {
     expect(forms).toMatch(/input\[type="checkbox"\][^{]*\{[^}]*accent-color:\s*var\(--ui-color-accent\)/s);
   });
 
-  it("publishes syntactically balanced component styles", () => {
+  it("publishes syntactically balanced component and motion styles", () => {
     // Cause/effect: an unmatched close brace is copied unchanged by the UI
     // build but rejected by every consumer PostCSS pipeline. Every published
-    // component stylesheet must therefore stay non-negative and close at zero.
-    for (const file of readdirSync(root).filter((name) => name.startsWith("components") && name.endsWith(".css"))) {
+    // stylesheet must therefore stay non-negative and close at zero.
+    const checked = readdirSync(root).filter(
+      (name) => (name.startsWith("components") || name.startsWith("motion")) && name.endsWith(".css"),
+    );
+    for (const file of checked) {
       expect(cssBlockDepth(readFileSync(resolve(root, file), "utf8")), file)
         .toEqual({ minimum: 0, final: 0 });
     }
@@ -111,7 +114,9 @@ describe("shared browser styling", () => {
 it("declares every shared recipe token or documents its local fallback", () => {
   const contract = readFileSync(resolve(root, "contract.css"), "utf8");
   const defined = new Set([...contract.matchAll(/(--ui-[\w-]+)\s*:/g)].map((match) => match[1]));
-  const sources = readdirSync(root).filter((file) => file.startsWith("components") && file.endsWith(".css"));
+  const sources = readdirSync(root).filter(
+    (file) => (file.startsWith("components") || file.startsWith("motion")) && file.endsWith(".css"),
+  );
   const missing = sources.flatMap((file) => [...readFileSync(resolve(root, file), "utf8").matchAll(/var\((--ui-[\w-]+)\s*\)/g)]
     .map((match) => match[1]).filter((name) => !defined.has(name)));
   expect([...new Set(missing)]).toEqual([]);

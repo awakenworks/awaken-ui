@@ -28,6 +28,7 @@
   --aw-danger-hover: light-dark(#7e2924, #ffaaa5);
   --aw-on-danger: light-dark(#ffffff, #240b09);
   --aw-info: light-dark(#28668f, #80b9e2);
+  --aw-decision: light-dark(#5c43b2, #a392ff);
   --aw-edge: light-dark(rgb(8 13 18 / 9%), rgb(255 255 255 / 9%));
   --aw-overlay: light-dark(rgb(23 19 15 / 46%), rgb(0 0 0 / 65%));
   --aw-shadow-surface: 0 0 0 1px var(--aw-edge), 0 1px 2px light-dark(rgb(20 16 12 / 5%), rgb(0 0 0 / 30%));
@@ -42,6 +43,10 @@
   --aw-control-sm: 28px;
   --aw-control-md: 34px;
   --aw-control-lg: 40px;
+  --aw-ease-detent: cubic-bezier(0.22, 1, 0.36, 1);
+  --aw-dur-micro: 160ms;
+  --aw-dur-panel: 240ms;
+  --aw-dur-reveal: 500ms;
 
   --ui-color-canvas: var(--aw-canvas);
   --ui-color-surface: var(--aw-surface);
@@ -64,6 +69,7 @@
   --ui-color-danger-hover: var(--aw-danger-hover);
   --ui-color-on-danger: var(--aw-on-danger);
   --ui-color-success: var(--aw-success);
+  --ui-color-decision: var(--aw-decision);
   --ui-font-body: var(--aw-font-body);
   --ui-font-mono: var(--aw-font-mono);
   --ui-radius-control: var(--aw-radius-control);
@@ -74,6 +80,10 @@
   --ui-control-height-lg: var(--aw-control-lg);
   --ui-shadow-surface: var(--aw-shadow-surface);
   --ui-shadow-overlay: var(--aw-shadow-overlay);
+  --ui-ease-detent: var(--aw-ease-detent);
+  --ui-duration-micro: var(--aw-dur-micro);
+  --ui-duration-panel: var(--aw-dur-panel);
+  --ui-duration-reveal: var(--aw-dur-reveal);
 }
 [data-brand="agents"] {
   --aw-bg: light-dark(#f4f6f7, #0b1216);

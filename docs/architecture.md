@@ -327,3 +327,29 @@ semantics and ref forwarding. Consumers own icon choices, labels, placement and
 state. A named icon is an image; an unnamed icon is hidden from assistive
 technology. Icon-only controls still need a name on the control. Rendering is
 pure: no requests, durable state, retries or command side effects occur.
+
+## Motion and architectural craft primitives
+
+`styles/contract.css` declares the shared motion timing tokens
+(`--ui-ease-detent`, `--ui-duration-micro`, `--ui-duration-panel`,
+`--ui-duration-reveal`) and decision accent (`--ui-color-decision`), and
+`brand/family.css` maps the Awaken family detent curve
+(`cubic-bezier(0.22, 1, 0.36, 1)`) and `--aw-decision` (`#5c43b2` / `#a392ff`)
+onto them. Optional `@awaken/ui/brand/tokens` mirrors those exact palettes, font
+stacks, and numeric Bezier points (`FAMILY_PALETTES`, `resolveFamilyPalette`,
+`MOTION_TOKENS`, `FONT_STACKS`) as pure JS/TS data with zero React or DOM
+dependencies so non-CSS renderers (Remotion book explainers, OG cards, and video
+overlays) never hand-copy hex codes.
+
+Optional `@awaken/ui/styles/motion.css` exports product-neutral craft recipes
+(`.ui-rim-card`, `[data-ui-spotlight]` / `[data-ui-spotlight="surface"]`,
+`.ui-specular-sweep`, `.ui-focus-group`, `.ui-xhair`, `.ui-blueprint-grid`,
+`.ui-schematic-*`, `.ui-roll-link`, `.ui-underline-link`, `.ui-disclosure-icon`,
+`.ui-kbd`, `[data-ui-reveal]`, `.ui-pulse-dot`, `.ui-pill-rail`/`.ui-pill-thumb`)
+consuming only `--ui-*` tokens, with `prefers-reduced-motion` and
+`forced-colors` guards. Optional `@awaken/ui/motion` exports pure,
+framework-independent DOM helpers (`MOTION_TOKENS`, `formatShortcutKeys`,
+`prefersReducedMotion`, `bindPointerSpotlight`, `positionSlidingPill`,
+`triggerSpecularSweep`, `observeReveal`, `bindScrollChapters`) with zero React
+or router dependencies and explicit teardown callbacks. Consumers own page
+layout, copy, semantic color mapping, and domain state.

@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+## 0.21.0
+
+- Add shared semantic motion tokens (`--ui-ease-detent`, `--ui-duration-micro`,
+  `--ui-duration-panel`, `--ui-duration-reveal`) and decision accent
+  (`--ui-color-decision` / `--aw-decision`) to `styles/contract.css` and
+  `brand/family.css`, plus pure JS/TS structured exports in
+  `@awaken/ui/brand/tokens` (`FAMILY_PALETTES`, `resolveFamilyPalette`,
+  `MOTION_TOKENS`, `FONT_STACKS`) for Remotion, SVG, and video renderers.
+- Export optional product-neutral architectural craft CSS primitives
+  (`@awaken/ui/styles/motion.css`: rim/surface spotlight, specular sweep,
+  focal-plane dimming, blueprint grid, corner crosshairs, live SVG schematic
+  nodes/flow wires, roll/underline links, disclosure rotation, `.ui-kbd`
+  keycaps, progressive staggered reveal, status pulse, and sliding pill rail)
+  and framework-independent DOM helpers (`@awaken/ui/motion`: `MOTION_TOKENS`,
+  `formatShortcutKeys`, `prefersReducedMotion`, `bindPointerSpotlight`,
+  `positionSlidingPill`, `triggerSpecularSweep`, `observeReveal`,
+  `bindScrollChapters`) with native `prefers-reduced-motion` and
+  `forced-colors` guards.
+- Add `DiffView` data primitive, `DelegationStamp` / `PersonalRuleCard` glassbox
+  primitives, and additional `AlertDialog` / `SectionHeader` / `SecretField`
+  composition slots.
+
 ## 0.20.0
 
 - Add optional `ChatApproval.approveDisabled` to withhold approval without

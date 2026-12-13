@@ -1,0 +1,130 @@
+/*
+ * Live SVG architectural schematic primitives imported by `motion.css`.
+ * Consumes only the --ui-* semantic token contract.
+ */
+
+.ui-schematic-scene {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ui-duration-panel) var(--ui-ease-detent);
+}
+
+.ui-schematic-scene[data-active="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ui-schematic-node {
+  fill: var(--ui-color-surface);
+  stroke: var(--ui-color-border-strong);
+  stroke-width: 1.25;
+}
+
+.ui-schematic-node[data-tone="accent"] {
+  stroke: color-mix(in srgb, var(--ui-schematic-accent, var(--ui-color-accent)) 65%, var(--ui-color-border));
+  fill: color-mix(in srgb, var(--ui-schematic-accent, var(--ui-color-accent)) 9%, var(--ui-color-surface));
+}
+
+.ui-schematic-node[data-tone="success"] {
+  stroke: color-mix(in srgb, var(--ui-color-success) 65%, var(--ui-color-border));
+  fill: color-mix(in srgb, var(--ui-color-success) 8%, var(--ui-color-surface));
+}
+
+.ui-schematic-node[data-tone="warning"] {
+  stroke: color-mix(in srgb, var(--ui-schematic-warning, var(--ui-color-warning)) 65%, var(--ui-color-border));
+  fill: color-mix(in srgb, var(--ui-schematic-warning, var(--ui-color-warning)) 8%, var(--ui-color-surface));
+}
+
+.ui-schematic-node[data-tone="danger"] {
+  stroke: color-mix(in srgb, var(--ui-color-danger) 62%, var(--ui-color-border));
+  fill: color-mix(in srgb, var(--ui-color-danger) 7%, var(--ui-color-surface));
+}
+
+.ui-schematic-kicker {
+  font-family: var(--ui-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  fill: var(--ui-schematic-accent, var(--ui-color-accent));
+}
+
+.ui-schematic-title {
+  font-family: var(--ui-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ui-color-text);
+}
+
+.ui-schematic-sub {
+  font-family: var(--ui-font-mono);
+  font-size: 10px;
+  fill: var(--ui-color-text-muted);
+}
+
+.ui-schematic-label {
+  font-family: var(--ui-font-mono);
+  font-size: 9.5px;
+  fill: var(--ui-color-text-muted);
+}
+
+.ui-schematic-kicker[data-tone="success"],
+.ui-schematic-sub[data-tone="success"],
+.ui-schematic-label[data-tone="success"] {
+  fill: var(--ui-color-success);
+}
+
+.ui-schematic-kicker[data-tone="warning"],
+.ui-schematic-sub[data-tone="warning"],
+.ui-schematic-label[data-tone="warning"] {
+  fill: var(--ui-schematic-warning, var(--ui-color-warning));
+}
+
+.ui-schematic-kicker[data-tone="danger"],
+.ui-schematic-sub[data-tone="danger"],
+.ui-schematic-label[data-tone="danger"] {
+  fill: var(--ui-color-danger);
+}
+
+.ui-schematic-wire {
+  fill: none;
+  stroke: var(--ui-schematic-accent, var(--ui-color-accent));
+  stroke-width: 1.6;
+}
+
+.ui-schematic-wire[data-tone="success"] {
+  stroke: var(--ui-color-success);
+}
+
+.ui-schematic-wire[data-tone="warning"] {
+  stroke: var(--ui-schematic-warning, var(--ui-color-warning));
+}
+
+.ui-schematic-wire[data-tone="danger"] {
+  stroke: var(--ui-color-danger);
+}
+
+.ui-schematic-wire[data-style="dashed"] {
+  stroke-dasharray: 4 4;
+  opacity: 0.75;
+}
+
+.ui-schematic-wire[data-flow="true"] {
+  stroke-dasharray: 6 4;
+  animation: ui-wire-march 1.3s linear infinite;
+}
+
+@keyframes ui-wire-march {
+  from {
+    stroke-dashoffset: 20;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-schematic-scene,
+  .ui-schematic-wire[data-flow="true"] {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

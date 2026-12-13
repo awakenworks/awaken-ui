@@ -24,6 +24,7 @@
   --ui-color-on-danger: #ffffff;
   --ui-color-success: #258044;
   --ui-color-warning: #a05a00;
+  --ui-color-decision: #5c43b2;
 
   --ui-font-size-xs: 0.75rem;
   --ui-font-size-control: 0.875rem;
@@ -56,5 +57,10 @@
   --ui-shadow-overlay: 0 1.5rem 4rem rgb(0 0 0 / 24%);
   --ui-z-overlay: 1000;
   --ui-z-toast: 1100;
+
+  --ui-ease-detent: cubic-bezier(0.22, 1, 0.36, 1);
+  --ui-duration-micro: 160ms;
+  --ui-duration-panel: 240ms;
+  --ui-duration-reveal: 500ms;
 }
 

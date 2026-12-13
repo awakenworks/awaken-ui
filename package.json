@@ -1,6 +1,6 @@
 {
   "name": "@awaken/ui",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "description": "Shared, product-neutral React UI primitives for Awaken products.",
   "license": "MIT",
   "type": "module",
@@ -21,6 +21,7 @@
     },
     "./styles/contract.css": "./dist/styles/contract.css",
     "./styles/components.css": "./dist/styles/components.css",
+    "./styles/motion.css": "./dist/styles/motion.css",
     "./styles/themes/awaken.css": "./dist/styles/themes/awaken.css",
     "./styles/themes/oversight.css": "./dist/styles/themes/oversight.css",
     "./styles.css": "./dist/styles.css",
@@ -42,6 +43,10 @@
       "import": "./dist/brand/appearance.js"
     },
     "./brand/family.css": "./dist/styles/family.css",
+    "./brand/tokens": {
+      "types": "./dist/brand/tokens.d.ts",
+      "import": "./dist/brand/tokens.js"
+    },
     "./icons": {
       "types": "./dist/icons/index.d.ts",
       "import": "./dist/icons/index.js"
@@ -49,6 +54,10 @@
     "./icons/data": {
       "types": "./dist/icons/data.d.ts",
       "import": "./dist/icons/data.js"
+    },
+    "./motion": {
+      "types": "./dist/motion/interactions.d.ts",
+      "import": "./dist/motion/interactions.js"
     },
     "./i18n": {
       "types": "./dist/i18n/core.d.ts",

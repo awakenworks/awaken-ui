@@ -1,0 +1,388 @@
+@import "./motion-schematics.css";
+
+/*
+ * Optional product-neutral motion & architectural craft recipes.
+ * Consumes only the --ui-* semantic token contract. Zero framework hydration;
+ * GPU-composited transforms and opacity; respects prefers-reduced-motion and
+ * forced-colors.
+ */
+
+/* 1px specular top rim + pointer-tracked radial border spotlight (+ optional surface sheen) */
+.ui-rim-card {
+  position: relative;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ui-color-text) 8%, transparent);
+}
+
+.ui-rim-card[data-ui-spotlight]::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    240px circle at var(--ui-mx, -400px) var(--ui-my, -400px),
+    var(--ui-spot-color, color-mix(in srgb, var(--ui-color-accent) 65%, transparent)),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#ffffff 0 0) content-box,
+    linear-gradient(#ffffff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--ui-duration-panel) var(--ui-ease-detent);
+}
+
+.ui-rim-card[data-ui-spotlight]:hover::before {
+  opacity: 1;
+}
+
+.ui-rim-card[data-ui-spotlight="surface"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    320px circle at var(--ui-mx, -400px) var(--ui-my, -400px),
+    var(--ui-sheen-color, color-mix(in srgb, var(--ui-color-accent) 7%, transparent)),
+    transparent 70%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--ui-duration-panel) var(--ui-ease-detent);
+}
+
+.ui-rim-card[data-ui-spotlight="surface"]:hover::after {
+  opacity: 1;
+}
+
+/* Single-pass 1px top-edge specular sweep on tab or schematic transitions */
+.ui-specular-sweep {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  pointer-events: none;
+  z-index: 6;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--ui-sweep-color, var(--ui-color-accent)) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  opacity: 0;
+}
+
+.ui-specular-sweep[data-firing="true"] {
+  animation: ui-top-sweep 420ms var(--ui-ease-detent) forwards;
+}
+
+@keyframes ui-top-sweep {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+/* Focal-plane dimming: dims non-focused siblings when a group has an active/hovered item */
+.ui-focus-group [data-ui-focus-item] {
+  transition:
+    opacity var(--ui-duration-micro) var(--ui-ease-detent),
+    border-color var(--ui-duration-micro) var(--ui-ease-detent),
+    background-color var(--ui-duration-micro) var(--ui-ease-detent);
+}
+
+.ui-focus-group[data-ui-focus-active="true"] [data-ui-focus-item]:not([data-ui-focused="true"]) {
+  opacity: var(--ui-focus-dim, 0.58);
+}
+
+.ui-focus-group[data-ui-focus-active="true"] [data-ui-focus-item][data-ui-focused="true"],
+.ui-focus-group [data-ui-focus-item]:hover,
+.ui-focus-group [data-ui-focus-item]:focus-visible {
+  opacity: 1;
+}
+
+/* Precision 1px architectural corner crosshairs (+) */
+.ui-xhair {
+  position: absolute;
+  inline-size: 9px;
+  block-size: 9px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.ui-xhair::before,
+.ui-xhair::after {
+  content: "";
+  position: absolute;
+  background: var(--ui-color-border-strong);
+}
+
+.ui-xhair::before {
+  inset-inline-start: 4px;
+  inset-block-start: 0;
+  inline-size: 1px;
+  block-size: 9px;
+}
+
+.ui-xhair::after {
+  inset-block-start: 4px;
+  inset-inline-start: 0;
+  inline-size: 9px;
+  block-size: 1px;
+}
+
+.ui-xhair--tl {
+  inset-block-start: -5px;
+  inset-inline-start: -5px;
+}
+
+.ui-xhair--tr {
+  inset-block-start: -5px;
+  inset-inline-end: -5px;
+}
+
+.ui-xhair--bl {
+  inset-block-end: -5px;
+  inset-inline-start: -5px;
+}
+
+.ui-xhair--br {
+  inset-block-end: -5px;
+  inset-inline-end: -5px;
+}
+
+/* Blueprint engineering grid backdrop */
+.ui-blueprint-grid {
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ui-color-border) 55%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--ui-color-border) 55%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: var(--ui-grid-size, 28px) var(--ui-grid-size, 28px);
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000000 30%, transparent 75%);
+}
+
+/* Pure-CSS vertical roll-text + directional nudge hover micro-interaction */
+.ui-roll-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.ui-roll-clip {
+  display: inline-flex;
+  flex-direction: column;
+  block-size: 1.4em;
+  line-height: 1.4em;
+  overflow: hidden;
+}
+
+.ui-roll-txt {
+  display: block;
+  transition: transform var(--ui-duration-micro) var(--ui-ease-detent);
+}
+
+.ui-roll-link:hover .ui-roll-txt,
+.ui-roll-link:focus-visible .ui-roll-txt {
+  transform: translateY(-100%);
+}
+
+.ui-roll-arrow {
+  display: inline-flex;
+  transition: transform var(--ui-duration-micro) var(--ui-ease-detent);
+}
+
+.ui-roll-link:hover .ui-roll-arrow,
+.ui-roll-link:focus-visible .ui-roll-arrow {
+  transform: translateX(3px);
+}
+
+/* Editorial hairline underline sweep (enters left-to-right, exits right) */
+.ui-underline-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.ui-underline-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -2px;
+  block-size: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: inline-end;
+  transition: transform var(--ui-duration-panel) var(--ui-ease-detent);
+}
+
+.ui-underline-link:hover::after,
+.ui-underline-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: inline-start;
+}
+
+/* Disclosure micro-rotation (+ -> x or chevron flip) */
+.ui-disclosure-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--ui-duration-micro) var(--ui-ease-detent);
+}
+
+details[open] > summary .ui-disclosure-icon,
+[aria-expanded="true"] .ui-disclosure-icon {
+  transform: rotate(45deg);
+}
+
+details[open] > summary .ui-disclosure-icon[data-rotate="flip"],
+[aria-expanded="true"] .ui-disclosure-icon[data-rotate="flip"] {
+  transform: rotate(180deg);
+}
+
+/* Progressive-enhancement staggered editorial reveal (visible without JS) */
+:root[data-ui-motion-ready="true"] [data-ui-reveal] {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity var(--ui-duration-reveal) var(--ui-ease-detent),
+    transform var(--ui-duration-reveal) var(--ui-ease-detent),
+    clip-path var(--ui-duration-reveal) var(--ui-ease-detent);
+  transition-delay: calc(var(--ui-stagger, 0) * 55ms);
+}
+
+:root[data-ui-motion-ready="true"] [data-ui-reveal="clip"] {
+  clip-path: inset(0 0 18% 0);
+}
+
+:root[data-ui-motion-ready="true"] [data-ui-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: translateY(0);
+  clip-path: inset(0 0 0% 0);
+}
+
+/* Semantic status heartbeat dot */
+.ui-pulse-dot {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 9999px;
+  background: var(--ui-pulse-color, var(--ui-color-warning));
+  flex-shrink: 0;
+  animation: ui-pulse-breathe 2.6s var(--ui-ease-detent) infinite;
+}
+
+@keyframes ui-pulse-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-pulse-color, var(--ui-color-warning)) 55%, transparent);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 0 5px transparent;
+    opacity: 0.72;
+  }
+}
+
+/* Physical sliding pill indicator rail */
+.ui-pill-rail {
+  position: relative;
+}
+
+/* Keyboard shortcut keycap badge */
+.ui-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.45em;
+  padding-inline: 0.38em;
+  padding-block: 0.08em;
+  border-radius: var(--ui-radius-control);
+  border: 1px solid var(--ui-color-border-strong);
+  border-block-end-width: 2px;
+  background: var(--ui-color-surface-muted);
+  color: var(--ui-color-text);
+  font-family: var(--ui-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.ui-pill-thumb {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  border-radius: var(--ui-radius-control);
+  background: color-mix(in srgb, var(--ui-pill-accent, var(--ui-color-accent)) 18%, var(--ui-color-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-pill-accent, var(--ui-color-accent)) 46%, transparent);
+  transition:
+    transform var(--ui-duration-panel) var(--ui-ease-detent),
+    inline-size var(--ui-duration-panel) var(--ui-ease-detent),
+    block-size var(--ui-duration-panel) var(--ui-ease-detent),
+    opacity var(--ui-duration-micro) var(--ui-ease-detent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-specular-sweep,
+  .ui-pulse-dot,
+  .ui-roll-txt,
+  .ui-roll-arrow,
+  .ui-underline-link::after,
+  .ui-disclosure-icon,
+  .ui-pill-thumb,
+  .ui-schematic-scene,
+  .ui-schematic-wire[data-flow="true"],
+  .ui-focus-group [data-ui-focus-item],
+  :root[data-ui-motion-ready="true"] [data-ui-reveal] {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .ui-rim-card[data-ui-spotlight="surface"]::after {
+    display: none;
+  }
+
+  .ui-roll-link:hover .ui-roll-txt,
+  .ui-roll-link:focus-visible .ui-roll-txt,
+  .ui-roll-link:hover .ui-roll-arrow,
+  .ui-roll-link:focus-visible .ui-roll-arrow {
+    transform: none;
+  }
+
+  :root[data-ui-motion-ready="true"] [data-ui-reveal] {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ui-rim-card[data-ui-spotlight]::before,
+  .ui-rim-card[data-ui-spotlight="surface"]::after,
+  .ui-specular-sweep,
+  .ui-blueprint-grid {
+    display: none;
+  }
+
+  .ui-pill-thumb {
+    border: 1px solid Highlight;
+  }
+}
