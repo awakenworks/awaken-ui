@@ -299,3 +299,72 @@
   gap: var(--ui-space-2);
   margin-block-start: var(--ui-space-3);
 }
+
+
+/* VerifiedCitationBar, ChatDraftHandoffBanner & CopilotDock */
+.ui-verified-citations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  margin-block-start: var(--ui-space-2);
+  padding-block-start: var(--ui-space-2);
+  border-block-start: 1px dashed var(--ui-color-border);
+}
+
+.ui-verified-citation {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: 0.15rem var(--ui-space-2);
+  font-size: var(--ui-font-size-xs);
+  border: 1px solid var(--ui-color-border);
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.ui-verified-citation--ok {
+  color: color-mix(in srgb, var(--ui-color-success) 70%, var(--ui-color-text));
+  background: color-mix(in srgb, var(--ui-color-success) 8%, var(--ui-color-surface));
+  border-color: color-mix(in srgb, var(--ui-color-success) 30%, var(--ui-color-border));
+}
+
+.ui-verified-citation--unverified {
+  color: color-mix(in srgb, var(--ui-color-warning-text) 80%, var(--ui-color-text));
+  background: color-mix(in srgb, var(--ui-color-warning) 10%, var(--ui-color-surface));
+  border-color: color-mix(in srgb, var(--ui-color-warning) 35%, var(--ui-color-border));
+}
+
+.ui-chat-draft-handoff {
+  margin-block-end: var(--ui-space-2);
+}
+
+.ui-chat-draft-handoff__body {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+
+.ui-chat-draft-handoff__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.ui-copilot-dock {
+  min-width: 0;
+}
+
+.ui-copilot-dock[data-open="false"] {
+  display: none;
+}
+
+.ui-copilot-dock__context-switch {
+  margin-block-end: var(--ui-space-2);
+}
+
+.ui-copilot-dock__context-switch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}

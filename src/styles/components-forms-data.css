@@ -404,3 +404,26 @@ textarea.ui-input:read-only:not(:disabled) {
 .ui-table[data-layout="auto"] > .ui-table__body { display: table-row-group; }
 .ui-table[data-layout="auto"] .ui-table__row { display: table-row; }
 .ui-table[data-layout="auto"] :is(.ui-table__th, .ui-table__td) { display: table-cell; vertical-align: top; }
+
+/* Unified debounced SearchField */
+.ui-search-field {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+.ui-search-field > .ui-field {
+  width: 100%;
+}
+
+.ui-search-field input {
+  padding-inline-end: var(--ui-space-6);
+}
+
+.ui-search-field__clear {
+  position: absolute;
+  inset-inline-end: var(--ui-space-1);
+  inset-block-end: var(--ui-space-1);
+}

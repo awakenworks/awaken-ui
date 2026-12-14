@@ -352,3 +352,21 @@ export {
   type PersonalRuleCardProps,
   type PersonalRuleMode,
 } from "./glassbox/personal-rule-card.js";
+
+export { ConfirmCard, type ConfirmCardLabels, type ConfirmCardProps, type ConfirmCardState, type ConfirmDiffRow } from "./glassbox/confirm-card.js";
+export { deriveConfirmCardState, filterEffectiveDiffRows, toneForConfirmState, useConfirmCard, type ConfirmCardTone, type UseConfirmCardOptions, type UseConfirmCardResult } from "./glassbox/confirm-card-headless.js";
+export { useFrozenCommand, type FrozenCommandRecord, type FrozenCommandRecovery, type FrozenCommandStatus, type UseFrozenCommandOptions, type UseFrozenCommandResult } from "./hooks/use-frozen-command.js";
+export { canOverwriteField, filterProtectedAiPatch, useHumanFieldProtection, type HumanFieldPatchResult, type HumanFieldProtectionEntry } from "./hooks/use-human-field-protection.js";
+export { VerifiedCitationBar, type VerifiedCitationBarProps, type VerifiedCitationLabels, type VerifiedCitationLinkProps } from "./chat/verified-citations.js";
+export { collectCitationTokens, sanitizeCitationHref, useVerifiedCitations, verifyCitationsInText, type CitationPattern, type VerifiedCitationItem } from "./chat/verified-citations-headless.js";
+export { AdaptiveDetailPanel, type AdaptiveDetailPanelProps } from "./overlays/adaptive-detail-panel.js";
+export { useAdaptiveDetailPanel, useMediaQuery, type AdaptivePresentation, type UseAdaptiveDetailPanelOptions, type UseAdaptiveDetailPanelResult } from "./overlays/adaptive-detail-panel-headless.js";
+export { ChatDraftHandoffBanner, CopilotDock, type ChatDraftHandoffBannerProps, type ChatDraftHandoffLabels, type CopilotDockLabels, type CopilotDockProps } from "./chat/copilot-dock.js";
+export { useCopilotDock, useDraftHandoff, type IncomingDraftPrompt, type UseCopilotDockOptions, type UseCopilotDockResult, type UseDraftHandoffOptions, type UseDraftHandoffResult } from "./chat/copilot-dock-headless.js";
+export { TaskTray, TaskTrayProvider, useTaskTray, type TaskTrayLabels, type TaskTrayLinkProps, type TaskTrayProps, type TaskTrayProviderProps } from "./feedback/task-tray.js";
+export { DEFAULT_TASK_TRAY_TIMINGS, selectVisibleTasks, useTaskTrayController, type StartTaskInput, type TaskTrayApi, type TaskTrayEntry, type TaskTrayStatus, type TaskTrayTimings, type TaskTrayVisibleEntry } from "./feedback/task-tray-headless.js";
+export { SearchField, type SearchFieldLabels, type SearchFieldProps } from "./forms/search-field.js";
+export { useSearchField, type UseSearchFieldOptions, type UseSearchFieldResult } from "./forms/search-field-headless.js";
+export { LiveActivityGlyph, TruthfulMetric, type LiveActivityGlyphLabels, type LiveActivityGlyphProps, type TruthfulMetricProps } from "./glassbox/truthful-status.js";
+export { useQueueKeys, type UseQueueKeysOptions } from "./hooks/use-queue-keys.js";
+export { clearSessionDraft, DEFAULT_SESSION_DRAFT_TTL_MS, peekSessionDraft, saveSessionDraft, takeSessionDraft, type SessionDraftOptions } from "./hooks/session-drafts.js";

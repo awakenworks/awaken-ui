@@ -192,3 +192,107 @@ body:has(.ui-overlay__viewport, .ui-drawer__viewport[data-modal], .ui-dialog-sur
   outline-offset: 3px;
 }
 
+
+
+/* 2-second delayed cross-page TaskTray */
+.ui-task-tray {
+  position: fixed;
+  inset-block-end: var(--ui-space-4);
+  inset-inline-end: var(--ui-space-4);
+  z-index: calc(var(--ui-z-overlay) - 10);
+  display: grid;
+  gap: var(--ui-space-2);
+  width: min(24rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.ui-task-tray__card {
+  display: grid;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  background: var(--ui-color-surface);
+  border: 1px solid var(--ui-color-border-strong);
+  border-radius: var(--ui-radius-surface);
+  box-shadow: var(--ui-shadow-overlay);
+  color: var(--ui-color-text);
+  font-family: var(--ui-font-body);
+  pointer-events: auto;
+}
+
+.ui-task-tray__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.ui-task-tray__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.ui-task-tray__label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--ui-font-size-control);
+}
+
+.ui-task-tray__detail,
+.ui-task-tray__reassurance {
+  margin: 0;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+.ui-task-tray__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+/* Yield beneath active modal overlays just like ToastProvider */
+body:has(.ui-dialog-viewport, .ui-drawer-viewport[data-modal="true"]) .ui-task-tray {
+  z-index: calc(var(--ui-z-overlay) - 20);
+}
+
+/* Lease-honest LiveActivityGlyph & TruthfulMetric */
+.ui-live-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: 0 0 auto;
+}
+
+.ui-live-glyph__pulse {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--ui-color-success);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-color-success) 55%, transparent);
+  animation: ui-live-pulse 1.8s var(--ui-ease-detent) infinite;
+}
+
+.ui-live-glyph--stalled {
+  color: var(--ui-color-warning);
+}
+
+@keyframes ui-live-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-color-success) 55%, transparent); }
+  70% { box-shadow: 0 0 0 0.375rem transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-live-glyph__pulse {
+    animation: none;
+  }
+}
+
+.ui-truthful-metric--muted {
+  color: var(--ui-color-text-muted);
+}
+
+.ui-truthful-metric--value {
+  font-variant-numeric: tabular-nums;
+}

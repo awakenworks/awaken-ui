@@ -162,3 +162,13 @@
 .ui-drawer__viewport[hidden], .ui-drawer[hidden] { display: none; }
 .ui-drawer__viewport[data-modal-suspended] { z-index: calc(var(--ui-z-overlay) - 1); }
 .ui-drawer__viewport[data-modal-suspended] > .ui-drawer { pointer-events: none; }
+
+
+/* AdaptiveDetailPanel inline container */
+.ui-adaptive-detail {
+  min-width: 0;
+}
+
+.ui-adaptive-detail[data-open="false"] {
+  display: none;
+}
