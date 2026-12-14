@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from "react";
+import { useId, type ReactNode, type RefObject } from "react";
 import { cx } from "../internal/cx.js";
 import { Drawer, type DrawerProps } from "./drawer.js";
 import {
@@ -42,6 +42,8 @@ export function AdaptiveDetailPanel({
   keepMounted = false,
   ...drawerProps
 }: AdaptiveDetailPanelProps) {
+  const generatedTitleId = useId();
+  const resolvedTitleId = drawerProps.titleId ?? generatedTitleId;
   const adaptive = useAdaptiveDetailPanel({
     open,
     inlineMediaQuery,
@@ -57,12 +59,14 @@ export function AdaptiveDetailPanel({
       {adaptive.isInline ? (
         <aside
           ref={adaptive.inlineContainerRef}
+          aria-labelledby={resolvedTitleId}
           className={cx("ui-adaptive-detail", inlineClassName)}
           data-open={open ? "true" : "false"}
         />
       ) : null}
       <Drawer
         {...drawerProps}
+        titleId={resolvedTitleId}
         open={open}
         side={side}
         size={size}

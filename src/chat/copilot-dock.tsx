@@ -1,4 +1,4 @@
-import { useRef, type HTMLAttributes, type ReactNode, type RefObject } from "react";
+import { useId, useRef, type HTMLAttributes, type ReactNode, type RefObject } from "react";
 import { InlineNotice } from "../feedback/inline-notice.js";
 import { cx } from "../internal/cx.js";
 import { Drawer, type DrawerClasses, type DrawerSize } from "../overlays/drawer.js";
@@ -124,6 +124,7 @@ export function CopilotDock({
     activeContextLabel,
   });
   const dockSlotRef = useRef<HTMLElement | null>(null);
+  const titleId = useId();
 
   if (!open && !keepMounted) return null;
 
@@ -132,6 +133,7 @@ export function CopilotDock({
       {dock.presentation === "inline" ? (
         <aside
           ref={dockSlotRef}
+          aria-labelledby={titleId}
           className={cx("ui-copilot-dock", className)}
           data-open={open ? "true" : "false"}
           data-yield-auxiliary={dock.shouldYieldAuxiliarySlot ? "true" : undefined}
@@ -141,6 +143,7 @@ export function CopilotDock({
         open={open}
         onOpenChange={onOpenChange}
         title={title}
+        titleId={titleId}
         description={description}
         footer={footer}
         closeLabel={labels?.closeLabel ?? "Close assistant"}

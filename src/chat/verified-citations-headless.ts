@@ -66,6 +66,10 @@ export function sanitizeCitationHref(href: string | undefined): string | undefin
   if (!href) return undefined;
   const trimmed = href.trim();
   if (!trimmed) return undefined;
+  for (let i = 0; i < trimmed.length; i += 1) {
+    const code = trimmed.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return undefined;
+  }
   if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return trimmed;
   if (trimmed.startsWith("#") || trimmed.startsWith("?")) return trimmed;
   try {
