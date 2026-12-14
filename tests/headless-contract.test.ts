@@ -45,6 +45,8 @@ describe("@awaken/ui/headless purity contract", () => {
       "takeSessionDraft",
       "clearSessionDraft",
       "useReplayTimeline",
+      "diffStructuredObjects",
+      "orderContextRows",
     ] as const;
 
     for (const name of expectedFunctions) {

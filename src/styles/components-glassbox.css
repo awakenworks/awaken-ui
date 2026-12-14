@@ -443,3 +443,23 @@
   font-size: var(--ui-font-size-xs);
   border-block-start: 1px dashed var(--ui-color-border);
 }
+
+/* Dual-identity DelegationStamp */
+.ui-delegation-stamp {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  font-family: var(--ui-font-body);
+}
+
+.ui-delegation-stamp__owner {
+  font-size: var(--ui-font-size-xs);
+  font-weight: 600;
+  color: var(--ui-color-text);
+}
+
+.ui-delegation-stamp__rule {
+  font-size: var(--ui-font-size-xs);
+  color: var(--ui-color-text-muted);
+}

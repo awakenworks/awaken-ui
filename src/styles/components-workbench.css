@@ -98,3 +98,121 @@
 .ui-design-workbench[data-compact] .ui-design-workbench__rail-toggle { display: inline-flex; flex-basis: 100%; white-space: normal; }
 .ui-design-workbench[data-compact] .ui-design-workbench__pane,
 .ui-design-workbench[data-compact][data-rail-position="end"] .ui-design-workbench__pane { grid-column: 1; grid-row: 2; }
+
+/* Truthful ContextPanel */
+.ui-context-panel {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+
+.ui-context-panel__title {
+  margin: 0;
+  font-size: var(--ui-font-size-control);
+  font-weight: 600;
+}
+
+.ui-context-panel__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  cursor: pointer;
+}
+
+.ui-context-panel__collapsed {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+.ui-context-panel__rows {
+  display: grid;
+  gap: var(--ui-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-context-panel__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  width: 100%;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  color: var(--ui-color-text);
+  text-align: start;
+  text-decoration: none;
+  background: var(--ui-color-surface);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-control);
+  cursor: pointer;
+}
+
+.ui-context-panel__row--static {
+  cursor: default;
+}
+
+.ui-context-panel__row[data-status="attention"] {
+  border-color: var(--ui-color-warning);
+}
+
+.ui-context-panel__row[data-status="unknown"] {
+  border-style: dashed;
+}
+
+.ui-context-panel__text {
+  display: grid;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+
+.ui-context-panel__label {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+.ui-context-panel__value {
+  font-size: var(--ui-font-size-control);
+  font-weight: 600;
+}
+
+.ui-context-panel__status,
+.ui-context-panel__causal {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+/* Lossless ContextReturnBar */
+.ui-context-return-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  background: var(--ui-color-accent-soft);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-control);
+}
+
+.ui-context-return-bar__focus {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.ui-context-return-bar__focus-label {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+/* React 19 Activity KeepAliveTabs */
+.ui-keep-alive-tabs {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+.ui-keep-alive-tabs__panel[data-active="false"] {
+  display: none;
+}

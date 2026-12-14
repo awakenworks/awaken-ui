@@ -296,3 +296,11 @@ body:has(.ui-dialog-viewport, .ui-drawer-viewport[data-modal="true"]) .ui-task-t
 .ui-truthful-metric--value {
   font-variant-numeric: tabular-nums;
 }
+
+/* Honest live-transport StreamConnectionPill */
+.ui-stream-pill {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}

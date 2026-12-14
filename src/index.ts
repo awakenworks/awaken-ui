@@ -345,7 +345,9 @@ export {
 export {
   DelegationStamp,
   type DelegationExecutionState,
+  type DelegationStampLabels,
   type DelegationStampProps,
+  type DelegationStampStateCopy,
 } from "./glassbox/delegation-stamp.js";
 export {
   PersonalRuleCard,
@@ -372,3 +374,10 @@ export { useQueueKeys, type UseQueueKeysOptions } from "./hooks/use-queue-keys.j
 export { clearSessionDraft, DEFAULT_SESSION_DRAFT_TTL_MS, peekSessionDraft, saveSessionDraft, takeSessionDraft, type SessionDraftOptions } from "./hooks/session-drafts.js";
 export { EventReplayScrubber, type EventReplayLabels, type EventReplayScrubberProps, type ReplayTimelineStep } from "./data/event-replay.js";
 export { useReplayTimeline, type UseReplayTimelineOptions, type UseReplayTimelineResult } from "./data/event-replay-headless.js";
+export { StreamConnectionPill, type StreamConnectionLabels, type StreamConnectionPillProps, type StreamConnectionStatus } from "./feedback/stream-connection-pill.js";
+export { StructuredDiff, type StructuredDiffLabels, type StructuredDiffProps, type StructuredDiffProvenance } from "./data/structured-diff.js";
+export { diffStructuredObjects, type DiffStructuredOptions, type StructuredChange, type StructuredChangeKind } from "./data/structured-diff-headless.js";
+export { ContextPanel, type ContextPanelLabels, type ContextPanelLinkProps, type ContextPanelProps, type ContextPanelRow, type ContextRowStatus } from "./surfaces/context-panel.js";
+export { orderContextRows } from "./surfaces/context-panel-headless.js";
+export { ContextReturnBar, type ContextReturnBarLabels, type ContextReturnBarProps, type ContextReturnLinkProps } from "./navigation/context-return-bar.js";
+export { KeepAliveTabs, type KeepAliveTabItem, type KeepAliveTabsProps } from "./navigation/keep-alive-tabs.js";

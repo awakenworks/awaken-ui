@@ -99,3 +99,14 @@ export {
   type UseReplayTimelineOptions,
   type UseReplayTimelineResult,
 } from "../data/event-replay-headless.js";
+export {
+  diffStructuredObjects,
+  type DiffStructuredOptions,
+  type StructuredChange,
+  type StructuredChangeKind,
+} from "../data/structured-diff-headless.js";
+export {
+  orderContextRows,
+  type ContextPanelRow,
+  type ContextRowStatus,
+} from "../surfaces/context-panel-headless.js";
