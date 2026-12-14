@@ -134,7 +134,8 @@ export function ConfirmCard({
       ) : null}
 
       {controller.effectiveChanges.length > 0 && state !== "cancelled" ? (
-        <DataTable className="ui-gb-confirm__diff">
+        <div className="ui-gb-confirm__diff-wrap" tabIndex={0}>
+        <DataTable layout="auto" className="ui-gb-confirm__diff">
           <TableHead>
             <TableRow>
               <TableHeaderCell>{labels?.fieldColumn ?? "Field"}</TableHeaderCell>
@@ -168,6 +169,7 @@ export function ConfirmCard({
             ))}
           </TableBody>
         </DataTable>
+        </div>
       ) : null}
 
       {dirtyAfterPreview && state === "preview" ? (

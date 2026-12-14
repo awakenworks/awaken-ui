@@ -402,6 +402,12 @@
   font-size: var(--ui-font-size-control);
 }
 
+.ui-gb-confirm__diff-wrap {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 .ui-gb-confirm__before {
   color: var(--ui-color-text-muted);
   text-decoration: line-through;

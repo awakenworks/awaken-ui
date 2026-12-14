@@ -351,6 +351,12 @@
 
 .ui-copilot-dock {
   min-width: 0;
+  max-width: 100%;
+}
+
+.ui-copilot-dock[data-presentation="inline"] > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ui-copilot-dock[data-open="false"] {
