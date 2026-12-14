@@ -370,3 +370,5 @@ export { useSearchField, type UseSearchFieldOptions, type UseSearchFieldResult }
 export { LiveActivityGlyph, TruthfulMetric, type LiveActivityGlyphLabels, type LiveActivityGlyphProps, type TruthfulMetricProps } from "./glassbox/truthful-status.js";
 export { useQueueKeys, type UseQueueKeysOptions } from "./hooks/use-queue-keys.js";
 export { clearSessionDraft, DEFAULT_SESSION_DRAFT_TTL_MS, peekSessionDraft, saveSessionDraft, takeSessionDraft, type SessionDraftOptions } from "./hooks/session-drafts.js";
+export { EventReplayScrubber, type EventReplayLabels, type EventReplayScrubberProps, type ReplayTimelineStep } from "./data/event-replay.js";
+export { useReplayTimeline, type UseReplayTimelineOptions, type UseReplayTimelineResult } from "./data/event-replay-headless.js";

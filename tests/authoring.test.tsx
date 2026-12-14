@@ -190,4 +190,28 @@ describe("authoring chrome", () => {
     expect(container.firstElementChild).toHaveAttribute("data-rail-collapsed", "true");
     expect(screen.getByRole("textbox", { name: "Draft" })).toHaveValue("Unsent edit");
   });
+
+  it("supports controlled railCollapsed and onRailCollapsedChange without DOM click hacks", () => {
+    const onRailCollapsedChange = vi.fn();
+    const props = {
+      labels: { mode: "Mode", describe: "Describe", design: "Design", review: "Review",
+        rail: "Assistant", editor: "Editor", reviewPanel: "Changes",
+        showRail: "Show assistant", hideRail: "Hide assistant" },
+      onModeChange: vi.fn(),
+      rail: <p>Rail</p>,
+      editor: <p>Editor</p>,
+      review: <p>Review</p>,
+    };
+    const { container, rerender } = render(
+      <DesignWorkbench {...props} mode="design" railCollapsed={false} onRailCollapsedChange={onRailCollapsedChange} />,
+    );
+    expect(container.firstElementChild).not.toHaveAttribute("data-rail-collapsed");
+    fireEvent.click(within(screen.getByRole("group", { name: "Mode" })).getByRole("button", { name: "Hide assistant" }));
+    expect(onRailCollapsedChange).toHaveBeenCalledWith(true);
+
+    rerender(
+      <DesignWorkbench {...props} mode="design" railCollapsed={true} onRailCollapsedChange={onRailCollapsedChange} />,
+    );
+    expect(container.firstElementChild).toHaveAttribute("data-rail-collapsed", "true");
+  });
 });

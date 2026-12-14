@@ -169,10 +169,16 @@ export interface DesignWorkbenchProps {
   /** Initial presentation preference only; omitted retains the expanded rail.
    * Describe always reveals the mounted rail. Later prop changes never reset
    * the user's preference or the caller-owned content. */
-  readonly defaultRailCollapsed?: boolean;
+  readonly defaultRailCollapsed?: boolean | undefined;
+  /** Optional controlled rail collapse state. Describe still reveals the rail while active. */
+  readonly railCollapsed?: boolean | undefined;
+  /** Called whenever the user or compact-entry collapse updates the rail state. */
+  readonly onRailCollapsedChange?: ((collapsed: boolean) => void) | undefined;
+  /** Automatically collapse the rail when entering compact layout outside Describe mode. */
+  readonly collapseRailOnCompactEntry?: boolean | undefined;
   /** Preferred and minimum dock reading width, in CSS pixels. */
-  readonly railWidth?: number;
-  readonly className?: string;
+  readonly railWidth?: number | undefined;
+  readonly className?: string | undefined;
 }
 
 /**
@@ -194,18 +200,29 @@ export function DesignWorkbench({
   footer,
   railPosition = "start",
   defaultRailCollapsed = false,
+  railCollapsed: controlledRailCollapsed,
+  onRailCollapsedChange,
+  collapseRailOnCompactEntry = false,
   railWidth,
   className,
 }: DesignWorkbenchProps) {
-  const [railCollapsed, setRailCollapsed] = useState(defaultRailCollapsed);
+  const [uncontrolledRailCollapsed, setUncontrolledRailCollapsed] = useState(defaultRailCollapsed);
+  const railCollapsed = controlledRailCollapsed ?? uncontrolledRailCollapsed;
+  const setRailCollapsed = (next: boolean) => {
+    if (controlledRailCollapsed === undefined) setUncontrolledRailCollapsed(next);
+    onRailCollapsedChange?.(next);
+  };
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const [compact, setCompact] = useState(false);
+  const wasCompactRef = useRef(false);
   const railElement = useRef<HTMLDivElement | null>(null);
   const selectedWidth = railWidth && Number.isFinite(railWidth) && railWidth > 0 ? railWidth : undefined;
   const railStyle = selectedWidth ? {
     "--ui-design-rail-width": `${selectedWidth}px`,
     "--ui-design-rail-min-width": `${selectedWidth}px`,
   } as CSSProperties : undefined;
+  const hasTest = test !== undefined && Boolean(labels.test && labels.testPanel);
+  const activeMode = mode === "test" && !hasTest ? "design" : mode;
   useLayoutEffect(() => {
     if (!element) return;
     const measure = () => {
@@ -215,15 +232,19 @@ export function DesignWorkbench({
       const minimumRail = selectedWidth ?? (railElement.current
         ? parseFloat(getComputedStyle(railElement.current).minInlineSize) || 16 * rootSize : 16 * rootSize);
       const gap = parseFloat(getComputedStyle(element).columnGap) || 0;
-      setCompact(available < minimumRail + 25 * rootSize + gap);
+      const nextCompact = available < minimumRail + 25 * rootSize + gap;
+      setCompact(nextCompact);
+      if (collapseRailOnCompactEntry && nextCompact && !wasCompactRef.current && activeMode !== "describe" && !railCollapsed) {
+        if (controlledRailCollapsed === undefined) setUncontrolledRailCollapsed(true);
+        onRailCollapsedChange?.(true);
+      }
+      wasCompactRef.current = nextCompact;
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [element, selectedWidth]);
-  const hasTest = test !== undefined && Boolean(labels.test && labels.testPanel);
-  const activeMode = mode === "test" && !hasTest ? "design" : mode;
+  }, [activeMode, collapseRailOnCompactEntry, controlledRailCollapsed, element, onRailCollapsedChange, railCollapsed, selectedWidth]);
   // A product can open Describe after a repair/test request. Derive its visible
   // rail from the controlled mode, not just the mode bar's click handler.
   const collapsed = activeMode !== "describe" && railCollapsed;

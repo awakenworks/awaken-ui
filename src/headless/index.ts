@@ -94,3 +94,8 @@ export {
   takeSessionDraft,
   type SessionDraftOptions,
 } from "../hooks/session-drafts.js";
+export {
+  useReplayTimeline,
+  type UseReplayTimelineOptions,
+  type UseReplayTimelineResult,
+} from "../data/event-replay-headless.js";
