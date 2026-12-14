@@ -302,3 +302,55 @@ E2E and UI inventory, Workforce repository and browser gates, Cloud console E2E,
 and website home/standalone/browser checks. These are local source and browser
 checks; deployment and cross-origin account preference synchronization are not
 part of this integration.
+
+## Layered component catalog and selection matrix (0.24.1 → 0.25.0)
+
+### 1. Subpath layer map
+
+| Layer | Import path | Modules |
+|---|---|---|
+| **L0 Foundations** | `@awaken/ui/styles/contract.css`, `@awaken/ui/brand/*`, `@awaken/ui/icons`, `@awaken/ui/motion`, `@awaken/ui/i18n` | Semantic tokens, appearance controller, brand marks, Lucide functional icons, reduced-motion craft helpers, BCP-47 i18n engine |
+| **L1 Headless** | `@awaken/ui/headless` | `useFrozenCommand`, `useHumanFieldProtection`, `useConfirmCard`, `useCopilotDock`, `useDraftHandoff`, `useAdaptiveDetailPanel`, `useMediaQuery`, `useTaskTrayController`, `useSearchField`, `useReplayTimeline`, `useDirtyOverlayGuard`, `useQueueKeys`, `useCommandPalette`, `useUnsavedChangesGuard`, `session-drafts`, `diffStructuredObjects`, `redactSensitive`, `sanitizeCitationHref`, `verifyCitationsInText`, `orderContextRows`, `summarizeContextPanel`, `computeDeadlineStatus` |
+| **L2 Core Primitives** | `@awaken/ui` | `Button`, `CopyButton`, `Field`/`TextField`/`TextAreaField`/`SelectField`/`CheckboxField`/`Switch`/`SegmentedControl`/`CheckPicker`/`SearchField`/`SecretField`/`SchemaForm`/`EditorForm`, `Dialog`/`DialogSurface`/`Drawer`/`FormDrawer`/`AlertDialog`/`ConfirmProvider`/`Popover`/`MenuPopover`, `Breadcrumbs`/`Tabs`/`TabNav`, `Badge`/`Chip`/`StatusPill`/`StatusDot`/`StatCard`/`DescriptionList`/`EventList`/`DataTable`/`DataGrid`/`JsonInspector`/`DiffView`, `InlineNotice`/`ProblemNotice`/`DeadlineMeter`/`EmptyState`/`ErrorState`/`LoadingState`/`Skeleton`/`SurfaceGate`/`ToastProvider`/`TaskTrayProvider`/`StreamConnectionPill`, `Stack`/`Cluster`/`SplitPane`/`ToolbarRow`/`StickyActionBar`/`Card`/`Panel`/`SectionHeader`/`Toolbar`, `Avatar`/`Identity`/`IdentityCard` |
+| **L3 AI Patterns** | `@awaken/ui/ai` | `ChatComposer`, `ChatMessageList`, `ChatMessage`, `ChatMarkdown`, `ToolCallCard`, `ToolCallGroup`, `ChatThinking`, `ReasoningBlock`, `ChatApproval`, `CopilotDock`, `ChatDraftHandoffBanner`, `VerifiedCitationBar` |
+| **L3 Glass-Box Patterns** | `@awaken/ui/glassbox` | `ConfirmCard`, `InlineConfirmButton`, `TermHelp`, `LiveActivityGlyph`, `TruthfulMetric`, `GlassBoxPipelineRail`, `GlassBoxProposalCard`, `GlassBoxDependencyChain` |
+| **L3 Workbench Patterns** | `@awaken/ui/workbench` | `DesignWorkbench`, `AuthoringGuide`, `AuthoringHeader`, `ContextPanel`, `ContextReturnBar`, `KeepAliveTabs`, `AdaptiveDetailPanel`, `EventReplayScrubber`, `StructuredDiff` |
+| **L4 Suite Kits** | `@awaken/ui/suite` | `DelegationStamp`, `PersonalRuleCard`, `SuiteSwitcher` |
+
+### 2. Developer & Designer pattern selection decision tree
+
+Use this table during design reviews and PRs to select the single authoritative
+primitive for each UX problem:
+
+| UX Problem | When to choose | Canonical primitive | Anti-pattern to avoid |
+|---|---|---|---|
+| **Feedback** | `< 2s` transient confirmation | `ToastProvider` | Do not put long/uncertain retry flows in Toast |
+| | `> 2s` async / cross-page / uncertain idempotent recovery | `TaskTrayProvider` | Do not block navigation with modal spinners |
+| | Static contextual warning or tip | `InlineNotice` | Do not use Toast for persistent page warnings |
+| | Recoverable failure with primary/secondary actions + diagnostic code | `ProblemNotice` | Never render raw backend `detail` strings into DOM |
+| | Live SSE / polling / reconnect transport indicator | `StreamConnectionPill` | Never fake a static green "Live" dot during backoff |
+| | Real backend deadline / freshness urgency (`dueAtMs`) | `DeadlineMeter` | Never invent fake countdowns when `dueAtMs` is absent |
+| **Confirmation** | Low-risk accidental-click guard (two-step armed click) | `InlineConfirmButton` | Do not use for irreversible high-trust mutations |
+| | Destructive deletion without field-level diff | `AlertDialog` | Never use native `window.confirm` |
+| | High-trust mutation (Before→After diff, provenance, idempotent retry, role handoff) | `ConfirmCard` + `useFrozenCommand` | Do not regress back to plain confirmation dialogs |
+| **Containers & Forms** | Short focused decision or input | `Dialog` | Do not nest multi-pane authoring workbenches inside Dialog |
+| | Side form with unsaved-change protection & sticky submit footer | `FormDrawer` + `useDirtyOverlayGuard` | Do not hand-roll dirty backdrop/Escape interception |
+| | Responsive master-detail (inline split on wide screens, Drawer on narrow) | `AdaptiveDetailPanel` | Do not hide detail panels with `display: none` when a dock opens |
+| | Persistent cross-route AI companion | `CopilotDock` + `ChatDraftHandoffBanner` | Never silently overwrite an unsent user draft |
+| | Sticky bottom submit/approval bar on mobile & long forms | `StickyActionBar` | Never overlap mobile bottom nav or `TaskTray` |
+| **View Switching** | Shareable / bookmarkable URL sub-views | `TabNav` + router `<Outlet />` | Never replace URL routes with client-only tabs |
+| | Local in-page panels (stateless) | `Tabs` | — |
+| | Local in-page panels that must retain form drafts/filters while pausing hidden effects | `KeepAliveTabs` (React 19 `<Activity>`) | Do not keep full routed pages mounted globally |
+| **Diff & Transparency** | Raw text / code / unified patch comparison | `DiffView` | Never expose unredacted secret values |
+| | Structured object leaf-field diff (auto-redaction + Human/AI provenance) | `StructuredDiff` + `diffStructuredObjects` | — |
+| | Dependency / readiness rail with blockers + attention-first groups | `ContextPanel` | Never mislabel failed reads as "disconnected" |
+| | Lossless drill-down return with safe URL sanitization | `ContextReturnBar` | Never accept unsanitized `javascript:` return URLs |
+| | Missing or unreported numeric metrics | `TruthfulMetric` | Never coerce `null`/`undefined` to `0` |
+| | AI-generated record citations | `VerifiedCitationBar` | Never render unverified AI strings as clickable links |
+
+### 3. Shared responsive breakpoints & shell geometry contract
+
+- **Narrow / Mobile (`< 48rem`)**: `>= 44×44px` coarse-pointer top chrome targets, optional 5-slot primary bottom navigation bar with single-line ellipsis labels, `StickyActionBar` / `TaskTray` / `Toast` elevated above `env(safe-area-inset-bottom)`.
+- **Medium-wide Desktop (`72rem–105rem`, e.g. `1280×800` / `1440×900`)**: `CopilotDock` docks inline (`26rem`); `AdaptiveDetailPanel` yields to `forcePresentation="overlay"` so neither pane is squeezed or clipped.
+- **Ultra-wide Desktop (`>= 105rem`)**: Navigation rail + main surface + `AdaptiveDetailPanel` + `CopilotDock` may coexist side-by-side.
+

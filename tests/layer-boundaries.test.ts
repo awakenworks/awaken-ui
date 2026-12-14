@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import * as root from "../src/index.js";
+import * as headless from "../src/headless/index.js";
+import * as ai from "../src/ai/index.js";
+import * as glassbox from "../src/glassbox/index.js";
+import * as workbench from "../src/workbench/index.js";
+import * as suite from "../src/suite/index.js";
+
+/**
+ * Layer Contract Tests:
+ * - LC-1: Every L3/L4 subpath exports its documented surface and matches root re-exports (zero breaking drift)
+ * - LC-2: L1 headless exports pure hooks/functions only (no visual components)
+ * - LC-3: L4 suite-domain patterns are isolated under `@awaken/ui/suite` and never leak into `@awaken/ui/ai`, `@awaken/ui/glassbox`, or `@awaken/ui/workbench`
+ */
+describe("L0-L4 layered subpath exports", () => {
+  it("LC-1: exports consistent symbols across subpath entrypoints and root re-exports", () => {
+    expect(ai.CopilotDock).toBe(root.CopilotDock);
+    expect(ai.VerifiedCitationBar).toBe(root.VerifiedCitationBar);
+    expect(ai.ChatComposer).toBe(root.ChatComposer);
+    expect(ai.ToolCallCard).toBe(root.ToolCallCard);
+
+    expect(glassbox.ConfirmCard).toBe(root.ConfirmCard);
+    expect(glassbox.InlineConfirmButton).toBe(root.InlineConfirmButton);
+    expect(glassbox.TermHelp).toBe(root.TermHelp);
+    expect(glassbox.TruthfulMetric).toBe(root.TruthfulMetric);
+    expect(glassbox.LiveActivityGlyph).toBe(root.LiveActivityGlyph);
+
+    expect(workbench.DesignWorkbench).toBe(root.DesignWorkbench);
+    expect(workbench.ContextPanel).toBe(root.ContextPanel);
+    expect(workbench.ContextReturnBar).toBe(root.ContextReturnBar);
+    expect(workbench.KeepAliveTabs).toBe(root.KeepAliveTabs);
+    expect(workbench.AdaptiveDetailPanel).toBe(root.AdaptiveDetailPanel);
+    expect(workbench.EventReplayScrubber).toBe(root.EventReplayScrubber);
+    expect(workbench.StructuredDiff).toBe(root.StructuredDiff);
+
+    expect(suite.DelegationStamp).toBe(root.DelegationStamp);
+    expect(suite.PersonalRuleCard).toBe(root.PersonalRuleCard);
+    expect(suite.SuiteSwitcher).toBe(root.SuiteSwitcher);
+  });
+
+  it("LC-2: keeps L1 headless strictly free of visual component exports", () => {
+    expect(typeof headless.useFrozenCommand).toBe("function");
+    expect(typeof headless.useHumanFieldProtection).toBe("function");
+    expect(typeof headless.diffStructuredObjects).toBe("function");
+    expect(typeof headless.orderContextRows).toBe("function");
+    expect("ConfirmCard" in headless).toBe(false);
+    expect("CopilotDock" in headless).toBe(false);
+    expect("DelegationStamp" in headless).toBe(false);
+  });
+
+  it("LC-3: keeps L4 suite-domain patterns isolated from L3 neutral pattern entrypoints", () => {
+    for (const suiteSymbol of ["DelegationStamp", "PersonalRuleCard", "SuiteSwitcher"]) {
+      expect(suiteSymbol in ai).toBe(false);
+      expect(suiteSymbol in glassbox).toBe(false);
+      expect(suiteSymbol in workbench).toBe(false);
+    }
+  });
+});

@@ -353,3 +353,49 @@ framework-independent DOM helpers (`MOTION_TOKENS`, `formatShortcutKeys`,
 `triggerSpecularSweep`, `observeReveal`, `bindScrollChapters`) with zero React
 or router dependencies and explicit teardown callbacks. Consumers own page
 layout, copy, semantic color mapping, and domain state.
+
+## Five-layer architecture and subpath exports (L0–L4)
+
+To keep `@awaken/ui` navigable for both engineers and designers as shared
+patterns grow, every module belongs to one of five strict layers. Dependencies
+may only point **downward** (enforced automatically by
+`scripts/check-boundaries.mjs`):
+
+| Layer | Subpath entrypoint(s) | Ownership & neutrality contract |
+|---|---|---|
+| **L0 Foundations** | `@awaken/ui/styles/contract.css`, `@awaken/ui/brand/*`, `@awaken/ui/icons`, `@awaken/ui/motion`, `@awaken/ui/i18n` | Semantic CSS variables (`--ui-*`), theme/appearance bootstrap, Lucide SVG geometry, reduced-motion helpers, and zero-copy i18n engine. |
+| **L1 Headless Logic** | `@awaken/ui/headless` | Pure TypeScript state machines, hooks, redaction, diffing, and ordering utilities (`useFrozenCommand`, `useHumanFieldProtection`, `useSearchField`, `useReplayTimeline`, `useDirtyOverlayGuard`, `diffStructuredObjects`, `redactSensitive`, `sanitizeCitationHref`, `orderContextRows`, `computeDeadlineStatus`, etc.). **Zero CSS imports, zero visual components, zero router/API assumptions.** |
+| **L2 Core Primitives** | `@awaken/ui` (root) | 100% domain-neutral building blocks: `primitives/`, `forms/`, `overlays/`, `navigation/`, `data/`, `feedback/`, `layout/`, `surfaces/`, `identity/`. Must never depend on L3 visual patterns or L4 suite modules. |
+| **L3 Composite Patterns** | `@awaken/ui/ai`, `@awaken/ui/glassbox`, `@awaken/ui/workbench` | Domain-neutral, multi-part interaction patterns grouped by capability (`CopilotDock`, `VerifiedCitationBar`, `ConfirmCard`, `TruthfulMetric`, `DesignWorkbench`, `ContextPanel`, `ContextReturnBar`, `KeepAliveTabs`, `AdaptiveDetailPanel`, `EventReplayScrubber`, `StructuredDiff`). Built strictly atop L0–L2. |
+| **L4 Suite Kits** | `@awaken/ui/suite` | Patterns carrying Awaken-suite organizational or product-family semantics (`DelegationStamp`, `PersonalRuleCard`, `SuiteSwitcher`). Explicitly isolated so L2 core primitives stay 100% domain-neutral. |
+
+**Backwards compatibility:** The root entrypoint `@awaken/ui` continues to
+re-export L3/L4 symbols so existing consumers require zero breaking import
+changes. New product code and design specs should import from the narrowest
+layer (`@awaken/ui/headless`, `@awaken/ui/ai`, `@awaken/ui/glassbox`,
+`@awaken/ui/workbench`, `@awaken/ui/suite`).
+
+## Component neutrality and admission gate
+
+Before adding or promoting any component into `@awaken/ui`, verify all four
+questions:
+
+1. **Multi-product reuse**: Do at least two products need this exact interaction
+   contract? Single-product specializations stay in the product repository.
+2. **Domain & protocol neutrality**: Strip every industry noun, backend DTO
+   field, and HTTP status code from the name and props — does the component
+   still read naturally?
+   - Transport/HTTP status mapping (e.g. `401/403/409/422/503` → re-auth /
+     handoff / refresh) belongs in product adapters; `@awaken/ui` owns only the
+     pure `ProblemNotice` display shell.
+   - Industry jargon like "SLA" becomes neutral `DeadlineMeter` (`dueAtMs` +
+     `warnThresholdMs`).
+   - Organizational delegation concepts stay isolated in `@awaken/ui/suite`.
+3. **Design & i18n contract**: Uses only `--ui-*` tokens, logical CSS
+   properties (`inline`/`block` for LTR+RTL), complete localizable `labels`
+   overrides, zero router/network imports, and stays `<= 500` lines per file.
+4. **Headless & verification contract**: Stateful behavior is split into an
+   L1 headless module (`*-headless.ts`) with Cause/Effect Decision Table unit
+   tests, keyboard/focus verification, and Playwright + `axe-core` WCAG 2A/2AA
+   checks across narrow/wide and LTR/RTL viewports.
+
