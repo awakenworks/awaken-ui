@@ -88,3 +88,31 @@ test("AdaptiveDetailPanel retains input across real viewport resize and CopilotD
   await page.getByRole("button", { name: "Switch dock context" }).click();
   await expect(page.getByText(/Context switched to Runs/)).toBeVisible();
 });
+
+test("FormDrawer intercepts dirty Escape/Cancel dismissal and preserves input in real Chromium", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.goto("/tier1");
+
+  await page.getByRole("button", { name: "Open form drawer" }).click();
+  const dialog = page.getByRole("dialog", { name: "Configure webhook" });
+  await expect(dialog).toBeVisible();
+
+  const input = dialog.getByLabel("Webhook URL");
+  await input.fill("https://hooks.example.com/v1");
+
+  // Attempt close via Escape while dirty -> intercepted with inline discard prompt
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("alert")).toContainText("You have unsaved changes");
+  await expect(input).toHaveValue("https://hooks.example.com/v1");
+
+  // Keep editing dismisses the warning without closing
+  await dialog.getByRole("button", { name: "Keep editing" }).click();
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await expect(dialog).toBeVisible();
+
+  // Cancel -> Discard closes cleanly
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await dialog.getByRole("button", { name: "Discard changes" }).click();
+  await expect(dialog).toHaveCount(0);
+});

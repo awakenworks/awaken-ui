@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ContextPanel } from "./context-panel.js";
+import { ContextPanel, summarizeContextPanel } from "./context-panel.js";
 import { ContextReturnBar } from "../navigation/context-return-bar.js";
 import { KeepAliveTabs } from "../navigation/keep-alive-tabs.js";
 import { StreamConnectionPill } from "../feedback/stream-connection-pill.js";
@@ -144,5 +144,95 @@ describe("0.24.0 best-practice primitives", () => {
     fireEvent.click(screen.getByRole("button", { name: "Take control" }));
     expect(onPause).toHaveBeenCalledTimes(1);
     expect(onTakeOver).toHaveBeenCalledTimes(1);
+  });
+
+  it("CP-G1..CP-G4: supports blockers, multi-groups (empty/error/manage), and controlled expanded collapse", () => {
+    const onRetry = vi.fn();
+    const onFix = vi.fn();
+    const onExpandedChange = vi.fn();
+
+    expect(
+      summarizeContextPanel({
+        blockers: [{ id: "b1", title: "No runtime", body: "Configure runtime" }],
+        groups: [{ id: "g1", title: "Models", rows: [{ id: "m1", label: "Model", status: "connected" }] }],
+      }),
+    ).toMatchObject({ hasBlockers: true, worstStatus: "blocked", needsFocus: true });
+
+    expect(
+      summarizeContextPanel({
+        groups: [{ id: "g1", title: "Models", rows: [], error: { body: "Read failed", onRetry } }],
+      }),
+    ).toMatchObject({ worstStatus: "unknown", needsFocus: true });
+
+    const { rerender } = render(
+      <ContextPanel
+        title="This project uses"
+        collapsedSummary="2 connections"
+        expanded={false}
+        onExpandedChange={onExpandedChange}
+        blockers={[{ id: "b1", title: "Missing key", body: "Add an API key", action: { label: "Fix now", onClick: onFix } }]}
+        groups={[]}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", { name: /This project uses/ });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).toHaveAttribute("data-worst-status", "blocked");
+    fireEvent.click(trigger);
+    expect(onExpandedChange).toHaveBeenCalledWith(true);
+
+    rerender(
+      <ContextPanel
+        title="This project uses"
+        collapsedSummary="2 connections"
+        expanded
+        onExpandedChange={onExpandedChange}
+        blockers={[
+          { id: "b1", title: "Missing key", body: "Add an API key", action: { label: "Fix now", onClick: onFix } },
+          { id: "b2", title: "Bad link blocker", body: "Ignored scheme", action: { label: "Unsafe", href: "javascript:alert(1)" } },
+        ]}
+        groups={[
+          {
+            id: "connections",
+            title: "Connections",
+            rows: [
+              { id: "c1", label: "GitHub", value: "Linked", status: "connected", href: "/w/1/connectors" },
+              { id: "c2", label: "Slack", value: "Expired token", status: "attention" },
+            ],
+            manageAction: { label: "Manage connections", href: "/w/1/connections" },
+          },
+          {
+            id: "models",
+            title: "Models",
+            rows: [],
+            emptyLabel: "No models configured yet.",
+          },
+          {
+            id: "runtime",
+            title: "Runtime",
+            rows: [],
+            error: { body: "Could not read runtime status.", onRetry },
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("Missing key")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Fix now" }));
+    expect(onFix).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("link", { name: "Unsafe" })).not.toBeInTheDocument();
+
+    const rows = screen.getAllByRole("listitem");
+    expect(rows[0]).toHaveAttribute("data-status", "attention");
+    expect(rows[1]).toHaveAttribute("data-status", "connected");
+    expect(screen.getByRole("link", { name: "Manage connections" })).toHaveAttribute("href", "/w/1/connections");
+    expect(screen.getByText("No models configured yet.")).toBeInTheDocument();
+    expect(screen.getByText("Runtime unavailable")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Collapse" }));
+    expect(onExpandedChange).toHaveBeenCalledWith(false);
   });
 });

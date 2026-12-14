@@ -377,7 +377,51 @@ export { useReplayTimeline, type UseReplayTimelineOptions, type UseReplayTimelin
 export { StreamConnectionPill, type StreamConnectionLabels, type StreamConnectionPillProps, type StreamConnectionStatus } from "./feedback/stream-connection-pill.js";
 export { StructuredDiff, type StructuredDiffLabels, type StructuredDiffProps, type StructuredDiffProvenance } from "./data/structured-diff.js";
 export { diffStructuredObjects, type DiffStructuredOptions, type StructuredChange, type StructuredChangeKind } from "./data/structured-diff-headless.js";
-export { ContextPanel, type ContextPanelLabels, type ContextPanelLinkProps, type ContextPanelProps, type ContextPanelRow, type ContextRowStatus } from "./surfaces/context-panel.js";
-export { orderContextRows } from "./surfaces/context-panel-headless.js";
+export {
+  ContextPanel,
+  orderContextRows,
+  summarizeContextPanel,
+  type ContextPanelAction,
+  type ContextPanelBlocker,
+  type ContextPanelGroup,
+  type ContextPanelGroupError,
+  type ContextPanelLabels,
+  type ContextPanelLinkProps,
+  type ContextPanelProps,
+  type ContextPanelRow,
+  type ContextPanelSummary,
+  type ContextRowStatus,
+} from "./surfaces/context-panel.js";
 export { ContextReturnBar, type ContextReturnBarLabels, type ContextReturnBarProps, type ContextReturnLinkProps } from "./navigation/context-return-bar.js";
 export { KeepAliveTabs, type KeepAliveTabItem, type KeepAliveTabsProps } from "./navigation/keep-alive-tabs.js";
+export {
+  ProblemNotice,
+  type ProblemNoticeAction,
+  type ProblemNoticeLabels,
+  type ProblemNoticeLinkProps,
+  type ProblemNoticeProps,
+  type ProblemNoticeSeverity,
+} from "./feedback/problem-notice.js";
+export {
+  DeadlineMeter,
+  computeDeadlineStatus,
+  formatDeadlineDuration,
+  type ComputeDeadlineOptions,
+  type DeadlineMeterLabels,
+  type DeadlineMeterProps,
+  type DeadlineState,
+  type DeadlineStatus,
+} from "./feedback/deadline-meter.js";
+export {
+  StickyActionBar,
+  type StickyActionBarPlacement,
+  type StickyActionBarProps,
+} from "./layout/sticky-action-bar.js";
+export {
+  FormDrawer,
+  useDirtyOverlayGuard,
+  type FormDrawerLabels,
+  type FormDrawerProps,
+  type UseDirtyOverlayGuardOptions,
+  type UseDirtyOverlayGuardResult,
+} from "./overlays/form-drawer.js";

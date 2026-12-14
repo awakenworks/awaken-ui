@@ -4,8 +4,13 @@ import {
   Button,
   ChatDraftHandoffBanner,
   ConfirmCard,
+  ContextPanel,
   CopilotDock,
+  DeadlineMeter,
   Dialog,
+  FormDrawer,
+  ProblemNotice,
+  StickyActionBar,
   TaskTrayProvider,
   useDraftHandoff,
   useTaskTray,
@@ -24,6 +29,9 @@ function Tier1Harness() {
   const [draft, setDraft] = useState("Initial unsent user draft");
   const [incoming, setIncoming] = useState<IncomingDraftPrompt | null>(null);
   const [detailNote, setDetailNote] = useState("");
+  const [formOpen, setFormOpen] = useState(false);
+  const [formName, setFormName] = useState("");
+  const [contextExpanded, setContextExpanded] = useState(true);
   const detailOpener = useRef<HTMLButtonElement | null>(null);
 
   const handoff = useDraftHandoff({
@@ -98,7 +106,58 @@ function Tier1Harness() {
         >
           Trigger draft handoff
         </Button>
+        <Button type="button" onClick={() => setFormOpen(true)}>
+          Open form drawer
+        </Button>
       </section>
+
+      <section aria-label="ProblemNotice and DeadlineMeter demo" style={{ display: "grid", gap: "1rem" }}>
+        <ProblemNotice
+          severity="warning"
+          title="Baseline changed before saving"
+          summary="Refresh the latest version and review differences before retrying."
+          primaryAction={{ label: "Refresh baseline", onClick: () => undefined }}
+          secondaryAction={{ label: "Documentation", href: "#docs" }}
+          diagnosticId="diag-025-ref"
+        />
+        <DeadlineMeter
+          startedAtMs={1_000_000}
+          dueAtMs={1_000_000 + 4 * 3_600_000}
+          nowMs={1_000_000 + 3 * 3_600_000 + 1_200_000}
+        />
+      </section>
+
+      <section aria-label="Grouped ContextPanel demo">
+        <ContextPanel
+          title="Environment readiness"
+          collapsedSummary="1 blocker · 2 groups"
+          expanded={contextExpanded}
+          onExpandedChange={setContextExpanded}
+          blockers={[
+            {
+              id: "b1",
+              title: "Credentials missing",
+              body: "Configure a workspace credential to resume automated runs.",
+              action: { label: "Configure now", href: "#configure" },
+            },
+          ]}
+          groups={[
+            {
+              id: "connections",
+              title: "Connections",
+              rows: [
+                { id: "c1", label: "Primary provider", value: "Ready", status: "connected", href: "#provider" },
+                { id: "c2", label: "Webhook relay", value: "Token expired", status: "attention", href: "#relay" },
+              ],
+            },
+          ]}
+        />
+      </section>
+
+      <StickyActionBar status={<span>Draft synchronized</span>} ariaLabel="Sticky review bar">
+        <Button type="button" variant="ghost">Reset</Button>
+        <Button type="button" variant="primary">Approve changes</Button>
+      </StickyActionBar>
 
       <section aria-label="Draft handoff demo">
         <ChatDraftHandoffBanner
@@ -138,6 +197,30 @@ function Tier1Harness() {
       >
         <p>Persistent assistant thread</p>
       </CopilotDock>
+
+      <FormDrawer
+        open={formOpen}
+        onOpenChange={(next) => {
+          setFormOpen(next);
+          if (!next) setFormName("");
+        }}
+        title="Configure webhook"
+        dirty={formName.length > 0}
+        onSubmit={(event) => {
+          event.preventDefault();
+          setFormOpen(false);
+          setFormName("");
+        }}
+      >
+        <label>
+          Webhook URL
+          <input
+            aria-label="Webhook URL"
+            value={formName}
+            onChange={(e) => setFormName(e.target.value)}
+          />
+        </label>
+      </FormDrawer>
 
       <Dialog
         open={dialogOpen}

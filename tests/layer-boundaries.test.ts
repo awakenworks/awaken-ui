@@ -43,9 +43,15 @@ describe("L0-L4 layered subpath exports", () => {
     expect(typeof headless.useHumanFieldProtection).toBe("function");
     expect(typeof headless.diffStructuredObjects).toBe("function");
     expect(typeof headless.orderContextRows).toBe("function");
+    expect(typeof headless.summarizeContextPanel).toBe("function");
+    expect(typeof headless.computeDeadlineStatus).toBe("function");
+    expect(typeof headless.useDirtyOverlayGuard).toBe("function");
     expect("ConfirmCard" in headless).toBe(false);
     expect("CopilotDock" in headless).toBe(false);
     expect("DelegationStamp" in headless).toBe(false);
+    expect("FormDrawer" in headless).toBe(false);
+    expect("ProblemNotice" in headless).toBe(false);
+    expect("DeadlineMeter" in headless).toBe(false);
   });
 
   it("LC-3: keeps L4 suite-domain patterns isolated from L3 neutral pattern entrypoints", () => {

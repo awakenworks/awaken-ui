@@ -107,6 +107,24 @@ export {
 } from "../data/structured-diff-headless.js";
 export {
   orderContextRows,
+  summarizeContextPanel,
+  type ContextPanelAction,
+  type ContextPanelBlocker,
+  type ContextPanelGroup,
+  type ContextPanelGroupError,
   type ContextPanelRow,
+  type ContextPanelSummary,
   type ContextRowStatus,
 } from "../surfaces/context-panel-headless.js";
+export {
+  computeDeadlineStatus,
+  formatDeadlineDuration,
+  type ComputeDeadlineOptions,
+  type DeadlineState,
+  type DeadlineStatus,
+} from "../feedback/deadline-meter-headless.js";
+export {
+  useDirtyOverlayGuard,
+  type UseDirtyOverlayGuardOptions,
+  type UseDirtyOverlayGuardResult,
+} from "../overlays/form-drawer-headless.js";

@@ -450,3 +450,41 @@
 .ui-suite-switcher__arrow {
   color: var(--ui-color-text-muted);
 }
+
+/* StickyActionBar */
+.ui-sticky-action-bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: calc(var(--ui-z-overlay) - 30);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4) calc(var(--ui-space-3) + env(safe-area-inset-bottom, 0px));
+  background: var(--ui-color-surface);
+  border-block-start: 1px solid var(--ui-color-border);
+}
+
+.ui-sticky-action-bar[data-placement="fixed"] {
+  position: fixed;
+  inset-inline: 0;
+}
+
+.ui-sticky-action-bar[data-elevated="true"] {
+  box-shadow: var(--ui-shadow-surface);
+}
+
+.ui-sticky-action-bar__status {
+  min-width: 0;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+.ui-sticky-action-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin-inline-start: auto;
+}

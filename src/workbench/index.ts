@@ -16,10 +16,17 @@ export {
 } from "../surfaces/authoring.js";
 export {
   ContextPanel,
+  orderContextRows,
+  summarizeContextPanel,
+  type ContextPanelAction,
+  type ContextPanelBlocker,
+  type ContextPanelGroup,
+  type ContextPanelGroupError,
   type ContextPanelLabels,
   type ContextPanelLinkProps,
   type ContextPanelProps,
   type ContextPanelRow,
+  type ContextPanelSummary,
   type ContextRowStatus,
 } from "../surfaces/context-panel.js";
 export {

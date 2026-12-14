@@ -304,3 +304,117 @@ body:has(.ui-dialog-viewport, .ui-drawer-viewport[data-modal="true"]) .ui-task-t
   flex-wrap: wrap;
   gap: var(--ui-space-2);
 }
+
+/* Protocol-neutral recoverable ProblemNotice */
+.ui-problem-notice {
+  display: grid;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-4);
+  color: var(--ui-color-text);
+  background: var(--ui-color-surface);
+  border: 1px solid var(--ui-color-border-strong);
+  border-inline-start: 3px solid var(--ui-color-accent);
+  border-radius: var(--ui-radius-surface);
+}
+
+.ui-problem-notice[data-severity="warning"] {
+  border-inline-start-color: var(--ui-color-warning);
+  background: color-mix(in srgb, var(--ui-color-warning) 5%, var(--ui-color-surface));
+}
+
+.ui-problem-notice[data-severity="danger"] {
+  border-inline-start-color: var(--ui-color-danger);
+  background: color-mix(in srgb, var(--ui-color-danger) 5%, var(--ui-color-surface));
+}
+
+.ui-problem-notice__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
+}
+
+.ui-problem-notice__icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  margin-block-start: 0.1rem;
+  color: var(--ui-color-accent);
+}
+
+.ui-problem-notice[data-severity="warning"] .ui-problem-notice__icon {
+  color: var(--ui-color-warning);
+}
+
+.ui-problem-notice[data-severity="danger"] .ui-problem-notice__icon {
+  color: var(--ui-color-danger);
+}
+
+.ui-problem-notice__copy {
+  display: grid;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+
+.ui-problem-notice__summary {
+  margin: 0;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-control);
+}
+
+.ui-problem-notice__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.ui-problem-notice__diagnostic {
+  font-size: var(--ui-font-size-xs);
+  color: var(--ui-color-text-muted);
+}
+
+.ui-problem-notice__diagnostic > summary {
+  cursor: pointer;
+}
+
+.ui-problem-notice__diagnostic-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin-block-start: var(--ui-space-2);
+}
+
+/* Truthful DeadlineMeter */
+.ui-deadline-meter {
+  display: inline-grid;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+
+.ui-deadline-meter__row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.ui-deadline-meter__detail {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-deadline-meter__bar {
+  width: 100%;
+  min-width: 8rem;
+  height: 0.35rem;
+  accent-color: var(--ui-color-success);
+}
+
+.ui-deadline-meter[data-deadline-state="warning"] .ui-deadline-meter__bar {
+  accent-color: var(--ui-color-warning);
+}
+
+.ui-deadline-meter[data-deadline-state="overdue"] .ui-deadline-meter__bar {
+  accent-color: var(--ui-color-danger);
+}

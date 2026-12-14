@@ -172,3 +172,51 @@
 .ui-adaptive-detail[data-open="false"] {
   display: none;
 }
+
+/* FormDrawer with built-in unsaved discard bar */
+.ui-form-drawer__form {
+  display: grid;
+  gap: var(--ui-space-4);
+}
+
+.ui-form-drawer__footer {
+  display: grid;
+  gap: var(--ui-space-3);
+  width: 100%;
+}
+
+.ui-form-drawer__discard-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+
+.ui-form-drawer__discard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.ui-form-drawer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.ui-form-drawer__footer-start {
+  min-width: 0;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+.ui-form-drawer__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin-inline-start: auto;
+}
