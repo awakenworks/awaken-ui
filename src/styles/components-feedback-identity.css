@@ -1,3 +1,4 @@
+@layer awaken.components {
 .ui-toast-region {
   position: fixed;
   inset-inline-end: var(--ui-space-4);
@@ -417,4 +418,5 @@ body:has(.ui-dialog-viewport, .ui-drawer-viewport[data-modal="true"]) .ui-task-t
 
 .ui-deadline-meter[data-deadline-state="overdue"] .ui-deadline-meter__bar {
   accent-color: var(--ui-color-danger);
+}
 }

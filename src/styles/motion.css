@@ -1,5 +1,7 @@
+@layer awaken.tokens, awaken.base, awaken.components;
 @import "./motion-schematics.css";
 
+@layer awaken.components {
 /*
  * Optional product-neutral motion & architectural craft recipes.
  * Consumes only the --ui-* semantic token contract. Zero framework hydration;
@@ -385,4 +387,5 @@ details[open] > summary .ui-disclosure-icon[data-rotate="flip"],
   .ui-pill-thumb {
     border: 1px solid Highlight;
   }
+}
 }

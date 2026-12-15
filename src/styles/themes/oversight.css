@@ -1,7 +1,10 @@
+@layer awaken.tokens, awaken.base, awaken.components;
+
 /*
  * Oversight adapter. Import after generated tokens.css and @awaken/ui styles.
  * The generated brand tokens remain the single source of truth.
  */
+@layer awaken.tokens {
 :root,
 [data-ui-theme="oversight"] {
   --ui-color-canvas: var(--brand-bg-canvas);
@@ -35,4 +38,5 @@
   --ui-control-height-lg: 44px;
   --ui-shadow-surface: var(--brand-shadow-card);
   --ui-shadow-overlay: var(--brand-shadow-popover);
+}
 }

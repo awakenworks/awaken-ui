@@ -16,6 +16,11 @@ Load the shared structural recipes once:
 import "@awaken/ui/styles.css";
 ```
 
+All published stylesheets declare the canonical CSS cascade layer order
+`@layer awaken.tokens, awaken.base, awaken.components;`, so unlayered product
+rules and token overrides win predictably with a single class selector and no
+`!important`.
+
 Then map product tokens to the required semantic contract:
 
 ```css
@@ -28,6 +33,14 @@ Then map product tokens to the required semantic contract:
   --ui-color-accent: var(--product-accent);
 }
 ```
+
+### Narrow subpath entrypoints
+
+- `@awaken/ui/core` — strictly business-agnostic, brand-free L2 React primitives (`Button`, `Dialog`, `Drawer`, `FormDrawer`, `CommandPalette`, `Tooltip`, `DataGrid`, forms, layout, navigation, feedback, identity).
+- `@awaken/ui/pure` — 100% framework-agnostic pure TypeScript utilities (zero `react` or `react-dom` runtime imports; safe in Node, Astro, Vue, and workers).
+- `@awaken/ui/headless` — React hooks and headless state controllers.
+- `@awaken/ui/ai`, `@awaken/ui/glassbox`, `@awaken/ui/workbench`, `@awaken/ui/suite` — L3/L4 composite patterns.
+- `react` and `react-dom` are declared optional in `peerDependenciesMeta`, so non-React consumers can install `@awaken/ui` for `./pure`, `./i18n`, `./motion`, `./testing`, and `./styles/*` without peer warnings.
 
 See [docs/architecture.md](docs/architecture.md) for ownership and dependency
 rules and [docs/development-standards.md](docs/development-standards.md) for

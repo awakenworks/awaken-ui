@@ -1,3 +1,4 @@
+@layer awaken.components {
 .ui-design-workbench {
   --ui-design-controls-size: calc(var(--ui-control-height-md) + var(--ui-space-1) * 2 + 2px);
   display: grid;
@@ -314,4 +315,5 @@
   color: var(--ui-color-accent);
   font-size: var(--ui-font-size-xs);
   text-decoration: none;
+}
 }

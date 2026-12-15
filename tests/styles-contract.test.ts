@@ -42,6 +42,7 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
   it("keeps core.css free of chat, glassbox, workbench, and diff layers", () => {
     const core = readFileSync(resolve(stylesDir, "core.css"), "utf8");
     expect(core.trim().split(/\r?\n/)).toEqual([
+      "@layer awaken.tokens, awaken.base, awaken.components;",
       '@import "./icons.css";',
       '@import "./components-core.css";',
       '@import "./components-overlays.css";',
@@ -54,18 +55,78 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
     expect(core).not.toContain("components-workbench.css");
     expect(core).not.toContain("components-diff.css");
 
-    expect(readFileSync(resolve(stylesDir, "chat.css"), "utf8").trim()).toBe(
+    expect(readFileSync(resolve(stylesDir, "chat.css"), "utf8").trim().split(/\r?\n/)).toEqual([
+      "@layer awaken.tokens, awaken.base, awaken.components;",
       '@import "./components-chat.css";',
-    );
-    expect(readFileSync(resolve(stylesDir, "glassbox.css"), "utf8").trim()).toBe(
+    ]);
+    expect(readFileSync(resolve(stylesDir, "glassbox.css"), "utf8").trim().split(/\r?\n/)).toEqual([
+      "@layer awaken.tokens, awaken.base, awaken.components;",
       '@import "./components-glassbox.css";',
-    );
-    expect(readFileSync(resolve(stylesDir, "workbench.css"), "utf8").trim()).toBe(
+    ]);
+    expect(readFileSync(resolve(stylesDir, "workbench.css"), "utf8").trim().split(/\r?\n/)).toEqual([
+      "@layer awaken.tokens, awaken.base, awaken.components;",
       '@import "./components-workbench.css";',
-    );
-    expect(readFileSync(resolve(stylesDir, "diff.css"), "utf8").trim()).toBe(
+    ]);
+    expect(readFileSync(resolve(stylesDir, "diff.css"), "utf8").trim().split(/\r?\n/)).toEqual([
+      "@layer awaken.tokens, awaken.base, awaken.components;",
       '@import "./components-diff.css";',
+    ]);
+  });
+
+  it("declares the canonical CSS @layer order on every public entrypoint and wraps bodies in their layer", () => {
+    const layerOrder = "@layer awaken.tokens, awaken.base, awaken.components;";
+    const entrypoints = [
+      "src/styles.css",
+      "src/styles/contract.css",
+      "src/styles/family.css",
+      "src/styles/themes/awaken.css",
+      "src/styles/themes/oversight.css",
+      "src/styles/core.css",
+      "src/styles/components.css",
+      "src/styles/chat.css",
+      "src/styles/glassbox.css",
+      "src/styles/workbench.css",
+      "src/styles/diff.css",
+      "src/styles/brand.css",
+      "src/styles/motion.css",
+    ];
+    for (const rel of entrypoints) {
+      const content = readFileSync(resolve(pkgRoot, rel), "utf8");
+      const firstLine = content.trimStart().split(/\r?\n/, 1)[0];
+      expect(firstLine, `${rel} must declare canonical @layer order first`).toBe(layerOrder);
+    }
+
+    for (const rel of [
+      "src/styles/contract.css",
+      "src/styles/family.css",
+      "src/styles/themes/awaken.css",
+      "src/styles/themes/oversight.css",
+    ]) {
+      expect(readFileSync(resolve(pkgRoot, rel), "utf8"), rel).toMatch(/@layer awaken\.tokens\s*\{/);
+    }
+
+    expect(readFileSync(resolve(pkgRoot, "src/styles/icons.css"), "utf8")).toMatch(
+      /@layer awaken\.base\s*\{/,
     );
+
+    for (const rel of [
+      "src/styles/components-core.css",
+      "src/styles/components-overlays.css",
+      "src/styles/components-feedback-identity.css",
+      "src/styles/components-chat.css",
+      "src/styles/components-forms-data.css",
+      "src/styles/components-layout-navigation.css",
+      "src/styles/components-workbench.css",
+      "src/styles/components-glassbox.css",
+      "src/styles/components-diff.css",
+      "src/styles/brand.css",
+      "src/styles/motion.css",
+      "src/styles/motion-schematics.css",
+    ]) {
+      expect(readFileSync(resolve(pkgRoot, rel), "utf8"), rel).toMatch(
+        /@layer awaken\.components\s*\{/,
+      );
+    }
   });
 
   it("maps every --ui-color-* and motion contract token in themes/awaken.css", () => {
@@ -99,7 +160,7 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
     const overlays = readFileSync(resolve(stylesDir, "components-overlays.css"), "utf8");
     expect(overlays).toContain(".ui-command-palette .ui-kbd");
     expect(overlays).toContain(".ui-command-palette__search:focus-within");
-    expect(overlays).toMatch(/\.ui-command-palette__input:focus-visible\s*\{\s*outline:\s*none;\s*\}/);
+    expect(overlays).toMatch(/\.ui-command-palette__input:focus-visible\s*\{\s*outline:\s*none\s*!important;\s*\}/);
     expect(overlays).toMatch(/\.ui-command-palette__footer\s*\{[^}]*gap:\s*var\(--ui-space-4\);/);
     expect(overlays).toContain("text-overflow: ellipsis");
   });

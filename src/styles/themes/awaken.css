@@ -1,7 +1,10 @@
+@layer awaken.tokens, awaken.base, awaken.components;
+
 /*
  * Awaken adapter. Import after the product's tokens.css and @awaken/ui styles.
  * Values remain owned by Awaken; this file only maps its vocabulary.
  */
+@layer awaken.tokens {
 :root,
 [data-ui-theme="awaken"] {
   --ui-color-canvas: var(--canvas);
@@ -40,4 +43,5 @@
   --ui-duration-micro: var(--dur-micro, 160ms);
   --ui-duration-panel: var(--dur-panel, 240ms);
   --ui-duration-reveal: var(--dur-reveal, 500ms);
+}
 }

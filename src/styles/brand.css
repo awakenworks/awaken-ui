@@ -1,4 +1,7 @@
+@layer awaken.tokens, awaken.base, awaken.components;
+
 /* Optional brand rendering. No global reset or component theme injection. */
+@layer awaken.components {
 .aw-brand-mark {
   --mark-primary: var(--mark-light-primary);
   --mark-decision: var(--mark-light-decision);
@@ -31,4 +34,5 @@
     --mark-primary: CanvasText;
     --mark-decision: CanvasText;
   }
+}
 }

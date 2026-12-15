@@ -1,5 +1,8 @@
+@layer awaken.tokens, awaken.base, awaken.components;
+
 /* Optional Awaken family foundation. Components still consume only --ui-*.
  * light-dark() follows color-scheme, including the OS before script startup. */
+@layer awaken.tokens {
 :root,
 [data-brand] {
   color-scheme: light dark;
@@ -131,9 +134,14 @@
     --aw-control-lg: 48px;
   }
 }
+}
+
+@layer awaken.components {
+.ui-input.aw-appearance-select,
 .aw-appearance-select {
   width: auto;
   max-width: 11rem;
   min-height: var(--ui-control-height-sm);
   font-family: var(--ui-font-body);
+}
 }

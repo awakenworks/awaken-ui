@@ -1,5 +1,5 @@
 import { access, readFile, readdir } from "node:fs/promises";
-import { extname, join, relative } from "node:path";
+import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // URL.pathname is `/C:/...` on Windows; converting it as a filesystem path
@@ -50,7 +50,20 @@ const L3_VISUAL_PREFIXES = [
   "../chat/",
 ];
 const VISUAL_UI_DIR_REGEX = /\.\.\/(?:primitives|forms|overlays|surfaces|layout|feedback|navigation|identity|styles)\//;
+const CORE_FORBIDDEN_PATTERNS = [
+  /(?:^|\/)(?:ai|glassbox|workbench|chat|suite|brand|testing)(?:\/|$)/,
+  /\/authoring(?:\.js)?$/,
+  /\/context-panel(?:\.js)?$/,
+  /\/context-return-bar(?:\.js)?$/,
+  /\/keep-alive-tabs(?:\.js)?$/,
+  /\/adaptive-detail-panel(?:\.js)?$/,
+  /\/event-replay(?:\.js)?$/,
+  /\/structured-diff(?:\.js)?$/,
+  /\/suite-switcher(?:\.js)?$/,
+];
 const IMPORT_RE = /(?:import|export)\s+(?:type\s+)?[\s\S]*?from\s+["']([^"']+)["']/g;
+const RUNTIME_IMPORT_RE = /(?:import|export)\s+(?!type\b)(?:[\s\S]*?)from\s+["']([^"']+)["']/g;
+const SIDE_EFFECT_IMPORT_RE = /(?:^|\n)\s*import\s+["']([^"']+)["']/g;
 
 function extractImportSpecifiers(content) {
   const specs = [];
@@ -58,6 +71,83 @@ function extractImportSpecifiers(content) {
     specs.push(match[1]);
   }
   return specs;
+}
+
+function extractRuntimeImportSpecifiers(content) {
+  const specs = [];
+  for (const match of content.matchAll(RUNTIME_IMPORT_RE)) {
+    specs.push(match[1]);
+  }
+  for (const match of content.matchAll(SIDE_EFFECT_IMPORT_RE)) {
+    specs.push(match[1]);
+  }
+  return specs;
+}
+
+async function resolveRelativeTsPath(fromFile, specifier) {
+  if (!specifier.startsWith(".")) return null;
+  const base = resolve(dirname(fromFile), specifier);
+  const candidates = [];
+  if (base.endsWith(".js")) {
+    candidates.push(base.slice(0, -3) + ".ts", base.slice(0, -3) + ".tsx");
+  } else {
+    candidates.push(base, `${base}.ts`, `${base}.tsx`, join(base, "index.ts"));
+  }
+  for (const candidate of candidates) {
+    try {
+      await access(candidate);
+      return candidate;
+    } catch {
+      // try next candidate
+    }
+  }
+  return null;
+}
+
+async function verifyPureRuntimeGraph(entryFile) {
+  const visited = new Set();
+  const queue = [entryFile];
+  while (queue.length > 0) {
+    const current = queue.shift();
+    if (visited.has(current)) continue;
+    visited.add(current);
+    const content = await readFile(current, "utf8");
+    const displayPath = relative(root, current).replaceAll("\\", "/");
+    for (const spec of extractRuntimeImportSpecifiers(content)) {
+      if (
+        spec === "react"
+        || spec.startsWith("react/")
+        || spec === "react-dom"
+        || spec.startsWith("react-dom/")
+        || spec.startsWith("@base-ui/react")
+      ) {
+        violations.push(`${displayPath}: pure runtime graph must not import ${spec}`);
+        continue;
+      }
+      if (spec.endsWith(".css")) {
+        violations.push(`${displayPath}: pure runtime graph must not import CSS (${spec})`);
+        continue;
+      }
+      const next = await resolveRelativeTsPath(current, spec);
+      if (!next) continue;
+      if (next.endsWith(".tsx")) {
+        violations.push(`${displayPath}: pure runtime graph must not import JSX/React module (${spec})`);
+        continue;
+      }
+      const nextRel = relative(root, next).replaceAll("\\", "/");
+      const nextTop = nextRel.split("/")[0];
+      const allowedPureNonLeaf =
+        nextRel.endsWith("-pure.ts")
+        || nextRel.endsWith("-headless.ts")
+        || nextRel === "hooks/session-drafts.ts"
+        || nextRel === "data/redact-sensitive.ts";
+      if (L2_CORE_DIRS.has(nextTop) && !allowedPureNonLeaf) {
+        violations.push(`${displayPath}: pure runtime graph must not import visual component (${spec})`);
+        continue;
+      }
+      queue.push(next);
+    }
+  }
 }
 
 const violations = [];
@@ -112,8 +202,17 @@ async function visit(directory) {
       }
     }
 
+    // Layer 2 explicit business-agnostic entrypoint (`src/core/index.ts`)
+    if (displayPath === "core/index.ts") {
+      for (const spec of specifiers) {
+        if (CORE_FORBIDDEN_PATTERNS.some((pattern) => pattern.test(spec))) {
+          violations.push(`${displayPath}: @awaken/ui/core must not import L3/L4/brand/testing module (${spec})`);
+        }
+      }
+    }
+
     // Layer 1 Headless purity: headless modules must never import visual UI components or CSS.
-    if (displayPath.startsWith("headless/") || entry.name.endsWith("-headless.ts")) {
+    if (displayPath.startsWith("headless/") || entry.name.endsWith("-headless.ts") || entry.name.endsWith("-pure.ts")) {
       for (const spec of specifiers) {
         if (spec.endsWith(".css")) {
           violations.push(`${displayPath}: headless module must not import CSS (${spec})`);
@@ -152,7 +251,7 @@ async function visit(directory) {
 
 // Verify every declared layered subpath in package.json resolves to a real src/<layer>/index.ts entrypoint.
 const pkg = JSON.parse(await readFile(join(pkgRoot, "package.json"), "utf8"));
-for (const subpath of ["./headless", "./ai", "./glassbox", "./workbench", "./suite", "./testing"]) {
+for (const subpath of ["./core", "./pure", "./headless", "./ai", "./glassbox", "./workbench", "./suite", "./testing"]) {
   if (!pkg.exports?.[subpath]) {
     violations.push(`package.json: missing layered subpath export "${subpath}"`);
     continue;
@@ -166,6 +265,7 @@ for (const subpath of ["./headless", "./ai", "./glassbox", "./workbench", "./sui
 }
 
 await visit(root);
+await verifyPureRuntimeGraph(join(root, "pure/index.ts"));
 
 if (violations.length > 0) {
   console.error(violations.join("\n"));

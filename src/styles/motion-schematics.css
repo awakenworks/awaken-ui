@@ -1,3 +1,4 @@
+@layer awaken.components {
 /*
  * Live SVG architectural schematic primitives imported by `motion.css`.
  * Consumes only the --ui-* semantic token contract.
@@ -127,4 +128,5 @@
     animation: none !important;
     transition-duration: 0.01ms !important;
   }
+}
 }

@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.27.0
+
+- Wrap all published CSS entrypoints and partials in native CSS Cascade Layers with canonical order `@layer awaken.tokens, awaken.base, awaken.components;` (100% backward compatible):
+  - `@layer awaken.tokens`: `styles/contract.css`, `styles/family.css` (token definitions), `styles/themes/awaken.css`, `styles/themes/oversight.css`.
+  - `@layer awaken.base`: `styles/icons.css`.
+  - `@layer awaken.components`: all component stylesheets, `styles/brand.css`, `styles/motion.css`, `styles/motion-schematics.css`, and `.aw-appearance-select` in `styles/family.css` (preserving `.aw-appearance-select` precedence over `.ui-input`).
+  - Consumers can now override any `@awaken/ui` token or component rule with a single unlayered class selector and zero `!important`, while `.ui-command-palette__input:focus-visible { outline: none !important; }` prevents double focus rings under unlayered global `:focus-visible` rules.
+- Add explicit business-agnostic React L2 entrypoint `@awaken/ui/core` (`src/core/index.ts`), exporting strictly neutral primitives, forms, overlays, data, feedback, layout, surfaces, navigation, and identity components with zero L3 (`ai`, `glassbox`, `workbench`), L4 (`suite`), `brand`, or `testing` imports.
+- Add explicit framework-agnostic pure TypeScript entrypoint `@awaken/ui/pure` (`src/pure/index.ts`) with guaranteed zero `react`, `react-dom`, or visual UI runtime imports (`saveSessionDraft`, `peekSessionDraft`, `takeSessionDraft`, `clearSessionDraft`, `isSensitiveKey`, `redactSensitive`, `diffStructuredObjects`, `computeDeadlineStatus`, `formatDeadlineDuration`, `orderContextRows`, `summarizeContextPanel`, `collectCitationTokens`, `sanitizeCitationHref`, `verifyCitationsInText`, `canOverwriteField`, `filterProtectedAiPatch`, `deriveConfirmCardState`, `filterEffectiveDiffRows`, `toneForConfirmState`, `selectVisibleTasks`, `DEFAULT_TASK_TRAY_TIMINGS`).
+- Mark `react` and `react-dom` as optional in `peerDependenciesMeta` so non-React consumers (Astro, Vue, Node scripts) can install `@awaken/ui` for `./pure`, `./i18n`, `./motion`, `./testing`, and `./styles/*` without peer-dependency warnings.
+- Enforce `@awaken/ui/core` neutrality and `@awaken/ui/pure` transitive zero-React runtime graph in `scripts/check-boundaries.mjs`, `tests/layer-boundaries.test.ts`, and `tests/pure-runtime.test.ts`.
+- Add real-Chromium Playwright + `axe-core` contract suite (`tests/visual/v027-contracts.spec.ts`) covering CSS `@layer` overrides, `CommandPalette` focus/IME/keyboard/RTL/mobile, `Tooltip` ARIA preservation, and `FormDrawer` footer geometry & dirty-close guard across Light & Dark themes.
+
 ## 0.26.0
 
 - Add `@awaken/ui/testing` Node/Vitest quality & governance guardrails subpath:

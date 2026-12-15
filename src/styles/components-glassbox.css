@@ -1,3 +1,4 @@
+@layer awaken.components {
 /* Glass-Box Collapsible Primitives — strictly bound to --ui-* semantic tokens */
 
 .ui-gb-state-icon {
@@ -468,4 +469,5 @@
 .ui-delegation-stamp__rule {
   font-size: var(--ui-font-size-xs);
   color: var(--ui-color-text-muted);
+}
 }

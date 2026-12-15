@@ -1,3 +1,4 @@
+@layer awaken.components {
 .ui-card {
   color: var(--ui-color-text);
   font-family: var(--ui-font-body);
@@ -483,4 +484,5 @@ textarea.ui-input:read-only:not(:disabled) {
   margin-block-start: var(--ui-space-2);
   color: var(--ui-color-text-muted);
   font-size: var(--ui-font-size-xs);
+}
 }

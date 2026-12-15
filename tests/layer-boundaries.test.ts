@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as root from "../src/index.js";
+import * as core from "../src/core/index.js";
+import * as pure from "../src/pure/index.js";
 import * as headless from "../src/headless/index.js";
 import * as ai from "../src/ai/index.js";
 import * as glassbox from "../src/glassbox/index.js";
@@ -59,6 +61,67 @@ describe("L0-L4 layered subpath exports", () => {
       expect(suiteSymbol in ai).toBe(false);
       expect(suiteSymbol in glassbox).toBe(false);
       expect(suiteSymbol in workbench).toBe(false);
+    }
+  });
+
+  it("LC-4: exposes strictly business-agnostic L2 primitives from @awaken/ui/core", () => {
+    expect(core.Button).toBe(root.Button);
+    expect(core.Dialog).toBe(root.Dialog);
+    expect(core.Drawer).toBe(root.Drawer);
+    expect(core.FormDrawer).toBe(root.FormDrawer);
+    expect(core.CommandPalette).toBe(root.CommandPalette);
+    expect(core.Tooltip).toBe(root.Tooltip);
+    expect(core.TooltipProvider).toBe(root.TooltipProvider);
+    expect(core.DataGrid).toBe(root.DataGrid);
+    expect(core.ToastProvider).toBe(root.ToastProvider);
+    expect(core.ProblemNotice).toBe(root.ProblemNotice);
+    expect(core.DeadlineMeter).toBe(root.DeadlineMeter);
+    expect(core.IdentityCard).toBe(root.IdentityCard);
+    expect(core.Tabs).toBe(root.Tabs);
+
+    for (const nonCoreSymbol of [
+      "ChatComposer",
+      "CopilotDock",
+      "VerifiedCitationBar",
+      "ConfirmCard",
+      "InlineConfirmButton",
+      "GlassBoxPipelineRail",
+      "DesignWorkbench",
+      "ContextPanel",
+      "AdaptiveDetailPanel",
+      "StructuredDiff",
+      "EventReplayScrubber",
+      "SuiteSwitcher",
+      "DelegationStamp",
+      "PersonalRuleCard",
+    ]) {
+      expect(nonCoreSymbol in core, `@awaken/ui/core must not export ${nonCoreSymbol}`).toBe(false);
+    }
+  });
+
+  it("LC-5: keeps @awaken/ui/pure strictly framework-agnostic with zero React hooks or visual components", () => {
+    expect(pure.saveSessionDraft).toBe(root.saveSessionDraft);
+    expect(pure.redactSensitive).toBe(root.redactSensitive);
+    expect(pure.diffStructuredObjects).toBe(root.diffStructuredObjects);
+    expect(pure.computeDeadlineStatus).toBe(root.computeDeadlineStatus);
+    expect(pure.orderContextRows).toBe(root.orderContextRows);
+    expect(pure.verifyCitationsInText).toBe(root.verifyCitationsInText);
+    expect(pure.canOverwriteField).toBe(root.canOverwriteField);
+    expect(pure.deriveConfirmCardState).toBe(root.deriveConfirmCardState);
+    expect(pure.selectVisibleTasks).toBe(root.selectVisibleTasks);
+
+    for (const reactOrUiSymbol of [
+      "Button",
+      "Dialog",
+      "ConfirmCard",
+      "useConfirmCard",
+      "useVerifiedCitations",
+      "useHumanFieldProtection",
+      "useTaskTrayController",
+      "useDirtyOverlayGuard",
+      "useCommandPalette",
+    ]) {
+      expect(reactOrUiSymbol in pure, `@awaken/ui/pure must not export ${reactOrUiSymbol}`).toBe(false);
     }
   });
 });

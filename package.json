@@ -1,6 +1,6 @@
 {
   "name": "@awaken/ui",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "description": "Shared, product-neutral React UI primitives for Awaken products.",
   "license": "MIT",
   "type": "module",
@@ -18,6 +18,14 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./pure": {
+      "types": "./dist/pure/index.d.ts",
+      "import": "./dist/pure/index.js"
     },
     "./headless": {
       "types": "./dist/headless/index.d.ts",
@@ -121,6 +129,14 @@
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",

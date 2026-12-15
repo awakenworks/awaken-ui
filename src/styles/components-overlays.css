@@ -1,3 +1,4 @@
+@layer awaken.components {
 .ui-overlay__backdrop {
   position: fixed;
   inset: 0;
@@ -266,7 +267,7 @@
 }
 
 .ui-command-palette__input:focus-visible {
-  outline: none;
+  outline: none !important;
 }
 
 .ui-command-palette__input::placeholder {
@@ -452,4 +453,5 @@
   .ui-tooltip[data-ending-style] {
     transform: none;
   }
+}
 }

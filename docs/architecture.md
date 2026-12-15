@@ -21,6 +21,9 @@ product catalog -> @awaken/ui/i18n ----> Intl + document lang/direction
 - Base UI is an internal implementation detail and is imported only through
   `src/internal/headless`.
 - Components consume only the `--ui-*` semantic token contract.
+- All published CSS entrypoints declare `@layer awaken.tokens, awaken.base, awaken.components;`
+  so token defaults (`awaken.tokens`), icon base rules (`awaken.base`), and component
+  recipes (`awaken.components`) yield cleanly to unlayered consumer rules without `!important`.
 - Products choose their visual identity and map it to `--ui-*`. Awaken family
   products reuse the optional family palette; other consumers keep their own tokens.
 
@@ -363,17 +366,18 @@ may only point **downward** (enforced automatically by
 
 | Layer | Subpath entrypoint(s) | Ownership & neutrality contract |
 |---|---|---|
-| **L0 Foundations** | `@awaken/ui/styles/contract.css`, `@awaken/ui/brand/*`, `@awaken/ui/icons`, `@awaken/ui/motion`, `@awaken/ui/i18n` | Semantic CSS variables (`--ui-*`), theme/appearance bootstrap, Lucide SVG geometry, reduced-motion helpers, and zero-copy i18n engine. |
-| **L1 Headless Logic** | `@awaken/ui/headless` | Pure TypeScript state machines, hooks, redaction, diffing, and ordering utilities (`useFrozenCommand`, `useHumanFieldProtection`, `useSearchField`, `useReplayTimeline`, `useDirtyOverlayGuard`, `diffStructuredObjects`, `redactSensitive`, `sanitizeCitationHref`, `orderContextRows`, `computeDeadlineStatus`, etc.). **Zero CSS imports, zero visual components, zero router/API assumptions.** |
-| **L2 Core Primitives** | `@awaken/ui` (root) | 100% domain-neutral building blocks: `primitives/`, `forms/`, `overlays/`, `navigation/`, `data/`, `feedback/`, `layout/`, `surfaces/`, `identity/`. Must never depend on L3 visual patterns or L4 suite modules. |
+| **L0 Foundations & Pure** | `@awaken/ui/styles/contract.css`, `@awaken/ui/pure`, `@awaken/ui/brand/*`, `@awaken/ui/icons`, `@awaken/ui/motion`, `@awaken/ui/i18n` | Semantic CSS variables (`--ui-*`) wrapped in `@layer awaken.tokens`, framework-agnostic zero-React pure TypeScript helpers (`@awaken/ui/pure`), theme/appearance bootstrap, Lucide SVG geometry, reduced-motion helpers, and zero-copy i18n engine. |
+| **L1 Headless Logic** | `@awaken/ui/headless` | Pure TypeScript state machines, React hooks, redaction, diffing, and ordering utilities (`useFrozenCommand`, `useHumanFieldProtection`, `useSearchField`, `useReplayTimeline`, `useDirtyOverlayGuard`, `diffStructuredObjects`, `redactSensitive`, `sanitizeCitationHref`, `orderContextRows`, `computeDeadlineStatus`, etc.). **Zero CSS imports, zero visual components, zero router/API assumptions.** |
+| **L2 Core Primitives** | `@awaken/ui/core`, `@awaken/ui` (root) | 100% business-agnostic, brand-free building blocks: `primitives/`, `forms/`, `overlays/`, `navigation/`, `data/`, `feedback/`, `layout/`, `surfaces/`, `identity/`. `@awaken/ui/core` explicitly excludes all L3/L4/brand/testing exports; core modules must never depend on L3 visual patterns or L4 suite modules. |
 | **L3 Composite Patterns** | `@awaken/ui/ai`, `@awaken/ui/glassbox`, `@awaken/ui/workbench` | Domain-neutral, multi-part interaction patterns grouped by capability (`CopilotDock`, `VerifiedCitationBar`, `ConfirmCard`, `TruthfulMetric`, `DesignWorkbench`, `ContextPanel`, `ContextReturnBar`, `KeepAliveTabs`, `AdaptiveDetailPanel`, `EventReplayScrubber`, `StructuredDiff`). Built strictly atop L0–L2. |
 | **L4 Suite Kits** | `@awaken/ui/suite` | Patterns carrying Awaken-suite organizational or product-family semantics (`DelegationStamp`, `PersonalRuleCard`, `SuiteSwitcher`). Explicitly isolated so L2 core primitives stay 100% domain-neutral. |
 
 **Backwards compatibility:** The root entrypoint `@awaken/ui` continues to
 re-export L3/L4 symbols so existing consumers require zero breaking import
 changes. New product code and design specs should import from the narrowest
-layer (`@awaken/ui/headless`, `@awaken/ui/ai`, `@awaken/ui/glassbox`,
-`@awaken/ui/workbench`, `@awaken/ui/suite`).
+layer (`@awaken/ui/pure`, `@awaken/ui/core`, `@awaken/ui/headless`, `@awaken/ui/ai`,
+`@awaken/ui/glassbox`, `@awaken/ui/workbench`, `@awaken/ui/suite`). `react` and
+`react-dom` are optional in `peerDependenciesMeta` for non-React consumers.
 
 ## Component neutrality and admission gate
 

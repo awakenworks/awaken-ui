@@ -38,6 +38,7 @@ describe("shared browser styling", () => {
   // reachable once in cascade order, including icon layout before controls.
   it("keeps the public component stylesheet as the single ordered entry point", () => {
     expect(aggregate.trim().split(/\r?\n/)).toEqual([
+      "@layer awaken.tokens, awaken.base, awaken.components;",
       '@import "./icons.css";',
       '@import "./components-core.css";',
       '@import "./components-overlays.css";',

@@ -1,3 +1,4 @@
+@layer awaken.components {
 .ui-diff-view {
   border: 1px solid var(--ui-color-border);
   border-radius: var(--ui-radius-surface);
@@ -227,4 +228,5 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--ui-space-2);
+}
 }

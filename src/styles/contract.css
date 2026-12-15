@@ -1,7 +1,10 @@
+@layer awaken.tokens, awaken.base, awaken.components;
+
 /*
  * Public semantic token contract. Values are intentionally neutral development
  * fallbacks; products override them by mapping their own token vocabulary.
  */
+@layer awaken.tokens {
 :root {
   --ui-color-canvas: #f7f7f8;
   --ui-color-surface: #ffffff;
@@ -62,5 +65,6 @@
   --ui-duration-micro: 160ms;
   --ui-duration-panel: 240ms;
   --ui-duration-reveal: 500ms;
+}
 }
 

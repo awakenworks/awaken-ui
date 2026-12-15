@@ -1,3 +1,4 @@
+@layer awaken.base {
 .ui-icon {
   display: inline-block;
   flex: none;
@@ -6,4 +7,5 @@
 
 .ui-icon--spin {
   animation: ui-spin 1s linear infinite;
+}
 }
