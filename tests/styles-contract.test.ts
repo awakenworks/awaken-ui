@@ -94,4 +94,11 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
     expect(rootIndex).toContain('@deprecated Import workbench patterns from "@awaken/ui/workbench"');
     expect(rootIndex).toContain('@deprecated Import suite patterns from "@awaken/ui/suite"');
   });
+
+  it("styles CommandPalette keycaps and focus-within inside components-overlays.css without requiring motion.css", () => {
+    const overlays = readFileSync(resolve(stylesDir, "components-overlays.css"), "utf8");
+    expect(overlays).toContain(".ui-command-palette .ui-kbd");
+    expect(overlays).toContain(".ui-command-palette__search:focus-within");
+    expect(overlays).toContain("text-overflow: ellipsis");
+  });
 });
