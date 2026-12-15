@@ -10,9 +10,9 @@ const tokens = (value: string, pattern: RegExp) => [...value.matchAll(pattern)].
 const fullMatches = (value: string, pattern: RegExp) => [...value.matchAll(pattern)].map((match) => match[0]);
 const placeholders = (value: string) => tokens(value, /\{[A-Za-z0-9_.-]+\}/g).sort();
 const codeTokens = (value: string) => tokens(value, /`([^`]+)`/g);
-const SENTINEL_ARTIFACT_RE = /▁|9876\d+|97650\d+|000\s+987\d*|&quot;/g;
+const SENTINEL_ARTIFACT_RE = /▁|⁇|\{\\fn|9876\d+|97650\d+|000\s+987\d*|&quot;/g;
 const LOCALE_LEAKAGE_RE =
-  /[（(]\s*(?:中文\s*[（(]\s*(?:简体|繁體|繁体)\s*[）)]|中文\s*[）)]\s*[,，]\s*[（(]\s*(?:简体|繁體|繁体)|(?:简体|繁體|繁体)中文|日本語)\s*[）)]/gu;
+  /[（(]\s*(?:中文\s*[（(]\s*(?:简体|繁體|繁体)\s*[）)]|中文\s*[）)]\s*[,，]\s*[（(]\s*(?:简体|繁體|繁体)|(?:简体|繁體|繁体)中文|日本語|韩语|韓語|한국어)\s*[）)]/gu;
 const MT_CORRUPTED_UNIT_RE = /毫秒\s*[（(]\s*千米\s*[）)]/gu;
 const WORD_STUTTER_RE = /(?<!\p{L})(\p{L}{3,})(?:\s+\1){2,}(?!\p{L})/gu;
 const artifacts = (value: string) => [

@@ -294,4 +294,197 @@ describe("CommandPalette", () => {
     expect(screen.getByTestId("custom-item")).toHaveTextContent("Open Settings:active");
     expect(document.querySelectorAll(".ui-command-palette__hints .ui-kbd").length).toBeGreaterThan(0);
   });
+
+  it("handles all-disabled item lists safely with no aria-activedescendant and inert keyboard navigation", () => {
+    const onSelect = vi.fn();
+    const onOpenChange = vi.fn();
+    const allDisabled: readonly CommandPaletteItem[] = [
+      { id: "d1", label: "Locked One", disabled: true },
+      { id: "d2", label: "Locked Two", disabled: true, group: "Restricted" },
+    ];
+
+    render(
+      <CommandPalette
+        items={allDisabled}
+        labels={LABELS}
+        onOpenChange={onOpenChange}
+        onSelect={onSelect}
+        open
+      />,
+    );
+
+    const input = screen.getByRole("combobox");
+    expect(input).not.toHaveAttribute("aria-activedescendant");
+    for (const option of screen.getAllByRole("option")) {
+      expect(option).toHaveAttribute("aria-disabled", "true");
+      expect(option).toHaveAttribute("aria-selected", "false");
+    }
+
+    for (const key of ["ArrowDown", "ArrowUp", "Home", "End", "Enter"]) {
+      expect(() => fireEvent.keyDown(input, { key })).not.toThrow();
+    }
+    expect(input).not.toHaveAttribute("aria-activedescendant");
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("resets uncontrolled query and activeIndex to the first enabled item when closed and reopened", async () => {
+    const user = userEvent.setup();
+    const itemsWithLeadingDisabled: readonly CommandPaletteItem[] = [
+      { id: "locked", label: "Locked Lead", disabled: true },
+      ...SAMPLE_ITEMS,
+    ];
+
+    function Harness() {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <button onClick={() => setOpen((prev) => !prev)} type="button">
+            Toggle palette
+          </button>
+          <CommandPalette
+            items={itemsWithLeadingDisabled}
+            labels={LABELS}
+            onOpenChange={setOpen}
+            onSelect={() => undefined}
+            open={open}
+          />
+        </>
+      );
+    }
+
+    render(<Harness />);
+    const input = screen.getByRole("combobox");
+    const initialOptions = screen.getAllByRole("option");
+    expect(input).toHaveAttribute("aria-activedescendant", initialOptions[1]!.id);
+
+    await user.type(input, "agent");
+    expect(input).toHaveValue("agent");
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await user.click(screen.getByRole("button", { name: "Toggle palette" }));
+    const reopenedInput = await screen.findByRole("combobox");
+    await waitFor(() => expect(reopenedInput).toHaveValue(""));
+    const reopenedOptions = screen.getAllByRole("option");
+    expect(reopenedOptions).toHaveLength(itemsWithLeadingDisabled.length);
+    await waitFor(() =>
+      expect(reopenedInput).toHaveAttribute("aria-activedescendant", reopenedOptions[1]!.id),
+    );
+  });
+
+  it("clamps activeIndex cleanly when filtering shrinks the list while active is at the end", async () => {
+    const user = userEvent.setup();
+    render(
+      <CommandPalette
+        items={SAMPLE_ITEMS}
+        labels={LABELS}
+        onOpenChange={() => undefined}
+        onSelect={() => undefined}
+        open
+      />,
+    );
+
+    const input = screen.getByRole("combobox");
+    const initialOptions = screen.getAllByRole("option");
+    fireEvent.keyDown(input, { key: "End" });
+    expect(input).toHaveAttribute("aria-activedescendant", initialOptions[4]!.id);
+
+    await user.type(input, "quick");
+    const narrowedOptions = screen.getAllByRole("option");
+    expect(narrowedOptions).toHaveLength(1);
+    expect(input).toHaveAttribute("aria-activedescendant", narrowedOptions[0]!.id);
+    expect(narrowedOptions[0]).toHaveAttribute("aria-selected", "true");
+    expect(document.getElementById(input.getAttribute("aria-activedescendant")!)).toBe(
+      narrowedOptions[0],
+    );
+  });
+
+  it("activates enabled options on click and restores focus when dismissed via header close button", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+
+    function Harness() {
+      const [open, setOpen] = useState(false);
+      const opener = useRef<HTMLButtonElement>(null);
+      return (
+        <>
+          <button onClick={() => setOpen(true)} ref={opener} type="button">
+            Open command center
+          </button>
+          <CommandPalette
+            items={SAMPLE_ITEMS}
+            labels={LABELS}
+            onOpenChange={setOpen}
+            onSelect={onSelect}
+            open={open}
+            restoreFocusTo={opener}
+          />
+        </>
+      );
+    }
+
+    render(<Harness />);
+    const opener = screen.getByRole("button", { name: "Open command center" });
+
+    // Click enabled option -> fires onSelect & closes
+    await user.click(opener);
+    const billingOption = screen.getByRole("option", { name: /Open Billing/ });
+    await user.click(billingOption);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "open-billing" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    // Reopen and dismiss via header close button -> restores focus to opener
+    await user.click(opener);
+    const closeButton = screen.getByRole("button", { name: LABELS.close! });
+    await user.click(closeButton);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(opener).toHaveFocus());
+  });
+
+  it("supports multi-term whitespace queries and custom filterItems overrides", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <CommandPalette
+        items={SAMPLE_ITEMS}
+        labels={LABELS}
+        onOpenChange={() => undefined}
+        onSelect={() => undefined}
+        open
+      />,
+    );
+
+    const input = screen.getByRole("combobox");
+    await user.type(input, "open prefs");
+    const matched = screen.getAllByRole("option");
+    expect(matched).toHaveLength(1);
+    expect(matched[0]).toHaveTextContent("Open Settings");
+
+    const customFilter = vi.fn((items: readonly CommandPaletteItem[], query: string) =>
+      query.startsWith("id:")
+        ? items.filter((item) => item.id === query.slice(3))
+        : items,
+    );
+
+    rerender(
+      <CommandPalette
+        filterItems={customFilter}
+        items={SAMPLE_ITEMS}
+        labels={LABELS}
+        onOpenChange={() => undefined}
+        onSelect={() => undefined}
+        open
+      />,
+    );
+
+    await user.clear(input);
+    await user.type(input, "id:create-agent");
+    expect(customFilter).toHaveBeenCalledWith(SAMPLE_ITEMS, "id:create-agent");
+    const customMatched = screen.getAllByRole("option");
+    expect(customMatched).toHaveLength(1);
+    expect(customMatched[0]).toHaveTextContent("Create Agent");
+  });
 });

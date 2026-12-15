@@ -77,4 +77,87 @@ describe("Tooltip", () => {
       expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     }
   });
+
+  it("links trigger aria-describedby to the open tooltip and clears it on dismissal without clobbering existing descriptions", async () => {
+    const user = userEvent.setup();
+    render(
+      <TooltipProvider delay={0} closeDelay={0}>
+        <p id="extra-hint">Static help</p>
+        <Tooltip content="Keyboard shortcut hint" delay={0}>
+          <button aria-describedby="extra-hint" type="button">
+            Run
+          </button>
+        </Tooltip>
+      </TooltipProvider>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Run" });
+    expect(trigger).toHaveAttribute("aria-describedby", "extra-hint");
+
+    await user.tab();
+    expect(trigger).toHaveFocus();
+    const tooltip = await screen.findByRole("tooltip");
+    expect(tooltip.id).toBeTruthy();
+    expect(trigger.getAttribute("aria-describedby")).toBe(`extra-hint ${tooltip.id}`);
+    expect(trigger).toHaveAccessibleDescription("Static help Keyboard shortcut hint");
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
+    expect(trigger).toHaveAttribute("aria-describedby", "extra-hint");
+  });
+
+  it("preserves wrapped child onClick, onFocus, className, and aria-label", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const onFocus = vi.fn();
+
+    render(
+      <TooltipProvider delay={0}>
+        <Tooltip content="Refresh list" delay={0}>
+          <button
+            aria-label="Refresh workspace"
+            className="custom-trigger-class"
+            onClick={onClick}
+            onFocus={onFocus}
+            type="button"
+          >
+            ↻
+          </button>
+        </Tooltip>
+      </TooltipProvider>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Refresh workspace" });
+    expect(trigger).toHaveClass("custom-trigger-class");
+
+    await user.tab();
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Refresh list");
+
+    await user.click(trigger);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders rich JSX ReactNode content cleanly", async () => {
+    const user = userEvent.setup();
+    render(
+      <TooltipProvider delay={0}>
+        <Tooltip
+          content={
+            <span>
+              Save <kbd>⌘S</kbd>
+            </span>
+          }
+          delay={0}
+        >
+          <button type="button">Save</button>
+        </Tooltip>
+      </TooltipProvider>,
+    );
+
+    await user.hover(screen.getByRole("button", { name: "Save" }));
+    const tooltip = await screen.findByRole("tooltip");
+    expect(tooltip).toHaveTextContent("Save ⌘S");
+    expect(tooltip.querySelector("kbd")).toHaveTextContent("⌘S");
+  });
 });

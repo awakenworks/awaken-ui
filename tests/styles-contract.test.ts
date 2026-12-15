@@ -99,6 +99,16 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
     const overlays = readFileSync(resolve(stylesDir, "components-overlays.css"), "utf8");
     expect(overlays).toContain(".ui-command-palette .ui-kbd");
     expect(overlays).toContain(".ui-command-palette__search:focus-within");
+    expect(overlays).toMatch(/\.ui-command-palette__input:focus-visible\s*\{\s*outline:\s*none;\s*\}/);
+    expect(overlays).toMatch(/\.ui-command-palette__footer\s*\{[^}]*gap:\s*var\(--ui-space-4\);/);
     expect(overlays).toContain("text-overflow: ellipsis");
+  });
+
+  it("anchors overlay Drawer footers to the bottom without stretching inline Drawers", () => {
+    const overlays = readFileSync(resolve(stylesDir, "components-overlays.css"), "utf8");
+    expect(overlays).toMatch(/\.ui-drawer\s*>\s*\.ui-dialog__body\s*\{\s*flex:\s*1 1 auto;\s*\}/);
+    expect(overlays).toMatch(
+      /\.ui-drawer\[data-presentation="inline"\]\s*>\s*\.ui-dialog__body\s*\{\s*flex:\s*0 1 auto;\s*\}/,
+    );
   });
 });

@@ -68,6 +68,13 @@ describe("@awaken/ui/testing — contrast guardrails", () => {
     expect(lowContrast[0]?.ratio).toBeLessThan(4.5);
   });
 
+  it("parses uppercase hex, case-insensitive OKLCH, and whitespace variations", () => {
+    expect(parseColor("  #FFF  ")).toEqual({ r: 255, g: 255, b: 255 });
+    expect(parseColor("#AABBCC")).toEqual({ r: 170, g: 187, b: 204 });
+    expect(parseColor("  OKLCH( 50%   0.1   240 ) ")).toEqual(parseColor("oklch(50% 0.1 240)"));
+    expect(parseColor("RGB( 12 ,  34 ,  56 )")).toEqual({ r: 12, g: 34, b: 56 });
+  });
+
   it("throws descriptive errors on malformed or out-of-range color inputs", () => {
     for (const bad of ["", "rebeccapurple", "#12", "#12345g", "rgb(300, 0, 0)", "oklch(150% 0.1 200)"]) {
       expect(() => parseColor(bad)).toThrow();
@@ -131,13 +138,43 @@ describe("@awaken/ui/testing — token & boundary guardrails", () => {
     ]);
   });
 
-  it("extracts nested var references while ignoring comments", () => {
+  it("extracts nested var references and calc() multi-var expressions while ignoring comments", () => {
     const refs = extractVarReferences(`
       /* var(--from-block-comment) */
       // var(--from-line-comment)
-      const css = "color: var(--ui-color-text, var(--fallback-token));";
+      const css = "color: var(--ui-color-text, var(--fallback-token)); width: calc(var(--a) + var(--b));";
     `);
-    expect(refs).toEqual(["--ui-color-text", "--fallback-token"]);
+    expect(refs).toEqual(["--ui-color-text", "--fallback-token", "--a", "--b"]);
+  });
+
+  it("ignores URL fragments and CSS ID selectors while still flagging real hex colors", () => {
+    const issues = checkTokenUsage({
+      files: [
+        {
+          path: "src/components/nav.tsx",
+          content: [
+            'export const link = <a href="#cafe">Jump</a>;',
+            'export const icon = <svg><path fill="url(#bed)" /></svg>;',
+            "export const style = { borderColor: '#abcdef' };",
+          ].join("\n"),
+        },
+        {
+          path: "src/components/nav.css",
+          content: [
+            "#bed { color: inherit; }",
+            "#cafe:hover { background: url(#bed); }",
+            ".real { color: #bed; }",
+          ].join("\n"),
+        },
+      ],
+      definedTokens: [],
+      disallowRawHexInExtensions: [".css", ".tsx"],
+    });
+
+    expect(issues).toEqual([
+      { file: "src/components/nav.tsx", kind: "raw_hex", value: "#abcdef", line: 3 },
+      { file: "src/components/nav.css", kind: "raw_hex", value: "#bed", line: 3 },
+    ]);
   });
 
   it("respects allowedPrefixes and supports reading real files from disk", () => {
@@ -195,9 +232,28 @@ describe("@awaken/ui/testing — reduced motion & file line limits", () => {
         triggers: ["@keyframes", "animation:"],
       },
     ]);
+    expect(
+      checkReducedMotion({
+        cssFiles: [
+          {
+            path: "spin.css",
+            content: [
+              "/* @media (prefers-reduced-motion: reduce) { * { animation: none; } } */",
+              "@keyframes spin { to { transform: rotate(360deg); } }",
+            ].join("\n"),
+          },
+        ],
+      }),
+    ).toEqual([
+      {
+        file: "spin.css",
+        reason: "missing_reduced_motion_guard",
+        triggers: ["@keyframes"],
+      },
+    ]);
   });
 
-  it("enforces file line limits, exemption caps, and flags stale exemptions", () => {
+  it("enforces file line limits, exemption caps, flags stale exemptions, and handles empty and CRLF files", () => {
     const lines = (n: number) => Array.from({ length: n }, (_, i) => `line ${i + 1}`).join("\n") + "\n";
 
     const issues = checkFileLineLimits({
@@ -208,6 +264,9 @@ describe("@awaken/ui/testing — reduced motion & file line limits", () => {
         "src/legacy-shrunk.ts": 150,
       },
       files: [
+        { path: "src/empty.ts", content: "" },
+        { path: "src/crlf-exact.ts", content: "a\r\nb\r\nc\r\n" },
+        { path: "src/crlf-over.ts", content: Array.from({ length: 101 }, (_, i) => `l${i}`).join("\r\n") + "\r\n" },
         { path: "src/clean.ts", content: lines(80) },
         { path: "src/over.ts", content: lines(120) },
         { path: "src/legacy-ok.ts", content: lines(140) },
@@ -217,9 +276,17 @@ describe("@awaken/ui/testing — reduced motion & file line limits", () => {
     });
 
     expect(issues).toEqual([
+      { file: "src/crlf-over.ts", kind: "exceeds_limit", lines: 101, limit: 100 },
       { file: "src/over.ts", kind: "exceeds_limit", lines: 120, limit: 100 },
       { file: "src/legacy-grew.ts", kind: "exceeds_exemption", lines: 155, limit: 150 },
       { file: "src/legacy-shrunk.ts", kind: "stale_exemption", lines: 95, limit: 100 },
     ]);
+
+    expect(
+      checkFileLineLimits({
+        maxLines: 0,
+        files: [{ path: "src/empty.ts", content: "" }],
+      }),
+    ).toEqual([]);
   });
 });

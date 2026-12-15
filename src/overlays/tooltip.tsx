@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
+import { cloneElement, useEffect, useId, useState, type ReactElement, type ReactNode } from "react";
 import { cx } from "../internal/cx.js";
 import { HeadlessTooltip } from "../internal/headless/tooltip.js";
 
@@ -65,13 +65,40 @@ export function Tooltip({
   disabled = false,
   className,
 }: TooltipProps) {
-  if (disabled || isEmptyContent(content)) {
+  const tooltipId = useId();
+  const [open, setOpen] = useState(false);
+  const suppressed = disabled || isEmptyContent(content);
+
+  useEffect(() => {
+    if (suppressed && open) {
+      setOpen(false);
+    }
+  }, [suppressed, open]);
+
+  if (suppressed) {
     return children;
   }
 
+  const existingDescribedBy = (
+    children.props as { readonly "aria-describedby"?: string | undefined } | null
+  )?.["aria-describedby"];
+  const describedBy = open
+    ? [existingDescribedBy, tooltipId].filter(Boolean).join(" ")
+    : existingDescribedBy;
+  const triggerElement =
+    open && existingDescribedBy
+      ? cloneElement(children as ReactElement<Record<string, unknown>>, {
+          "aria-describedby": describedBy,
+        })
+      : children;
+
   return (
-    <HeadlessTooltip.Root>
-      <HeadlessTooltip.Trigger delay={delay} render={children} />
+    <HeadlessTooltip.Root onOpenChange={setOpen}>
+      <HeadlessTooltip.Trigger
+        aria-describedby={describedBy}
+        delay={delay}
+        render={triggerElement}
+      />
       <HeadlessTooltip.Portal>
         <HeadlessTooltip.Positioner
           align={align}
@@ -81,6 +108,7 @@ export function Tooltip({
         >
           <HeadlessTooltip.Popup
             className={cx("ui-tooltip", className)}
+            id={tooltipId}
             role="tooltip"
           >
             {content}

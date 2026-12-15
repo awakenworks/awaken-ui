@@ -136,6 +136,50 @@ function normalizePath(filePath: string): string {
   return filePath.replaceAll("\\", "/");
 }
 
+const URL_FUNC_PREFIX_RE = /(?:^|[^\w-])url\(\s*['"]?$/i;
+const URL_ATTR_PREFIX_RE =
+  /(?:^|[^\w-])(?:(?:xlink:)?href|xlinkHref|src|action|formAction|useMap)\s*(?:=\s*\{?\s*['"`]|:\s*['"`])$/i;
+
+function isUrlFragmentContext(source: string, hashOffset: number): boolean {
+  const before = source.slice(Math.max(0, hashOffset - 64), hashOffset);
+  return URL_FUNC_PREFIX_RE.test(before) || URL_ATTR_PREFIX_RE.test(before);
+}
+
+function isCssSelectorContext(source: string, hashOffset: number, hexLength: number): boolean {
+  let i = hashOffset + hexLength;
+  const len = source.length;
+  let quote: string | null = null;
+
+  while (i < len) {
+    const ch = source[i]!;
+    if (quote) {
+      if (ch === "\\" && i + 1 < len) {
+        i += 2;
+        continue;
+      }
+      if (ch === quote) quote = null;
+      i += 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      i += 1;
+      continue;
+    }
+    if (ch === "{") return true;
+    if (ch === ";" || ch === "}") return false;
+    i += 1;
+  }
+
+  const nextChar = source[hashOffset + hexLength];
+  if (nextChar === ":" || nextChar === "." || nextChar === "[") {
+    const lineStart = source.lastIndexOf("\n", hashOffset - 1) + 1;
+    const beforeOnLine = source.slice(lineStart, hashOffset);
+    if (!beforeOnLine.includes(":")) return true;
+  }
+  return false;
+}
+
 function matchesRawColorAllowlist(
   filePath: string,
   allowlist: readonly (string | RegExp)[] | undefined,
@@ -214,6 +258,8 @@ export function checkTokenUsage(options: TokenUsageOptions): readonly TokenUsage
       for (const match of stripped.matchAll(RAW_HEX_RE)) {
         const hex = match[1]!;
         const offset = (match.index ?? 0) + match[0].indexOf(hex);
+        if (isUrlFragmentContext(stripped, offset)) continue;
+        if (isCss && isCssSelectorContext(stripped, offset, hex.length)) continue;
         issues.push({
           file: path,
           kind: "raw_hex",
