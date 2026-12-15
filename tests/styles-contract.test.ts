@@ -48,6 +48,7 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
       '@import "./components-overlays.css";',
       '@import "./components-feedback-identity.css";',
       '@import "./components-forms-data.css";',
+      '@import "./components-combobox.css";',
       '@import "./components-layout-navigation.css";',
     ]);
     expect(core).not.toContain("components-chat.css");
@@ -115,6 +116,7 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
       "src/styles/components-feedback-identity.css",
       "src/styles/components-chat.css",
       "src/styles/components-forms-data.css",
+      "src/styles/components-combobox.css",
       "src/styles/components-layout-navigation.css",
       "src/styles/components-workbench.css",
       "src/styles/components-glassbox.css",

@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { Tooltip, TooltipProvider } from "../src/index.js";
+import { Badge, Card, CardBody, Chip, StatusPill, Tooltip, TooltipProvider } from "../src/index.js";
 
 describe("Tooltip", () => {
   it("shows on focus and dismisses on Escape and blur", async () => {
@@ -159,5 +159,50 @@ describe("Tooltip", () => {
     const tooltip = await screen.findByRole("tooltip");
     expect(tooltip).toHaveTextContent("Save ⌘S");
     expect(tooltip.querySelector("kbd")).toHaveTextContent("⌘S");
+  });
+
+  it("wraps Badge, StatusPill, Chip, and Card via React 19 ref passthrough with aria-describedby and zero warnings", async () => {
+    const user = userEvent.setup();
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    try {
+      render(
+        <TooltipProvider delay={0} closeDelay={0}>
+          <Tooltip content="Badge explanation" delay={0}>
+            <Badge tabIndex={0}>Beta</Badge>
+          </Tooltip>
+          <Tooltip content="Healthy status details" delay={0}>
+            <StatusPill tone="success" tabIndex={0}>Healthy</StatusPill>
+          </Tooltip>
+          <Tooltip content="Chip metadata" delay={0}>
+            <Chip tabIndex={0}>Tag</Chip>
+          </Tooltip>
+          <Tooltip content="Card summary tip" delay={0}>
+            <Card tabIndex={0}>
+              <CardBody>Metric card</CardBody>
+            </Card>
+          </Tooltip>
+        </TooltipProvider>,
+      );
+
+      for (const [label, expectedTip] of [
+        ["Beta", "Badge explanation"],
+        ["Healthy", "Healthy status details"],
+        ["Tag", "Chip metadata"],
+        ["Metric card", "Card summary tip"],
+      ] as const) {
+        const trigger = screen.getByText(label).closest("[tabindex]") as HTMLElement;
+        await user.hover(trigger);
+        const tooltip = await screen.findByRole("tooltip");
+        expect(tooltip).toHaveTextContent(expectedTip);
+        expect(trigger).toHaveAttribute("aria-describedby", tooltip.id);
+        await user.unhover(trigger);
+        await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
+      }
+
+      expect(errorSpy).not.toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 });

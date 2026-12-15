@@ -3,6 +3,7 @@ import { StatusPill } from "../data/badge.js";
 import { ChevronDown, ChevronRight } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
 import { Button } from "../primitives/button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 import {
   StageStateIcon,
   toneForStageState,
@@ -67,6 +68,7 @@ export function GlassBoxPipelineRail({
   className,
   ...props
 }: GlassBoxPipelineRailProps) {
+  const uiLabels = useUiLabels();
   const doneCount = stages.filter((s) => s.state === "done").length;
   const issueStage = stages.find((s) => s.state === "blocked" || s.state === "warn");
   const hasIssue = Boolean(issueStage);
@@ -95,8 +97,8 @@ export function GlassBoxPipelineRail({
 
   const stateLabels = { ...DEFAULT_STATE_LABELS, ...labels?.stateLabels };
   const badgePrefix = labels?.badgePrefix ?? "Pipeline";
-  const expandLabel = labels?.expand ?? "Details";
-  const collapseLabel = labels?.collapse ?? "Hide";
+  const expandLabel = labels?.expand ?? uiLabels.details ?? "Details";
+  const collapseLabel = labels?.collapse ?? uiLabels.collapse ?? "Hide";
   const enginePrefix = labels?.enginePrefix ?? "Engine";
   const summaryText = labels?.formatSummary
     ? labels.formatSummary(doneCount, stages.length)

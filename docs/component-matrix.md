@@ -32,7 +32,7 @@ parallel generic implementation is not an accepted migration state.
 | Buttons and clipboard | `Button`, `CopyButton` | variant adapter | variant/icon adapter | complete |
 | Identity | `Avatar`, `Identity`, `IdentityCard` | transcript actor mapping | `EntityIdentity` icon adapter | shared identity; generated `EntityIcon` remains product-owned |
 | Agent conversation | composer, message/list, markdown, thinking, reasoning, tool call, approval, draft/scroll hooks | wire-event/session-log adapter | DTO/i18n/icon adapter | shared |
-| Fields and selection | Field, text/area/select, checkbox, native switch, segmented control, CheckPicker | class/copy adapters | direct/thin exports | complete; native input is the switch event authority |
+| Fields and selection | Field, text/area/select, checkbox, native switch, segmented control, CheckPicker, `Combobox` | class/copy adapters | direct/thin exports | complete; native input is the switch event authority; `Combobox` owns searchable single selection via private Base UI wrapper |
 | Schema/configuration | `SchemaForm`, `SecretField` | schema/copy/class adapters | product forms map DTOs into shared fields | shared renderer and secret-state machine complete |
 | Data display | Card, badges/chips/status, table atoms, DataGrid, StatCard/StatGrid, panel, states | class and query-state adapters | direct/thin exports | complete for product-neutral display behavior |
 | Layout | Stack, Cluster, SplitPane, ToolbarRow, Panel, SectionHeader, Toolbar | adoption pending by page | direct exports | shared authority exists |
@@ -52,7 +52,7 @@ parallel generic implementation is not an accepted migration state.
 | Usage and analytics | display primitives only | Awaken token/cache billing projection | Oversight run/domain analytics | intentionally product-owned calculations |
 | Product identity generation | none | product-owned | `EntityIcon` prompt/hash/rendering | intentionally product-owned |
 | Routing/API/query state | none | product-owned | product-owned | never shared |
-| Internationalization | locale resolution, fallback, interpolation, plural rules, explicit `Intl`, React preference/document projection | one product locale registry and catalog | one product locale registry and catalog | shared engine supports arbitrary admitted BCP 47 locales; translated copy and domain formatting policy remain product-owned |
+| Internationalization | locale resolution, fallback, interpolation, plural rules, explicit `Intl`, React preference/document projection, `UiLabelsProvider` / `useUiLabels` | one product locale registry and catalog | one product locale registry and catalog | shared engine supports arbitrary admitted BCP 47 locales; optional `UiLabelsProvider` supplies default UI copy across primitives while explicit props always win |
 | Console artifact compatibility | UI build writer and `awaken-ui-artifact` reader | product build/runtime and API/profile policy | product build/runtime and API/profile policy | UI repository owns byte format; Foundation has no Console responsibility |
 
 `awaken-cloud` is the third consumer. Its console keeps OAuth/session state,
@@ -154,9 +154,6 @@ error/retry state, while products classify failures and execute retries.
 - `ProgressList` remains product-owned until a second consumer demonstrates the
   same readiness-state contract. Oversight's current onboarding state is
   `complete | active | pending` and is not a generic linear stepper.
-- `Combobox` remains deferred until a second product needs the same searchable
-  selection contract; command palettes, catalog pickers, and remote relation
-  search are not treated as interchangeable widgets.
 - A standalone `Stepper` and announcement system are not shared primitives.
   Products may compose `InlineNotice` for announcement presentation while
   retaining delivery, targeting, expiry, priority, and persistence.
@@ -311,7 +308,7 @@ part of this integration.
 |---|---|---|
 | **L0 Foundations** | `@awaken/ui/styles/contract.css`, `@awaken/ui/styles/{core,chat,glassbox,workbench,diff}.css`, `@awaken/ui/brand/*`, `@awaken/ui/icons`, `@awaken/ui/motion`, `@awaken/ui/i18n` | Semantic tokens, layered CSS entrypoints, appearance controller, brand marks, Lucide functional icons, reduced-motion craft helpers, BCP-47 i18n engine |
 | **L1 Headless** | `@awaken/ui/headless` | `useFrozenCommand`, `useHumanFieldProtection`, `useConfirmCard`, `useCopilotDock`, `useDraftHandoff`, `useAdaptiveDetailPanel`, `useMediaQuery`, `useTaskTrayController`, `useSearchField`, `useReplayTimeline`, `useDirtyOverlayGuard`, `useQueueKeys`, `useCommandPalette`, `useUnsavedChangesGuard`, `session-drafts`, `diffStructuredObjects`, `redactSensitive`, `sanitizeCitationHref`, `verifyCitationsInText`, `orderContextRows`, `summarizeContextPanel`, `computeDeadlineStatus` |
-| **L2 Core Primitives** | `@awaken/ui` | `Button`, `CopyButton`, `Field`/`TextField`/`TextAreaField`/`SelectField`/`CheckboxField`/`Switch`/`SegmentedControl`/`CheckPicker`/`SearchField`/`SecretField`/`SchemaForm`/`EditorForm`, `Dialog`/`DialogSurface`/`Drawer`/`FormDrawer`/`AlertDialog`/`ConfirmProvider`/`Popover`/`MenuPopover`/`CommandPalette`/`Tooltip`/`TooltipProvider`, `Breadcrumbs`/`Tabs`/`TabNav`, `Badge`/`Chip`/`StatusPill`/`StatusDot`/`StatCard`/`DescriptionList`/`EventList`/`DataTable`/`DataGrid`/`JsonInspector`/`DiffView`, `InlineNotice`/`ProblemNotice`/`DeadlineMeter`/`EmptyState`/`ErrorState`/`LoadingState`/`Skeleton`/`SurfaceGate`/`ToastProvider`/`TaskTrayProvider`/`StreamConnectionPill`, `Stack`/`Cluster`/`SplitPane`/`ToolbarRow`/`StickyActionBar`/`Card`/`Panel`/`SectionHeader`/`Toolbar`, `Avatar`/`Identity`/`IdentityCard` |
+| **L2 Core Primitives** | `@awaken/ui/core` (and `@awaken/ui`) | `Button`, `CopyButton`, `UiLabelsProvider`/`useUiLabels`, `Field`/`TextField`/`TextAreaField`/`SelectField`/`CheckboxField`/`Switch`/`SegmentedControl`/`CheckPicker`/`Combobox`/`SearchField`/`SecretField`/`SchemaForm`/`EditorForm`, `Dialog`/`DialogSurface`/`Drawer`/`FormDrawer`/`AlertDialog`/`ConfirmProvider`/`Popover`/`MenuPopover`/`CommandPalette`/`Tooltip`/`TooltipProvider`, `Breadcrumbs`/`Tabs`/`TabNav`, `Badge`/`Chip`/`StatusPill`/`StatusDot`/`StatCard`/`DescriptionList`/`EventList`/`DataTable`/`DataGrid`/`JsonInspector`/`DiffView`, `InlineNotice`/`ProblemNotice`/`DeadlineMeter`/`EmptyState`/`ErrorState`/`LoadingState`/`Skeleton`/`SurfaceGate`/`ToastProvider`/`TaskTrayProvider`/`StreamConnectionPill`, `Stack`/`Cluster`/`SplitPane`/`ToolbarRow`/`StickyActionBar`/`Card`/`Panel`/`SectionHeader`/`Toolbar`, `Avatar`/`Identity`/`IdentityCard` |
 | **L3 AI Patterns** | `@awaken/ui/ai` | `ChatComposer`, `ChatMessageList`, `ChatMessage`, `ChatMarkdown`, `ToolCallCard`, `ToolCallGroup`, `ChatThinking`, `ReasoningBlock`, `ChatApproval`, `CopilotDock`, `ChatDraftHandoffBanner`, `VerifiedCitationBar` |
 | **L3 Glass-Box Patterns** | `@awaken/ui/glassbox` | `ConfirmCard`, `InlineConfirmButton`, `TermHelp`, `LiveActivityGlyph`, `TruthfulMetric`, `GlassBoxPipelineRail`, `GlassBoxProposalCard`, `GlassBoxDependencyChain` |
 | **L3 Workbench Patterns** | `@awaken/ui/workbench` | `DesignWorkbench`, `AuthoringGuide`, `AuthoringHeader`, `ContextPanel`, `ContextReturnBar`, `KeepAliveTabs`, `AdaptiveDetailPanel`, `EventReplayScrubber`, `StructuredDiff` |
@@ -335,6 +332,7 @@ primitive for each UX problem:
 | | Destructive deletion without field-level diff | `AlertDialog` | Never use native `window.confirm` |
 | | High-trust mutation (Before→After diff, provenance, idempotent retry, role handoff) | `ConfirmCard` + `useFrozenCommand` | Do not regress back to plain confirmation dialogs |
 | **Containers & Forms** | Short focused decision or input | `Dialog` | Do not nest multi-pane authoring workbenches inside Dialog |
+| | Searchable single-value selector (static or async options) | `Combobox` | Do not repurpose `CommandPalette` for inline form field selection |
 | | Side form with unsaved-change protection & sticky submit footer | `FormDrawer` + `useDirtyOverlayGuard` | Do not hand-roll dirty backdrop/Escape interception |
 | | Responsive master-detail (inline split on wide screens, Drawer on narrow) | `AdaptiveDetailPanel` | Do not hide detail panels with `display: none` when a dock opens |
 | | Persistent cross-route AI companion | `CopilotDock` + `ChatDraftHandoffBanner` | Never silently overwrite an unsent user draft |

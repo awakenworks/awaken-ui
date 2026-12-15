@@ -36,7 +36,7 @@ Then map product tokens to the required semantic contract:
 
 ### Narrow subpath entrypoints
 
-- `@awaken/ui/core` — strictly business-agnostic, brand-free L2 React primitives (`Button`, `Dialog`, `Drawer`, `FormDrawer`, `CommandPalette`, `Tooltip`, `DataGrid`, forms, layout, navigation, feedback, identity).
+- `@awaken/ui/core` — strictly business-agnostic, brand-free L2 React primitives (`Button`, `Combobox`, `UiLabelsProvider`, `Dialog`, `Drawer`, `FormDrawer`, `CommandPalette`, `Tooltip`, `DataGrid`, forms, layout, navigation, feedback, identity).
 - `@awaken/ui/pure` — 100% framework-agnostic pure TypeScript utilities (zero `react` or `react-dom` runtime imports; safe in Node, Astro, Vue, and workers).
 - `@awaken/ui/headless` — React hooks and headless state controllers.
 - `@awaken/ui/ai`, `@awaken/ui/glassbox`, `@awaken/ui/workbench`, `@awaken/ui/suite` — L3/L4 composite patterns.
@@ -92,6 +92,8 @@ const issues = inspectTranslationCatalog(
 ```
 
 Pass named fragments before merging them so duplicate owners remain observable.
+
+To supply shared default localized copy across UI primitives (`Combobox`, `SearchField`, `Dialog`, `Drawer`, `CopyButton`, `JsonInspector`, `StructuredDiff`, `ConfirmCard`, and more) without repeating `labels` props on every call site, wrap your tree in `<UiLabelsProvider labels={...}>`. Nested providers merge partial overrides cleanly, and explicit component props always take precedence.
 
 ## Console artifact builds (optional)
 

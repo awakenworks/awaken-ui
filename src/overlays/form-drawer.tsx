@@ -2,6 +2,7 @@ import { useId, type FormEvent, type ReactNode, type RefObject } from "react";
 import { InlineNotice } from "../feedback/inline-notice.js";
 import { cx } from "../internal/cx.js";
 import { Button } from "../primitives/button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 import { Drawer, type DrawerClasses, type DrawerSide, type DrawerSize } from "./drawer.js";
 import { useDirtyOverlayGuard } from "./form-drawer-headless.js";
 
@@ -66,6 +67,7 @@ export function FormDrawer({
   labels,
   children,
 }: FormDrawerProps) {
+  const uiLabels = useUiLabels();
   const generatedFormId = useId();
   const effectiveFormId = formId ?? (onSubmit ? generatedFormId : undefined);
   const guard = useDirtyOverlayGuard({
@@ -111,7 +113,7 @@ export function FormDrawer({
               guard.requestClose();
             }}
           >
-            {labels?.cancel ?? "Cancel"}
+            {labels?.cancel ?? uiLabels.cancel ?? "Cancel"}
           </Button>
           {onSubmit || formId ? (
             <Button
@@ -121,7 +123,7 @@ export function FormDrawer({
               loading={submitting}
               disabled={submitting || submitDisabled}
             >
-              {labels?.submit ?? "Save"}
+              {labels?.submit ?? uiLabels.submit ?? "Save"}
             </Button>
           ) : null}
         </div>
@@ -143,7 +145,7 @@ export function FormDrawer({
       onOpenChange={handleOpenChange}
       title={title}
       {...(description !== undefined ? { description } : {})}
-      closeLabel={labels?.close ?? "Close form"}
+      closeLabel={labels?.close ?? uiLabels.close ?? "Close form"}
       side={side}
       size={size}
       footer={footer}

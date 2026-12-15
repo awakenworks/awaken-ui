@@ -4,6 +4,7 @@ import {
 } from "react";
 import { Search } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 import { Dialog } from "./dialog.js";
 
 export type CommandPaletteItem = Readonly<{
@@ -159,6 +160,7 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
   query: controlledQuery, onQueryChange, loading = false, labels, renderItem,
   emptyAction, restoreFocusTo, className,
 }: CommandPaletteProps<Item>) {
+  const uiLabels = useUiLabels();
   const baseId = useId();
   const listId = `${baseId}-listbox`;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -251,7 +253,7 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
     <Dialog
       className={cx("ui-command-palette", className)}
       classes={{ body: "ui-command-palette__body", footer: "ui-command-palette__dialog-footer" }}
-      closeLabel={labels.close ?? labels.title}
+      closeLabel={labels.close ?? uiLabels.close ?? labels.title}
       footer={footerContent}
       initialFocus={false}
       onOpenChange={onOpenChange}
@@ -291,7 +293,7 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
         role="listbox"
       >
         {loading ? (
-          <div className="ui-command-palette__status" role="status">{labels.loading ?? "…"}</div>
+          <div className="ui-command-palette__status" role="status">{labels.loading ?? uiLabels.loading ?? "…"}</div>
         ) : orderedItems.length === 0 ? (
           <div className="ui-command-palette__empty">
             <p className="ui-command-palette__empty-text">{labels.empty}</p>

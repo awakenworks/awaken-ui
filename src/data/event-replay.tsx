@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, CirclePause, Play, RotateCcw } from "../icons/index.js";
 import { Button } from "../primitives/button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 import { Badge } from "./badge.js";
 import { useReplayTimeline } from "./event-replay-headless.js";
 
@@ -46,6 +47,7 @@ export function EventReplayScrubber<Step extends ReplayTimelineStep = ReplayTime
   renderStep,
   className,
 }: EventReplayScrubberProps<Step>) {
+  const uiLabels = useUiLabels();
   const replay = useReplayTimeline({
     count: steps.length,
     initialIndex,
@@ -69,7 +71,7 @@ export function EventReplayScrubber<Step extends ReplayTimelineStep = ReplayTime
             type="button"
             size="sm"
             variant="ghost"
-            aria-label={labels?.previous ?? "Previous step"}
+            aria-label={labels?.previous ?? uiLabels.previous ?? "Previous step"}
             disabled={!replay.canStepBack}
             icon={<ArrowLeft aria-hidden="true" />}
             onClick={replay.stepBack}
@@ -78,18 +80,24 @@ export function EventReplayScrubber<Step extends ReplayTimelineStep = ReplayTime
             type="button"
             size="sm"
             variant="secondary"
-            aria-label={replay.playing ? (labels?.pause ?? "Pause replay") : (labels?.play ?? "Play replay")}
+            aria-label={
+              replay.playing
+                ? (labels?.pause ?? uiLabels.pause ?? "Pause replay")
+                : (labels?.play ?? uiLabels.play ?? "Play replay")
+            }
             disabled={steps.length <= 1}
             icon={replay.playing ? <CirclePause aria-hidden="true" /> : <Play aria-hidden="true" />}
             onClick={replay.togglePlay}
           >
-            {replay.playing ? (labels?.pause ?? "Pause") : (labels?.play ?? "Replay")}
+            {replay.playing
+              ? (labels?.pause ?? uiLabels.pause ?? "Pause")
+              : (labels?.play ?? uiLabels.play ?? "Replay")}
           </Button>
           <Button
             type="button"
             size="sm"
             variant="ghost"
-            aria-label={labels?.next ?? "Next step"}
+            aria-label={labels?.next ?? uiLabels.next ?? "Next step"}
             disabled={!replay.canStepForward}
             icon={<ArrowRight aria-hidden="true" />}
             onClick={replay.stepForward}
@@ -98,7 +106,7 @@ export function EventReplayScrubber<Step extends ReplayTimelineStep = ReplayTime
             type="button"
             size="sm"
             variant="ghost"
-            aria-label={labels?.reset ?? "Restart replay"}
+            aria-label={labels?.reset ?? uiLabels.reset ?? "Restart replay"}
             disabled={replay.index === 0 && !replay.playing}
             icon={<RotateCcw aria-hidden="true" />}
             onClick={replay.reset}
@@ -119,7 +127,7 @@ export function EventReplayScrubber<Step extends ReplayTimelineStep = ReplayTime
         />
         <div className="ui-event-replay__meta">
           <span className="ui-event-replay__counter">{counterText}</span>
-          <Badge tone="neutral">{labels?.readOnly ?? "Read-only"}</Badge>
+          <Badge tone="neutral">{labels?.readOnly ?? uiLabels.readOnly ?? "Read-only"}</Badge>
         </div>
       </div>
 

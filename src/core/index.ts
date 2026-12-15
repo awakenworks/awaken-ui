@@ -11,6 +11,12 @@ export {
   type ButtonVariant,
 } from "../primitives/button.js";
 export { CopyButton, type CopyButtonProps } from "../primitives/copy-button.js";
+export {
+  UiLabelsProvider,
+  useUiLabels,
+  type UiLabels,
+  type UiLabelsProviderProps,
+} from "../primitives/ui-labels.js";
 
 export {
   Dialog,
@@ -90,6 +96,13 @@ export {
   type CheckPickerOption,
   type CheckPickerProps,
 } from "../forms/check-picker.js";
+export {
+  Combobox,
+  defaultFilterComboboxOption,
+  type ComboboxLabels,
+  type ComboboxOption,
+  type ComboboxProps,
+} from "../forms/combobox.js";
 export {
   EditorForm,
   type EditorFormClasses,

@@ -9,6 +9,7 @@ import {
   type StructuredChangeKind,
 } from "./structured-diff-headless.js";
 import { SearchField } from "../forms/search-field.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 
 export type StructuredDiffProvenance = "human" | "ai" | "system";
 
@@ -86,6 +87,7 @@ export function StructuredDiff({
   className,
   ...props
 }: StructuredDiffProps) {
+  const uiLabels = useUiLabels();
   const [query, setQuery] = useState("");
   const allChanges = useMemo(
     () => suppliedChanges ?? diffStructuredObjects(before, after, diffOptions),
@@ -105,7 +107,7 @@ export function StructuredDiff({
   if (allChanges.length === 0) {
     return (
       <p className={cx("ui-structured-diff__empty", className)} {...props}>
-        {labels?.empty ?? "No differences"}
+        {labels?.empty ?? uiLabels.empty ?? "No differences"}
       </p>
     );
   }
@@ -121,13 +123,13 @@ export function StructuredDiff({
           placeholder={labels?.filterPlaceholder ?? "Filter changed fields…"}
           labels={{
             search: labels?.filterAriaLabel ?? "Filter changed fields",
-            clear: labels?.clearFilterLabel ?? "Clear search",
+            clear: labels?.clearFilterLabel ?? uiLabels.clearSearch ?? "Clear search",
           }}
         />
       ) : null}
 
       {visibleChanges.length === 0 ? (
-        <p className="ui-structured-diff__empty">{labels?.noMatches ?? "No matching changes"}</p>
+        <p className="ui-structured-diff__empty">{labels?.noMatches ?? uiLabels.noMatches ?? "No matching changes"}</p>
       ) : (
         <ul className="ui-structured-diff__list">
           {visibleChanges.map((change) => {
@@ -165,8 +167,8 @@ export function StructuredDiff({
                     value={{ path: change.path, kind: change.kind, before: change.before, after: change.after }}
                     labels={{
                       summary: labels?.inspectFullValues ?? "Compare full values",
-                      copy: labels?.copy ?? "Copy",
-                      copied: labels?.copied ?? "Copied",
+                      copy: labels?.copy ?? uiLabels.copy ?? "Copy",
+                      copied: labels?.copied ?? uiLabels.copied ?? "Copied",
                     }}
                   />
                 ) : null}

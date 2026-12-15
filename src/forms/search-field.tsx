@@ -1,6 +1,7 @@
 import { useRef, type RefObject } from "react";
 import { X } from "../icons/index.js";
 import { Button } from "../primitives/button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 import { TextField } from "./field.js";
 import { useSearchField } from "./search-field-headless.js";
 
@@ -38,6 +39,7 @@ export function SearchField({
   inputRef: externalRef,
   labels,
 }: SearchFieldProps) {
+  const uiLabels = useUiLabels();
   const internalRef = useRef<HTMLInputElement>(null);
   const inputRef = externalRef ?? internalRef;
   const state = useSearchField({ value, onSearch, debounceMs });
@@ -47,7 +49,7 @@ export function SearchField({
     inputRef.current?.focus();
   };
 
-  const resolvedAriaLabel = ariaLabel ?? (label ? undefined : (labels?.search ?? "Search"));
+  const resolvedAriaLabel = ariaLabel ?? (label ? undefined : (labels?.search ?? uiLabels.search ?? "Search"));
 
   return (
     <div className={className ? `ui-search-field ${className}` : "ui-search-field"}>
@@ -74,7 +76,7 @@ export function SearchField({
           type="button"
           variant="icon"
           size="sm"
-          aria-label={labels?.clear ?? "Clear search"}
+          aria-label={labels?.clear ?? uiLabels.clearSearch ?? "Clear search"}
           icon={<X aria-hidden="true" />}
           onClick={handleClear}
         />

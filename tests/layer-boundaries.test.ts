@@ -66,6 +66,10 @@ describe("L0-L4 layered subpath exports", () => {
 
   it("LC-4: exposes strictly business-agnostic L2 primitives from @awaken/ui/core", () => {
     expect(core.Button).toBe(root.Button);
+    expect(core.UiLabelsProvider).toBe(root.UiLabelsProvider);
+    expect(core.useUiLabels).toBe(root.useUiLabels);
+    expect(core.Combobox).toBe(root.Combobox);
+    expect(core.defaultFilterComboboxOption).toBe(root.defaultFilterComboboxOption);
     expect(core.Dialog).toBe(root.Dialog);
     expect(core.Drawer).toBe(root.Drawer);
     expect(core.FormDrawer).toBe(root.FormDrawer);

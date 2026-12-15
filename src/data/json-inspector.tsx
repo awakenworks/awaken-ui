@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "../primitives/button.js";
 import { cx } from "../internal/cx.js";
 import { CopyButton } from "../primitives/copy-button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 
 export type JsonInspectorLabels = {
   readonly summary: string;
@@ -39,9 +40,14 @@ export function JsonInspector({
   classes,
   stringify = (input) => JSON.stringify(input, null, 2) ?? "undefined",
 }: JsonInspectorProps) {
+  const uiLabels = useUiLabels();
   const [open, setOpen] = useState(!collapsed);
   const text = stringify(value);
-  const resolvedLabels = { ...DEFAULT_LABELS, ...labels };
+  const resolvedLabels: JsonInspectorLabels = {
+    summary: labels?.summary ?? uiLabels.details ?? DEFAULT_LABELS.summary,
+    copy: labels?.copy ?? uiLabels.copy ?? DEFAULT_LABELS.copy,
+    copied: labels?.copied ?? uiLabels.copied ?? DEFAULT_LABELS.copied,
+  };
 
   return (
     <div className={cx("ui-json-inspector", classes?.root)}>

@@ -43,6 +43,7 @@ jobs:
       - name: Run deterministic Chromium behavior, geometry, and Axe contracts
         run: |
           pnpm exec playwright test \
+            tests/visual/v028-contracts.spec.ts \
             tests/visual/v027-contracts.spec.ts \
             tests/visual/tier1-primitives.spec.ts \
             tests/visual/drawer-details.spec.ts \

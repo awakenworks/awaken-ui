@@ -3,6 +3,7 @@ import { StatusPill } from "../data/badge.js";
 import { ChevronDown, ChevronRight } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
 import { Button } from "../primitives/button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 import type { GlassBoxTone } from "./stage-indicator.js";
 
 export type { GlassBoxTone } from "./stage-indicator.js";
@@ -85,6 +86,7 @@ export function GlassBoxProposalCard({
   className,
   ...props
 }: GlassBoxProposalCardProps) {
+  const uiLabels = useUiLabels();
   const needsHumanDecision = isException || status === "pending" || status === "attention";
   const [override, setOverride] = useState<{
     readonly forDecision: boolean;
@@ -116,8 +118,8 @@ export function GlassBoxProposalCard({
   };
 
   const tone = toneForStatus(status, isException);
-  const expandLabel = labels?.expand ?? "Details";
-  const collapseLabel = labels?.collapse ?? "Collapse";
+  const expandLabel = labels?.expand ?? uiLabels.details ?? "Details";
+  const collapseLabel = labels?.collapse ?? uiLabels.collapse ?? "Collapse";
   const recommendedBadge = labels?.recommendedBadge ?? "Recommended";
   const impactPrefix = labels?.impactPrefix ?? "Impact";
   const defaultBranchAction = labels?.defaultBranchAction ?? "Apply";

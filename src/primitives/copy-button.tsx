@@ -2,11 +2,12 @@ import { Check, Copy } from "../icons/index.js";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "../internal/cx.js";
 import { Button } from "./button.js";
+import { useUiLabels } from "./ui-labels.js";
 
 export type CopyButtonProps = {
   readonly value: string;
-  readonly label: string;
-  readonly copiedLabel: string;
+  readonly label?: string | undefined;
+  readonly copiedLabel?: string | undefined;
   readonly icon?: ReactNode;
   readonly copiedIcon?: ReactNode;
   readonly resetAfter?: number;
@@ -22,6 +23,7 @@ export function CopyButton({
   resetAfter = 1500,
   className,
 }: CopyButtonProps) {
+  const uiLabels = useUiLabels();
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => {
@@ -38,7 +40,9 @@ export function CopyButton({
       // Clipboard may be blocked; an idle button remains the safe fallback.
     }
   };
-  const currentLabel = copied ? copiedLabel : label;
+  const resolvedLabel = label ?? uiLabels.copy ?? "Copy";
+  const resolvedCopiedLabel = copiedLabel ?? uiLabels.copied ?? "Copied";
+  const currentLabel = copied ? resolvedCopiedLabel : resolvedLabel;
   return (
     <Button
       type="button"

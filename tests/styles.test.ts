@@ -45,6 +45,7 @@ describe("shared browser styling", () => {
       '@import "./components-feedback-identity.css";',
       '@import "./components-chat.css";',
       '@import "./components-forms-data.css";',
+      '@import "./components-combobox.css";',
       '@import "./components-layout-navigation.css";',
       '@import "./components-workbench.css";',
       '@import "./components-glassbox.css";',

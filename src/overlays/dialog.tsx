@@ -9,6 +9,7 @@ import {
 import { HeadlessDialog, modalOpenChange } from "../internal/headless/dialog.js";
 import { cx } from "../internal/cx.js";
 import { Button } from "../primitives/button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 import { revealFocusTarget } from "../forms/reveal-and-focus.js";
 
 export type OverlaySize = "sm" | "md" | "lg";
@@ -33,7 +34,7 @@ export interface DialogProps
   readonly children: ReactNode;
   readonly footer?: ReactNode;
   readonly size?: OverlaySize;
-  readonly closeLabel: string;
+  readonly closeLabel?: string | undefined;
   readonly closeOnOutsidePress?: boolean;
   readonly initialFocus?: boolean;
   /** Caller-owned opener for forms whose native autofocus precedes modal
@@ -70,6 +71,8 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
     },
     ref,
   ) {
+    const uiLabels = useUiLabels();
+    const resolvedCloseLabel = closeLabel ?? uiLabels.close ?? "Close";
     const generatedTitleId = useId();
     const titleId = suppliedTitleId ?? generatedTitleId;
     const descriptionId = useId();
@@ -108,7 +111,7 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
                   ) : null}
                 </div>
                 <HeadlessDialog.Close
-                  aria-label={closeLabel}
+                  aria-label={resolvedCloseLabel}
                   render={<Button className={classes?.closeButton} variant="icon" size="sm" />}
                 >
                   {closeIcon ?? <X />}

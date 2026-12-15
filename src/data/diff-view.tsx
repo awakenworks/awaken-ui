@@ -2,6 +2,7 @@ import { useMemo, useState, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "../internal/cx.js";
 import { Button } from "../primitives/button.js";
 import { CopyButton } from "../primitives/copy-button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 
 export type DiffLineKind = "header" | "hunk" | "add" | "del" | "ctx";
 
@@ -148,6 +149,7 @@ export function DiffView({
   className,
   ...props
 }: DiffViewProps) {
+  const uiLabels = useUiLabels();
   const [replyLine, setReplyLine] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
 
@@ -245,10 +247,10 @@ export function DiffView({
                       onChange={(e) => setDraft(e.target.value)}
                     />
                     <Button type="submit" size="sm" variant="primary" disabled={!draft.trim()}>
-                      {labels?.submitAnnotation ?? "Submit"}
+                      {labels?.submitAnnotation ?? uiLabels.submit ?? "Submit"}
                     </Button>
                     <Button type="button" size="sm" variant="ghost" onClick={() => setReplyLine(null)}>
-                      {labels?.cancelAnnotation ?? "Cancel"}
+                      {labels?.cancelAnnotation ?? uiLabels.cancel ?? "Cancel"}
                     </Button>
                   </form>
                 ) : null}

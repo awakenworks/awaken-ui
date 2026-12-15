@@ -14,6 +14,7 @@ import {
 import { HeadlessDialog, modalOpenChange, useModalPresentationFocus } from "../internal/headless/dialog.js";
 import { cx } from "../internal/cx.js";
 import { Button } from "../primitives/button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 import { revealFocusTarget } from "../forms/reveal-and-focus.js";
 
 export type DrawerSide = "start" | "end";
@@ -40,7 +41,7 @@ export interface DrawerProps
   readonly footer?: ReactNode;
   readonly side?: DrawerSide;
   readonly size?: DrawerSize;
-  readonly closeLabel: string;
+  readonly closeLabel?: string | undefined;
   readonly closeOnOutsidePress?: boolean;
   readonly titleId?: string;
   readonly closeIcon?: ReactNode;
@@ -87,6 +88,8 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
     },
     ref,
   ) {
+    const uiLabels = useUiLabels();
+    const resolvedCloseLabel = closeLabel ?? uiLabels.close ?? "Close";
     const generatedTitleId = useId();
     const titleId = suppliedTitleId ?? generatedTitleId;
     const descriptionId = useId();
@@ -168,7 +171,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
                   ) : null}
                 </div>
                 <HeadlessDialog.Close
-                  aria-label={closeLabel}
+                  aria-label={resolvedCloseLabel}
                   render={<Button className={classes?.closeButton} variant="icon" size="sm" />}
                 >
                   {closeIcon ?? <X />}

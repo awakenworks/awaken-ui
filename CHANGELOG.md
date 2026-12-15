@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.28.0
+
+- Add L2 searchable **`Combobox`** (`src/forms/combobox.tsx`, `defaultFilterComboboxOption`, backed by private `@base-ui/react/combobox` wrapper `src/internal/headless/combobox.ts` and dedicated layered stylesheet `src/styles/components-combobox.css` imported from both `styles/core.css` and `styles/components.css`):
+  - Supports grouped and ungrouped options, multi-term case-insensitive filtering across `label`/`description`/`group`/`keywords`, controlled async search (`inputValue`/`onInputValueChange`/`loading`), custom `renderOption`, `clearable` reset, `Field` integration (`label`/`description`/`error`/`aria-invalid`), CJK IME composition safety (`isComposing` / `keyCode: 229` via `preventBaseUIHandler`), keyboard navigation skipping `disabled` options, `--ui-z-popover` stacking above open `Dialog`/`FormDrawer`, and `@media (prefers-reduced-motion: reduce)`, `@media (pointer: coarse)`, and `@media (forced-colors: active)` recipes with zero physical `left`/`right` CSS properties.
+- Add optional **`<UiLabelsProvider>`** and **`useUiLabels()`** (`src/primitives/ui-labels.tsx`, exported from both `@awaken/ui/core` and `@awaken/ui`):
+  - Provides composable nested default UI labels (`close`, `cancel`, `confirm`, `submit`, `search`, `clearSearch`, `clear`, `copy`, `copied`, `loading`, `empty`, `noMatches`, `details`, `collapse`, `expand`, `retry`, `previous`, `next`, `play`, `pause`, `reset`, `readOnly`, `selectPlaceholder`) with strict priority `explicit prop -> nearest UiLabelsProvider -> built-in English default` (100% backward compatible).
+  - Wired into `Combobox`, `SearchField`, `CopyButton`, `JsonInspector`, `StructuredDiff`, `DiffView`, `EventReplayScrubber`, `ConfirmCard`, `GlassBoxPipelineRail`, `GlassBoxProposalCard`, `CommandPalette`, `Dialog`, `Drawer`, and `FormDrawer`.
+- Add React 19 native **`ref` passthrough** on `Badge`, `StatusPill`, `Chip`, `Card`, `CardHeader`, `CardBody`, and `CardFooter` so `<Tooltip>` wraps them cleanly with zero React ref warnings and proper `aria-describedby` attachment.
+- Add comprehensive unit tests (`tests/combobox.test.tsx`, `tests/ui-labels.test.tsx`, expanded `tests/tooltip.test.tsx` & `tests/layer-boundaries.test.ts`) and real-Chromium Playwright + `axe-core` contract suite (`dev/v028-gallery.tsx` at `/v028`, `tests/visual/v028-contracts.spec.ts` wired into `.github/workflows/ci.yml`'s `browser-contracts` job) covering Light, Dark, RTL, 390px mobile, `FormDrawer` + `Combobox` z-index & `elementFromPoint` hit-testing, and `Tooltip` ref passthrough.
+
 ## 0.27.1
 
 - Add complete semantic z-index ladder to `styles/contract.css` (`--ui-z-sticky: 900`, `--ui-z-overlay: 1000` kept for backward compatibility, `--ui-z-modal: 1050`, `--ui-z-popover: 1060`, `--ui-z-tooltip: 1080`, `--ui-z-toast: 1100`) and migrate overlays, popovers, tooltips, sticky bars, and suspended drawers/toasts so popovers and tooltips always stack cleanly above open modals while active modals retain presentation authority over background toasts.

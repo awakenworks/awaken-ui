@@ -6,6 +6,7 @@ import { AlertTriangle, CheckCircle2, LockKeyhole, RefreshCw, ShieldCheck } from
 import { cx } from "../internal/cx.js";
 import { Button } from "../primitives/button.js";
 import { CopyButton } from "../primitives/copy-button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 import {
   useConfirmCard,
   type ConfirmCardState,
@@ -95,6 +96,7 @@ export function ConfirmCard({
   className,
   ...props
 }: ConfirmCardProps) {
+  const uiLabels = useUiLabels();
   const controller = useConfirmCard({
     state,
     changes,
@@ -213,7 +215,7 @@ export function ConfirmCard({
             icon={<ShieldCheck aria-hidden="true" />}
             onClick={onConfirm}
           >
-            {confirmLabel ?? labels?.confirmAction ?? "Confirm and apply"}
+            {confirmLabel ?? labels?.confirmAction ?? uiLabels.confirm ?? "Confirm and apply"}
           </Button>
         ) : null}
         {(state === "preview" || state === "confirming") && onCancel ? (
@@ -223,7 +225,7 @@ export function ConfirmCard({
             disabled={state === "confirming"}
             onClick={onCancel}
           >
-            {cancelLabel ?? labels?.cancelAction ?? "Cancel"}
+            {cancelLabel ?? labels?.cancelAction ?? uiLabels.cancel ?? "Cancel"}
           </Button>
         ) : null}
         {state === "stale" && onRefresh ? (
@@ -233,7 +235,7 @@ export function ConfirmCard({
         ) : null}
         {state === "unknown" && onRetryOriginal ? (
           <Button type="button" variant="primary" icon={<RefreshCw aria-hidden="true" />} onClick={onRetryOriginal}>
-            {labels?.retryOriginalAction ?? "Retry original request"}
+            {labels?.retryOriginalAction ?? uiLabels.retry ?? "Retry original request"}
           </Button>
         ) : null}
         {state === "forbidden" && shareUrl ? (
