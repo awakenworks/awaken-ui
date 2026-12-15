@@ -17,7 +17,7 @@
 }
 
 .ui-popover__positioner {
-  z-index: var(--ui-z-overlay);
+  z-index: var(--ui-z-popover);
 }
 
 .ui-popover__content {
@@ -326,7 +326,7 @@
   width: 1em;
   height: 1em;
   border: 2px solid currentcolor;
-  border-right-color: transparent;
+  border-inline-end-color: transparent;
   border-radius: 50%;
   animation: ui-spin 700ms linear infinite;
 }

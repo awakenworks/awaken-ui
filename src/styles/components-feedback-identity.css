@@ -29,7 +29,7 @@
    second modal registry or let an interactive background toast opt back into
    pointer events beneath the headless engine's inert page. */
 body:has(.ui-overlay__viewport, .ui-drawer__viewport[data-modal], .ui-dialog-surface__viewport) .ui-toast-region {
-  z-index: calc(var(--ui-z-overlay) - 1);
+  z-index: calc(var(--ui-z-modal) - 1);
 }
 
 body:has(.ui-overlay__viewport, .ui-drawer__viewport[data-modal], .ui-dialog-surface__viewport) .ui-toast {
@@ -200,7 +200,7 @@ body:has(.ui-overlay__viewport, .ui-drawer__viewport[data-modal], .ui-dialog-sur
   position: fixed;
   inset-block-end: var(--ui-space-4);
   inset-inline-end: var(--ui-space-4);
-  z-index: calc(var(--ui-z-overlay) - 10);
+  z-index: calc(var(--ui-z-sticky) + 20);
   display: grid;
   gap: var(--ui-space-2);
   width: min(24rem, calc(100vw - 2rem));
@@ -252,7 +252,7 @@ body:has(.ui-overlay__viewport, .ui-drawer__viewport[data-modal], .ui-dialog-sur
 
 /* Yield beneath active modal overlays just like ToastProvider */
 body:has(.ui-dialog-viewport, .ui-drawer-viewport[data-modal="true"]) .ui-task-tray {
-  z-index: calc(var(--ui-z-overlay) - 20);
+  z-index: calc(var(--ui-z-sticky) + 10);
 }
 
 /* Lease-honest LiveActivityGlyph & TruthfulMetric */

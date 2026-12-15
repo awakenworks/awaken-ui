@@ -1,8 +1,8 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { extractCssCustomProperties } from "../src/testing/index.js";
+import { checkContrastPairs, extractCssCustomProperties } from "../src/testing/index.js";
 
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const stylesDir = resolve(pkgRoot, "src/styles");
@@ -129,12 +129,9 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
     }
   });
 
-  it("maps every --ui-color-* and motion contract token in themes/awaken.css", () => {
+  it("maps every --ui-color-* and motion contract token in both themes/awaken.css and themes/oversight.css", () => {
     const contractTokens = extractCssCustomProperties(
       readFileSync(resolve(stylesDir, "contract.css"), "utf8"),
-    );
-    const awakenTokens = extractCssCustomProperties(
-      readFileSync(resolve(stylesDir, "themes/awaken.css"), "utf8"),
     );
 
     const requiredFromContract = [...contractTokens].filter(
@@ -144,8 +141,125 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
         token.startsWith("--ui-duration-"),
     );
 
-    const missing = requiredFromContract.filter((token) => !awakenTokens.has(token));
-    expect(missing).toEqual([]);
+    for (const themeFile of ["themes/awaken.css", "themes/oversight.css"] as const) {
+      const themeTokens = extractCssCustomProperties(
+        readFileSync(resolve(stylesDir, themeFile), "utf8"),
+      );
+      const missing = requiredFromContract.filter((token) => !themeTokens.has(token));
+      expect(missing, `${themeFile} missing contract tokens`).toEqual([]);
+    }
+  });
+
+  it("uses zero physical left/right CSS properties across all src/styles/*.css", () => {
+    const cssFiles = readdirSync(stylesDir)
+      .filter((name) => name.endsWith(".css"))
+      .map((name) => resolve(stylesDir, name));
+
+    const physicalDeclRe =
+      /(?:^|[{;\s])(?:(?:margin|padding|border|scroll-margin|scroll-padding)-(?:left|right)(?:-[\w-]+)?|border-(?:top|bottom)-(?:left|right)-radius|(?:left|right))\s*:|(?:^|[{;\s])(?:text-align|float|clear)\s*:\s*(?:left|right)\b/gim;
+
+    const hits: string[] = [];
+    for (const file of cssFiles) {
+      const stripped = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+      for (const match of stripped.matchAll(physicalDeclRe)) {
+        hits.push(`${file.split("/").pop()}: ${match[0].trim()}`);
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it("defines a strictly ordered semantic z-index ladder and WCAG AA light & dark fallbacks in contract.css", () => {
+    const contract = readFileSync(resolve(stylesDir, "contract.css"), "utf8");
+    const readNumberToken = (name: string) => {
+      const match = contract.match(new RegExp(`${name}:\\s*(\\d+)\\s*;`));
+      expect(match, `missing ${name} in contract.css`).not.toBeNull();
+      return Number(match![1]);
+    };
+
+    const zSticky = readNumberToken("--ui-z-sticky");
+    const zOverlay = readNumberToken("--ui-z-overlay");
+    const zModal = readNumberToken("--ui-z-modal");
+    const zPopover = readNumberToken("--ui-z-popover");
+    const zTooltip = readNumberToken("--ui-z-tooltip");
+    const zToast = readNumberToken("--ui-z-toast");
+
+    expect(zSticky).toBeLessThan(zOverlay);
+    expect(zOverlay).toBeLessThan(zModal);
+    expect(zModal).toBeLessThan(zPopover);
+    expect(zPopover).toBeLessThan(zTooltip);
+    expect(zTooltip).toBeLessThan(zToast);
+
+    const readBlock = (selectorPattern: RegExp) => {
+      const match = contract.match(selectorPattern);
+      expect(match, `missing block ${selectorPattern}`).not.toBeNull();
+      const map = new Map<string, string>();
+      for (const tokenMatch of match![1]!.matchAll(/(--ui-[\w-]+)\s*:\s*([^;]+);/g)) {
+        map.set(tokenMatch[1]!, tokenMatch[2]!.trim());
+      }
+      return map;
+    };
+
+    const light = readBlock(/:root\s*\{([\s\S]*?)\}/);
+    const dark = readBlock(/\[data-theme="dark"\]\s*\{([\s\S]*?)\}/);
+
+    const resolveHex = (tokens: Map<string, string>, name: string): string => {
+      const raw = tokens.get(name);
+      expect(raw, `missing ${name}`).toBeTruthy();
+      const varRef = raw!.match(/^var\((--ui-[\w-]+)\)$/);
+      return varRef ? resolveHex(tokens, varRef[1]!) : raw!;
+    };
+
+    for (const [mode, tokens] of [
+      ["light", light],
+      ["dark", dark],
+    ] as const) {
+      const canvas = resolveHex(tokens, "--ui-color-canvas");
+      const surface = resolveHex(tokens, "--ui-color-surface");
+      const text = resolveHex(tokens, "--ui-color-text");
+      const muted = resolveHex(tokens, "--ui-color-text-muted");
+      const accent = resolveHex(tokens, "--ui-color-accent");
+      const accentHover = resolveHex(tokens, "--ui-color-accent-hover");
+      const onAccent = resolveHex(tokens, "--ui-color-on-accent");
+      const danger = resolveHex(tokens, "--ui-color-danger");
+      const dangerHover = resolveHex(tokens, "--ui-color-danger-hover");
+      const onDanger = resolveHex(tokens, "--ui-color-on-danger");
+      const success = resolveHex(tokens, "--ui-color-success");
+      const warning = resolveHex(tokens, "--ui-color-warning");
+      const decision = resolveHex(tokens, "--ui-color-decision");
+
+      const issues = checkContrastPairs([
+        { name: `${mode} text on canvas`, fg: text, bg: canvas, minRatio: 4.5 },
+        { name: `${mode} text on surface`, fg: text, bg: surface, minRatio: 4.5 },
+        { name: `${mode} muted on canvas`, fg: muted, bg: canvas, minRatio: 4.5 },
+        { name: `${mode} muted on surface`, fg: muted, bg: surface, minRatio: 4.5 },
+        { name: `${mode} accent on canvas`, fg: accent, bg: canvas, minRatio: 4.5 },
+        { name: `${mode} accent on surface`, fg: accent, bg: surface, minRatio: 4.5 },
+        { name: `${mode} danger on canvas`, fg: danger, bg: canvas, minRatio: 4.5 },
+        { name: `${mode} danger on surface`, fg: danger, bg: surface, minRatio: 4.5 },
+        { name: `${mode} success on canvas`, fg: success, bg: canvas, minRatio: 4.5 },
+        { name: `${mode} success on surface`, fg: success, bg: surface, minRatio: 4.5 },
+        { name: `${mode} warning on canvas`, fg: warning, bg: canvas, minRatio: 4.5 },
+        { name: `${mode} warning on surface`, fg: warning, bg: surface, minRatio: 4.5 },
+        { name: `${mode} decision on canvas`, fg: decision, bg: canvas, minRatio: 4.5 },
+        { name: `${mode} decision on surface`, fg: decision, bg: surface, minRatio: 4.5 },
+        { name: `${mode} on-accent on accent`, fg: onAccent, bg: accent, minRatio: 4.5 },
+        { name: `${mode} on-accent on accent-hover`, fg: onAccent, bg: accentHover, minRatio: 4.5 },
+        { name: `${mode} on-danger on danger`, fg: onDanger, bg: danger, minRatio: 4.5 },
+        { name: `${mode} on-danger on danger-hover`, fg: onDanger, bg: dangerHover, minRatio: 4.5 },
+      ]);
+      expect(issues, `${mode} contract.css contrast issues`).toEqual([]);
+    }
+  });
+
+  it("provides forced-colors high-contrast support for overlays and form controls", () => {
+    const overlays = readFileSync(resolve(stylesDir, "components-overlays.css"), "utf8");
+    const forms = readFileSync(resolve(stylesDir, "components-forms-data.css"), "utf8");
+    expect(overlays).toMatch(/@media\s*\(\s*forced-colors:\s*active\s*\)/);
+    expect(overlays).toContain("HighlightText");
+    expect(overlays).toContain("CanvasText");
+    expect(forms).toMatch(/@media\s*\(\s*forced-colors:\s*active\s*\)/);
+    expect(forms).toContain("ButtonText");
+    expect(forms).toContain("Highlight");
   });
 
   it("annotates L3/L4 root re-exports in src/index.ts with @deprecated notices", () => {

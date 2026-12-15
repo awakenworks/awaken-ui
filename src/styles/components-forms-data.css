@@ -485,4 +485,15 @@ textarea.ui-input:read-only:not(:disabled) {
   color: var(--ui-color-text-muted);
   font-size: var(--ui-font-size-xs);
 }
+
+@media (forced-colors: active) {
+  .ui-input, .ui-switch, .ui-segmented { border: 1px solid ButtonText; }
+  .ui-switch:checked { background: Highlight; border-color: Highlight; }
+  .ui-switch::after { background: ButtonText; }
+  .ui-switch:checked::after { background: HighlightText; }
+  .ui-input:focus-visible, .ui-switch:focus-visible, .ui-checkbox__box:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
 }

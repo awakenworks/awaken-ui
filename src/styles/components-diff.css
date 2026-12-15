@@ -97,10 +97,10 @@
 .ui-diff-view__gutter {
   min-width: 2.5rem;
   padding: 0 var(--ui-space-2);
-  text-align: right;
+  text-align: end;
   user-select: none;
   color: var(--ui-color-text-muted);
-  border-right: 1px solid var(--ui-color-border);
+  border-inline-end: 1px solid var(--ui-color-border);
   flex-shrink: 0;
 }
 

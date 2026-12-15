@@ -25,3 +25,33 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: rustup toolchain install 1.96.0 --profile minimal && rustup default 1.96.0
       - run: pnpm check
+
+  browser-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.6.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Run deterministic Chromium behavior, geometry, and Axe contracts
+        run: |
+          pnpm exec playwright test \
+            tests/visual/v027-contracts.spec.ts \
+            tests/visual/tier1-primitives.spec.ts \
+            tests/visual/drawer-details.spec.ts \
+            tests/visual/modal-notifications.spec.ts \
+            tests/visual/native-fields.spec.ts \
+            tests/visual/tool-badges.spec.ts \
+            tests/visual/approval.spec.ts \
+            tests/visual/chat-layout.spec.ts \
+            tests/visual/markdown-tasks.spec.ts \
+            tests/visual/workbench.spec.ts
+      - name: Run appearance Axe contrast contracts (non-snapshot)
+        run: pnpm exec playwright test tests/visual/appearance.spec.ts --grep "agent badges"

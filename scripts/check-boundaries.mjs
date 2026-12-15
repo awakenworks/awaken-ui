@@ -193,11 +193,14 @@ async function visit(directory) {
     const topDir = displayPath.split("/")[0];
     const specifiers = extractImportSpecifiers(content);
 
-    // Node/Vitest testing guardrails must never be imported by browser runtime layers.
+    // Node/Vitest testing guardrails and Node built-ins (`node:*`) must never leak into browser runtime layers.
     if (topDir !== "testing") {
       for (const spec of specifiers) {
         if (/(?:^|\/)testing(?:\/|$)/.test(spec)) {
           violations.push(`${displayPath}: browser layer must not import Node testing helper (${spec})`);
+        }
+        if (spec.startsWith("node:")) {
+          violations.push(`${displayPath}: browser source must not import Node built-in (${spec})`);
         }
       }
     }
@@ -261,6 +264,21 @@ for (const subpath of ["./core", "./pure", "./headless", "./ai", "./glassbox", "
     await access(expectedSrc);
   } catch {
     violations.push(`package.json: export "${subpath}" missing source entrypoint src/${subpath.slice(2)}/index.ts`);
+  }
+}
+
+// Verify every declared package.json export target (`import`, `types`, or string path) exists on disk after build.
+for (const [subpath, target] of Object.entries(pkg.exports ?? {})) {
+  const paths = typeof target === "string"
+    ? [target]
+    : [target?.import, target?.types].filter((value) => typeof value === "string");
+  for (const relTarget of paths) {
+    const absTarget = resolve(pkgRoot, relTarget);
+    try {
+      await access(absTarget);
+    } catch {
+      violations.push(`package.json: export "${subpath}" target "${relTarget}" does not exist on disk`);
+    }
   }
 }
 

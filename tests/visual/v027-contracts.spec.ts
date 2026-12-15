@@ -147,6 +147,52 @@ for (const theme of ["light", "dark"] as const) {
       .analyze();
     expect(axe.violations).toEqual([]);
 
+    // Tooltip opened inside a modal Drawer must stack above the drawer viewport via --ui-z-tooltip > --ui-z-modal
+    const helpBtn = dialog.getByRole("button", { name: "Alias format help" });
+    await helpBtn.hover();
+    const drawerTooltip = page.getByRole("tooltip", { name: "Aliases are normalized to lowercase kebab-case" });
+    await expect(drawerTooltip).toBeVisible();
+    await expect(drawerTooltip).toHaveCSS("opacity", "1");
+
+    const stacking = await page.evaluate(() => {
+      const tooltipPositioner = document.querySelector(".ui-tooltip__positioner") as HTMLElement | null;
+      const drawerViewport = document.querySelector(".ui-drawer__viewport") as HTMLElement | null;
+      const tooltipPopup = document.querySelector(".ui-tooltip") as HTMLElement | null;
+      if (!tooltipPositioner || !drawerViewport || !tooltipPopup) return null;
+      const rect = tooltipPopup.getBoundingClientRect();
+      const prevPointerEvents = tooltipPopup.style.pointerEvents;
+      tooltipPopup.style.pointerEvents = "auto";
+      let centerHit: Element | null = null;
+      try {
+        centerHit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      } finally {
+        tooltipPopup.style.pointerEvents = prevPointerEvents;
+      }
+      const style = getComputedStyle(tooltipPopup);
+      return {
+        tooltipZ: Number(getComputedStyle(tooltipPositioner).zIndex),
+        drawerZ: Number(getComputedStyle(drawerViewport).zIndex),
+        inViewport:
+          rect.width > 0 &&
+          rect.height > 0 &&
+          rect.top >= 0 &&
+          rect.left >= 0 &&
+          rect.bottom <= window.innerHeight &&
+          rect.right <= window.innerWidth,
+        visible: style.visibility === "visible" && Number(style.opacity) > 0,
+        unobscured: Boolean(centerHit && (centerHit === tooltipPopup || tooltipPopup.contains(centerHit))),
+      };
+    });
+    expect(stacking).not.toBeNull();
+    expect(stacking!.tooltipZ).toBeGreaterThan(stacking!.drawerZ);
+    expect(stacking!.inViewport).toBe(true);
+    expect(stacking!.visible).toBe(true);
+    expect(stacking!.unobscured).toBe(true);
+
+    // Move pointer away so tooltip dismisses cleanly before testing dirty Escape discard guard
+    await page.mouse.move(0, 0);
+    await expect(drawerTooltip).toHaveCount(0);
+
     // Dirty the form, press Escape -> inline discard confirmation appears
     const input = dialog.getByLabel("Workspace alias");
     await input.fill("prod-primary");

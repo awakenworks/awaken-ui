@@ -1,6 +1,6 @@
 {
   "name": "@awaken/ui",
-  "version": "0.27.0",
+  "version": "0.27.1",
   "description": "Shared, product-neutral React UI primitives for Awaken products.",
   "license": "MIT",
   "type": "module",
@@ -106,12 +106,12 @@
     }
   },
   "scripts": {
-    "build": "pnpm clean && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs",
-    "check": "pnpm typecheck && pnpm test && pnpm test:artifact && pnpm boundaries:check && pnpm build",
+    "build": "pnpm clean && tsc -p tsconfig.build.json && tsc -p tsconfig.testing.json && node scripts/copy-styles.mjs",
+    "check": "pnpm typecheck && pnpm build && pnpm test && pnpm test:artifact && pnpm boundaries:check",
     "test:artifact": "cargo test --locked --manifest-path crates/awaken-ui-artifact/Cargo.toml",
     "clean": "node scripts/clean.mjs",
     "dev": "vite --config vite.dev.config.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit -p tsconfig.build.json && tsc --noEmit -p tsconfig.testing.json && tsc --noEmit",
     "test": "vitest run",
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",

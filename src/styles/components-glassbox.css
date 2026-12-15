@@ -294,7 +294,7 @@
 }
 
 .ui-term-help__positioner {
-  z-index: var(--ui-z-overlay);
+  z-index: var(--ui-z-popover);
 }
 
 .ui-term-help__popover {

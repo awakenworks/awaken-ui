@@ -456,7 +456,7 @@
 .ui-sticky-action-bar {
   position: sticky;
   inset-block-end: 0;
-  z-index: calc(var(--ui-z-overlay) - 30);
+  z-index: var(--ui-z-sticky);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

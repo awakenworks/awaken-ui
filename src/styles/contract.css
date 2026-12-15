@@ -58,13 +58,48 @@
 
   --ui-shadow-surface: 0 1px 2px rgb(0 0 0 / 8%);
   --ui-shadow-overlay: 0 1.5rem 4rem rgb(0 0 0 / 24%);
+  --ui-z-sticky: 900;
   --ui-z-overlay: 1000;
+  --ui-z-modal: 1050;
+  --ui-z-popover: 1060;
+  --ui-z-tooltip: 1080;
   --ui-z-toast: 1100;
 
   --ui-ease-detent: cubic-bezier(0.22, 1, 0.36, 1);
   --ui-duration-micro: 160ms;
   --ui-duration-panel: 240ms;
   --ui-duration-reveal: 500ms;
+}
+
+/* Standalone dark fallback when no product theme adapter overrides --ui-color-*.
+ * Same (0,1,0) specificity as :root / [data-brand] / [data-ui-theme] so later
+ * theme adapters cleanly take precedence. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ui-color-canvas: #111114;
+  --ui-color-surface: #18181d;
+  --ui-color-surface-muted: #141418;
+  --ui-color-surface-raised: #202027;
+  --ui-color-surface-hover: #25252e;
+  --ui-color-overlay: rgb(0 0 0 / 65%);
+  --ui-color-text: #f3f3f6;
+  --ui-color-text-muted: #a4a4b0;
+  --ui-color-border: #2e2e38;
+  --ui-color-border-strong: #454554;
+  --ui-color-focus: #818cf8;
+  --ui-color-accent: #818cf8;
+  --ui-color-accent-hover: #a5b4fc;
+  --ui-color-accent-soft: color-mix(in srgb, var(--ui-color-accent) 18%, var(--ui-color-surface));
+  --ui-color-on-accent: #0f1024;
+  --ui-color-danger: #f87171;
+  --ui-color-danger-hover: #fca5a5;
+  --ui-color-on-danger: #250909;
+  --ui-color-success: #4ade80;
+  --ui-color-warning: #fbbf24;
+  --ui-color-warning-text: #fbbf24;
+  --ui-color-decision: #b79cff;
+  --ui-shadow-surface: 0 1px 2px rgb(0 0 0 / 35%);
+  --ui-shadow-overlay: 0 1.5rem 4rem rgb(0 0 0 / 55%);
 }
 }
 

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.27.1
+
+- Add complete semantic z-index ladder to `styles/contract.css` (`--ui-z-sticky: 900`, `--ui-z-overlay: 1000` kept for backward compatibility, `--ui-z-modal: 1050`, `--ui-z-popover: 1060`, `--ui-z-tooltip: 1080`, `--ui-z-toast: 1100`) and migrate overlays, popovers, tooltips, sticky bars, and suspended drawers/toasts so popovers and tooltips always stack cleanly above open modals while active modals retain presentation authority over background toasts.
+- Enforce strict browser vs Node TypeScript isolation: `tsconfig.build.json` sets `"types": []` and excludes `src/testing/**`, while `tsconfig.testing.json` compiles `src/testing` with `"types": ["node"]`; `scripts/check-boundaries.mjs` and `tests/package-exports.test.ts` forbid `node:*` imports in browser source and verify every declared `package.json` `exports` target exists on disk after build.
+- Replace the remaining 3 physical `left`/`right` CSS properties (`components-diff.css`, `components-core.css`) with logical properties (`text-align: end`, `border-inline-end`, `border-inline-end-color`), complete `styles/themes/oversight.css` with `--ui-color-decision` and motion tokens (`--ui-ease-detent`, `--ui-duration-micro`, `--ui-duration-panel`, `--ui-duration-reveal`), add a WCAG 2.2 AA standalone `[data-theme="dark"]` fallback palette in `styles/contract.css`, and add `@media (forced-colors: active)` support to `components-overlays.css` and `components-forms-data.css`.
+- Add a dedicated `browser-contracts` GitHub Actions CI job (`.github/workflows/ci.yml`) running deterministic Chromium behavior, geometry, and Axe contract suites on every push and pull request.
+- Extend `tests/styles-contract.test.ts`, `tests/package-exports.test.ts`, and `tests/visual/v027-contracts.spec.ts` (including real-Chromium proof that a `Tooltip` inside an open `FormDrawer` stacks strictly above the drawer viewport and renders unobscured).
+
 ## 0.27.0
 
 - Wrap all published CSS entrypoints and partials in native CSS Cascade Layers with canonical order `@layer awaken.tokens, awaken.base, awaken.components;` (100% backward compatible):

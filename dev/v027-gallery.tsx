@@ -159,6 +159,13 @@ export function V027Gallery() {
               onChange={(event) => setAlias(event.target.value)}
             />
           </label>
+          <div>
+            <Tooltip content="Aliases are normalized to lowercase kebab-case">
+              <Button type="button" variant="secondary" size="sm">
+                Alias format help
+              </Button>
+            </Tooltip>
+          </div>
         </FormDrawer>
       </main>
     </TooltipProvider>
