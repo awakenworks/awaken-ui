@@ -228,8 +228,8 @@ textarea.ui-input:read-only:not(:disabled) {
   color: var(--ui-color-text-muted);
   font: 600 var(--ui-font-size-xs)/1.2 var(--ui-font-body);
   white-space: nowrap;
-  background: var(--ui-color-canvas);
-  border: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface-muted);
+  border: 1px solid transparent;
   border-radius: 999px;
 }
 
@@ -254,38 +254,36 @@ textarea.ui-input:read-only:not(:disabled) {
 
 .ui-badge--success,
 .ui-status-pill--success,
-.ui-chip--success {
+.ui-chip--success,
+.ui-badge--status,
+.ui-status-pill--status,
+.ui-chip--status {
   color: var(--ui-color-success);
+  background: color-mix(in oklab, var(--ui-color-success) 11%, var(--ui-color-surface));
 }
 
 .ui-badge--warning,
 .ui-status-pill--warning,
-.ui-chip--warning {
+.ui-chip--warning,
+.ui-badge--priority,
+.ui-status-pill--priority,
+.ui-chip--priority {
   color: var(--ui-color-warning-text);
+  background: color-mix(in oklab, var(--ui-color-warning) 12%, var(--ui-color-surface));
 }
 
 .ui-badge--danger,
 .ui-status-pill--danger,
 .ui-chip--danger {
   color: var(--ui-color-danger);
+  background: color-mix(in oklab, var(--ui-color-danger) 11%, var(--ui-color-surface));
 }
 
 .ui-badge--agent,
 .ui-status-pill--agent,
 .ui-chip--agent {
-  color: var(--ui-color-accent-hover);
-}
-
-.ui-badge--status,
-.ui-status-pill--status,
-.ui-chip--status {
-  color: var(--ui-color-success);
-}
-
-.ui-badge--priority,
-.ui-status-pill--priority,
-.ui-chip--priority {
-  color: var(--ui-color-warning-text);
+  color: var(--ui-color-decision);
+  background: color-mix(in oklab, var(--ui-color-decision) 11%, var(--ui-color-surface));
 }
 
 .ui-table {
@@ -487,7 +485,7 @@ textarea.ui-input:read-only:not(:disabled) {
 }
 
 @media (forced-colors: active) {
-  .ui-input, .ui-switch, .ui-segmented { border: 1px solid ButtonText; }
+  .ui-input, .ui-switch, .ui-segmented, .ui-badge, .ui-status-pill, .ui-chip { border: 1px solid ButtonText; }
   .ui-switch:checked { background: Highlight; border-color: Highlight; }
   .ui-switch::after { background: ButtonText; }
   .ui-switch:checked::after { background: HighlightText; }

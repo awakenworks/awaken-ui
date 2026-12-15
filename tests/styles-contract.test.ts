@@ -288,4 +288,13 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
       /\.ui-drawer\[data-presentation="inline"\]\s*>\s*\.ui-dialog__body\s*\{\s*flex:\s*0 1 auto;\s*\}/,
     );
   });
+
+  it("keeps family surface elevation single-edged and badges borderless outside forced-colors", () => {
+    const family = readFileSync(resolve(stylesDir, "family.css"), "utf8");
+    const forms = readFileSync(resolve(stylesDir, "components-forms-data.css"), "utf8");
+    expect(family).not.toMatch(/--aw-shadow-surface:[^;]*0 0 0 1px/);
+    expect(family).toContain("--ui-color-surface-raised: var(--aw-raised);");
+    expect(family).toContain("--ui-color-surface-hover: var(--aw-hover);");
+    expect(forms).toMatch(/\.ui-badge,\s*\.ui-status-pill,\s*\.ui-chip\s*\{[^}]*border:\s*1px solid transparent;/);
+  });
 });

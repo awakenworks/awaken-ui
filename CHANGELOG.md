@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.28.1
+
+- Refine shared family surface polish and component clarity (`src/styles/family.css`, `src/brand/tokens.ts`, `src/styles/components-forms-data.css`, `src/styles/components-glassbox.css`, `src/styles/components-chat.css`):
+  - Remove the redundant `0 0 0 1px` ring from `--aw-shadow-surface` and `--aw-shadow-overlay` so bordered cards and overlays render a crisp single edge without double-outline artifacts.
+  - Separate `--ui-color-surface-raised` and `--ui-color-surface-hover` from `--ui-color-surface`/`--ui-color-surface-muted` in `family.css`, align default family radii (`6px` / `8px` / `10px`), and align `[data-brand="workforce"]` neutrals with the clean `works` base while updating its terracotta accent (`#b94218` / `#f07c4e`) in parity with `FAMILY_PALETTES.workforce`.
+  - Upgrade `.ui-badge`, `.ui-status-pill`, and `.ui-chip` to quiet borderless surfaces with `oklab` soft semantic tints (`forced-colors` border preserved) and replace dashed internal dividers in Glass-Box and Chat citation bars with hairline solid rules.
+
 ## 0.28.0
 
 - Add L2 searchable **`Combobox`** (`src/forms/combobox.tsx`, `defaultFilterComboboxOption`, backed by private `@base-ui/react/combobox` wrapper `src/internal/headless/combobox.ts` and dedicated layered stylesheet `src/styles/components-combobox.css` imported from both `styles/core.css` and `styles/components.css`):

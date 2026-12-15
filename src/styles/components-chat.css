@@ -309,7 +309,7 @@
   gap: var(--ui-space-2);
   margin-block-start: var(--ui-space-2);
   padding-block-start: var(--ui-space-2);
-  border-block-start: 1px dashed var(--ui-color-border);
+  border-block-start: 1px solid var(--ui-color-border);
 }
 
 .ui-verified-citation {
