@@ -259,7 +259,7 @@ textarea.ui-input:read-only:not(:disabled) {
 .ui-status-pill--status,
 .ui-chip--status {
   color: var(--ui-color-success);
-  background: color-mix(in oklab, var(--ui-color-success) 11%, var(--ui-color-surface));
+  background: color-mix(in oklab, var(--ui-color-success) 9%, var(--ui-color-surface));
 }
 
 .ui-badge--warning,
@@ -269,21 +269,21 @@ textarea.ui-input:read-only:not(:disabled) {
 .ui-status-pill--priority,
 .ui-chip--priority {
   color: var(--ui-color-warning-text);
-  background: color-mix(in oklab, var(--ui-color-warning) 12%, var(--ui-color-surface));
+  background: color-mix(in oklab, var(--ui-color-warning) 10%, var(--ui-color-surface));
 }
 
 .ui-badge--danger,
 .ui-status-pill--danger,
 .ui-chip--danger {
   color: var(--ui-color-danger);
-  background: color-mix(in oklab, var(--ui-color-danger) 11%, var(--ui-color-surface));
+  background: color-mix(in oklab, var(--ui-color-danger) 9%, var(--ui-color-surface));
 }
 
 .ui-badge--agent,
 .ui-status-pill--agent,
 .ui-chip--agent {
   color: var(--ui-color-decision);
-  background: color-mix(in oklab, var(--ui-color-decision) 11%, var(--ui-color-surface));
+  background: color-mix(in oklab, var(--ui-color-decision) 9%, var(--ui-color-surface));
 }
 
 .ui-table {

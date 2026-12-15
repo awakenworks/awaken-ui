@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.28.2
+
+- Darken standalone `contract.css` `--ui-color-success` (`#1d753c`) and calibrate semantic badge/pill `oklab` tint strength (`9%`–`10%`) so `.ui-badge--success` maintains WCAG AA (>= 4.5:1) contrast under standalone contract tokens as well as family themes.
+
 ## 0.28.1
 
 - Refine shared family surface polish and component clarity (`src/styles/family.css`, `src/brand/tokens.ts`, `src/styles/components-forms-data.css`, `src/styles/components-glassbox.css`, `src/styles/components-chat.css`):
