@@ -103,6 +103,15 @@ async function visit(directory) {
     const topDir = displayPath.split("/")[0];
     const specifiers = extractImportSpecifiers(content);
 
+    // Node/Vitest testing guardrails must never be imported by browser runtime layers.
+    if (topDir !== "testing") {
+      for (const spec of specifiers) {
+        if (/(?:^|\/)testing(?:\/|$)/.test(spec)) {
+          violations.push(`${displayPath}: browser layer must not import Node testing helper (${spec})`);
+        }
+      }
+    }
+
     // Layer 1 Headless purity: headless modules must never import visual UI components or CSS.
     if (displayPath.startsWith("headless/") || entry.name.endsWith("-headless.ts")) {
       for (const spec of specifiers) {
@@ -143,7 +152,7 @@ async function visit(directory) {
 
 // Verify every declared layered subpath in package.json resolves to a real src/<layer>/index.ts entrypoint.
 const pkg = JSON.parse(await readFile(join(pkgRoot, "package.json"), "utf8"));
-for (const subpath of ["./headless", "./ai", "./glassbox", "./workbench", "./suite"]) {
+for (const subpath of ["./headless", "./ai", "./glassbox", "./workbench", "./suite", "./testing"]) {
   if (!pkg.exports?.[subpath]) {
     violations.push(`package.json: missing layered subpath export "${subpath}"`);
     continue;

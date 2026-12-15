@@ -43,6 +43,21 @@ export {
   type PopoverRole,
 } from "./overlays/popover.js";
 export {
+  CommandPalette,
+  defaultFilterCommandPaletteItems,
+  type CommandPaletteItem,
+  type CommandPaletteLabels,
+  type CommandPaletteProps,
+} from "./overlays/command-palette.js";
+export {
+  Tooltip,
+  TooltipProvider,
+  type TooltipAlign,
+  type TooltipProps,
+  type TooltipProviderProps,
+  type TooltipSide,
+} from "./overlays/tooltip.js";
+export {
   ToastProvider,
   useToast,
   type ToastApi,
@@ -66,6 +81,7 @@ export {
   type IdentityCardProps,
   type IdentityProps,
 } from "./identity/identity.js";
+/** @deprecated Import AI chat primitives from "@awaken/ui/ai" instead. */
 export {
   ChatComposer,
   isComposerSubmitShortcut,
@@ -74,17 +90,20 @@ export {
   type ChatComposerProps,
   type ChatComposerSendMode,
 } from "./chat/composer.js";
+/** @deprecated Import from "@awaken/ui/ai" instead. */
 export {
   ChatMessageList,
   CHAT_STICK_THRESHOLD,
   isNearChatBottom,
   type ChatMessageListProps,
 } from "./chat/message-list.js";
+/** @deprecated Import from "@awaken/ui/ai" instead. */
 export {
   ChatMessage,
   formatChatTime,
   type ChatMessageProps,
 } from "./chat/message.js";
+/** @deprecated Import from "@awaken/ui/ai" instead. */
 export {
   ToolCallCard,
   ToolCallGroup,
@@ -93,20 +112,25 @@ export {
   type ToolCallGroupProps,
   type ToolCallLabels,
 } from "./chat/tool-call.js";
+/** @deprecated Import from "@awaken/ui/ai" instead. */
 export {
   ChatThinking,
   ReasoningBlock,
   type ChatThinkingProps,
   type ReasoningBlockProps,
 } from "./chat/status.js";
+/** @deprecated Import from "@awaken/ui/ai" instead. */
 export { ChatApproval, type ChatApprovalProps } from "./chat/approval.js";
+/** @deprecated Import from "@awaken/ui/ai" instead. */
 export { useChatDraft } from "./chat/draft.js";
+/** @deprecated Import from "@awaken/ui/ai" instead. */
 export type {
   ChatMessageView,
   ChatRole,
   ToolCallTone,
   ToolCallView,
 } from "./chat/model.js";
+/** @deprecated Import from "@awaken/ui/ai" instead. */
 export {
   ChatMarkdown,
   hasMarkdown,
@@ -268,6 +292,7 @@ export {
   SectionHeader,
   type SectionHeaderProps,
 } from "./surfaces/section-header.js";
+/** @deprecated Import workbench patterns from "@awaken/ui/workbench" instead. */
 export {
   AuthoringGuide,
   AuthoringHeader,
@@ -310,17 +335,21 @@ export {
   type InlineNoticeTone,
 } from "./feedback/inline-notice.js";
 
+/** @deprecated Import suite patterns from "@awaken/ui/suite" instead. */
 export { SuiteSwitcher, type SuiteSwitcherProduct, type SuiteSwitcherDestination, type SuiteSwitcherProps } from "./navigation/suite-switcher.js";
 export { isSensitiveKey, redactSensitive, type RedactionOptions } from "./data/redact-sensitive.js";
+/** @deprecated Import glassbox patterns from "@awaken/ui/glassbox" instead. */
 export {
   InlineConfirmButton,
   type InlineConfirmButtonProps,
 } from "./glassbox/inline-confirm-button.js";
+/** @deprecated Import from "@awaken/ui/glassbox" instead. */
 export {
   TermHelp,
   type TermHelpLabels,
   type TermHelpProps,
 } from "./glassbox/term-help.js";
+/** @deprecated Import from "@awaken/ui/glassbox" instead. */
 export {
   GlassBoxPipelineRail,
   type GlassBoxPipelineRailLabels,
@@ -328,6 +357,7 @@ export {
   type GlassBoxPipelineStage,
   type GlassBoxStageState,
 } from "./glassbox/pipeline-rail.js";
+/** @deprecated Import from "@awaken/ui/glassbox" instead. */
 export {
   GlassBoxProposalCard,
   type GlassBoxDecisionBranch,
@@ -336,12 +366,14 @@ export {
   type GlassBoxProposalStatus,
   type GlassBoxTone,
 } from "./glassbox/proposal-card.js";
+/** @deprecated Import from "@awaken/ui/glassbox" instead. */
 export {
   GlassBoxDependencyChain,
   type GlassBoxDependencyChainLabels,
   type GlassBoxDependencyChainProps,
   type GlassBoxDependencyNode,
 } from "./glassbox/dependency-chain.js";
+/** @deprecated Import suite patterns from "@awaken/ui/suite" instead. */
 export {
   DelegationStamp,
   type DelegationExecutionState,
@@ -349,34 +381,43 @@ export {
   type DelegationStampProps,
   type DelegationStampStateCopy,
 } from "./glassbox/delegation-stamp.js";
+/** @deprecated Import suite patterns from "@awaken/ui/suite" instead. */
 export {
   PersonalRuleCard,
   type PersonalRuleCardProps,
   type PersonalRuleMode,
 } from "./glassbox/personal-rule-card.js";
 
+/** @deprecated Import from "@awaken/ui/glassbox" instead. */
 export { ConfirmCard, type ConfirmCardLabels, type ConfirmCardProps, type ConfirmCardState, type ConfirmDiffRow } from "./glassbox/confirm-card.js";
 export { deriveConfirmCardState, filterEffectiveDiffRows, toneForConfirmState, useConfirmCard, type ConfirmCardTone, type UseConfirmCardOptions, type UseConfirmCardResult } from "./glassbox/confirm-card-headless.js";
 export { useFrozenCommand, type FrozenCommandRecord, type FrozenCommandRecovery, type FrozenCommandStatus, type UseFrozenCommandOptions, type UseFrozenCommandResult } from "./hooks/use-frozen-command.js";
 export { canOverwriteField, filterProtectedAiPatch, useHumanFieldProtection, type HumanFieldPatchResult, type HumanFieldProtectionEntry } from "./hooks/use-human-field-protection.js";
+/** @deprecated Import from "@awaken/ui/ai" instead. */
 export { VerifiedCitationBar, type VerifiedCitationBarProps, type VerifiedCitationLabels, type VerifiedCitationLinkProps } from "./chat/verified-citations.js";
 export { collectCitationTokens, sanitizeCitationHref, useVerifiedCitations, verifyCitationsInText, type CitationPattern, type VerifiedCitationItem } from "./chat/verified-citations-headless.js";
+/** @deprecated Import from "@awaken/ui/workbench" instead. */
 export { AdaptiveDetailPanel, type AdaptiveDetailPanelProps } from "./overlays/adaptive-detail-panel.js";
 export { useAdaptiveDetailPanel, useMediaQuery, type AdaptivePresentation, type UseAdaptiveDetailPanelOptions, type UseAdaptiveDetailPanelResult } from "./overlays/adaptive-detail-panel-headless.js";
+/** @deprecated Import from "@awaken/ui/ai" instead. */
 export { ChatDraftHandoffBanner, CopilotDock, type ChatDraftHandoffBannerProps, type ChatDraftHandoffLabels, type CopilotDockLabels, type CopilotDockProps } from "./chat/copilot-dock.js";
 export { useCopilotDock, useDraftHandoff, type IncomingDraftPrompt, type UseCopilotDockOptions, type UseCopilotDockResult, type UseDraftHandoffOptions, type UseDraftHandoffResult } from "./chat/copilot-dock-headless.js";
 export { TaskTray, TaskTrayProvider, useTaskTray, type TaskTrayLabels, type TaskTrayLinkProps, type TaskTrayProps, type TaskTrayProviderProps } from "./feedback/task-tray.js";
 export { DEFAULT_TASK_TRAY_TIMINGS, selectVisibleTasks, useTaskTrayController, type StartTaskInput, type TaskTrayApi, type TaskTrayEntry, type TaskTrayStatus, type TaskTrayTimings, type TaskTrayVisibleEntry } from "./feedback/task-tray-headless.js";
 export { SearchField, type SearchFieldLabels, type SearchFieldProps } from "./forms/search-field.js";
 export { useSearchField, type UseSearchFieldOptions, type UseSearchFieldResult } from "./forms/search-field-headless.js";
+/** @deprecated Import from "@awaken/ui/glassbox" instead. */
 export { LiveActivityGlyph, TruthfulMetric, type LiveActivityGlyphLabels, type LiveActivityGlyphProps, type TruthfulMetricProps } from "./glassbox/truthful-status.js";
 export { useQueueKeys, type UseQueueKeysOptions } from "./hooks/use-queue-keys.js";
 export { clearSessionDraft, DEFAULT_SESSION_DRAFT_TTL_MS, peekSessionDraft, saveSessionDraft, takeSessionDraft, type SessionDraftOptions } from "./hooks/session-drafts.js";
+/** @deprecated Import from "@awaken/ui/workbench" instead. */
 export { EventReplayScrubber, type EventReplayLabels, type EventReplayScrubberProps, type ReplayTimelineStep } from "./data/event-replay.js";
 export { useReplayTimeline, type UseReplayTimelineOptions, type UseReplayTimelineResult } from "./data/event-replay-headless.js";
 export { StreamConnectionPill, type StreamConnectionLabels, type StreamConnectionPillProps, type StreamConnectionStatus } from "./feedback/stream-connection-pill.js";
+/** @deprecated Import from "@awaken/ui/workbench" instead. */
 export { StructuredDiff, type StructuredDiffLabels, type StructuredDiffProps, type StructuredDiffProvenance } from "./data/structured-diff.js";
 export { diffStructuredObjects, type DiffStructuredOptions, type StructuredChange, type StructuredChangeKind } from "./data/structured-diff-headless.js";
+/** @deprecated Import from "@awaken/ui/workbench" instead. */
 export {
   ContextPanel,
   orderContextRows,
@@ -392,7 +433,9 @@ export {
   type ContextPanelSummary,
   type ContextRowStatus,
 } from "./surfaces/context-panel.js";
+/** @deprecated Import from "@awaken/ui/workbench" instead. */
 export { ContextReturnBar, type ContextReturnBarLabels, type ContextReturnBarProps, type ContextReturnLinkProps } from "./navigation/context-return-bar.js";
+/** @deprecated Import from "@awaken/ui/workbench" instead. */
 export { KeepAliveTabs, type KeepAliveTabItem, type KeepAliveTabsProps } from "./navigation/keep-alive-tabs.js";
 export {
   ProblemNotice,

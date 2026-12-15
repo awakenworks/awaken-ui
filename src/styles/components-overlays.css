@@ -220,3 +220,196 @@
   gap: var(--ui-space-2);
   margin-inline-start: auto;
 }
+
+/* L2 CommandPalette */
+.ui-command-palette__body {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.ui-command-palette__search {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-block-end: 1px solid var(--ui-color-border);
+}
+
+.ui-command-palette__search-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--ui-color-text-muted);
+}
+
+.ui-command-palette__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-color-text);
+  font-family: var(--ui-font-body);
+  font-size: var(--ui-font-size-control);
+  outline: none;
+}
+
+.ui-command-palette__input::placeholder {
+  color: var(--ui-color-text-muted);
+}
+
+.ui-command-palette__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-block-size: min(24rem, 55vh);
+  overflow: auto;
+  padding: var(--ui-space-2);
+  scrollbar-gutter: stable;
+}
+
+.ui-command-palette__group + .ui-command-palette__group {
+  margin-block-start: var(--ui-space-2);
+  padding-block-start: var(--ui-space-2);
+  border-block-start: 1px solid var(--ui-color-border);
+}
+
+.ui-command-palette__group-label {
+  padding: var(--ui-space-1) var(--ui-space-2);
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ui-command-palette__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-block-size: var(--ui-control-height-md);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-control);
+  color: var(--ui-color-text);
+  cursor: pointer;
+  transition: background-color var(--ui-duration-micro) var(--ui-ease-detent);
+}
+
+.ui-command-palette__item[data-active="true"] {
+  background: var(--ui-color-accent-soft);
+}
+
+.ui-command-palette__item[data-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ui-command-palette__item-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--ui-color-text-muted);
+}
+
+.ui-command-palette__item-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ui-command-palette__item-label {
+  font-size: var(--ui-font-size-control);
+  font-weight: 500;
+}
+
+.ui-command-palette__item-description {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+.ui-command-palette__item-meta {
+  flex: 0 0 auto;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+.ui-command-palette__shortcut,
+.ui-command-palette__hints {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
+
+.ui-command-palette__status,
+.ui-command-palette__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-6) var(--ui-space-4);
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-control);
+  text-align: center;
+}
+
+.ui-command-palette__empty-text {
+  margin: 0;
+}
+
+.ui-command-palette__dialog-footer {
+  padding: var(--ui-space-2) var(--ui-space-4);
+  background: var(--ui-color-surface-muted);
+}
+
+.ui-command-palette__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  width: 100%;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+}
+
+/* L2 Tooltip */
+.ui-tooltip__positioner {
+  z-index: var(--ui-z-overlay);
+  pointer-events: none;
+}
+
+.ui-tooltip {
+  box-sizing: border-box;
+  max-inline-size: 20rem;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-control);
+  border: 1px solid var(--ui-color-border-strong);
+  background: var(--ui-color-text);
+  color: var(--ui-color-surface);
+  font-family: var(--ui-font-body);
+  font-size: var(--ui-font-size-xs);
+  line-height: 1.4;
+  box-shadow: var(--ui-shadow-surface);
+  transition:
+    opacity var(--ui-duration-micro) var(--ui-ease-detent),
+    transform var(--ui-duration-micro) var(--ui-ease-detent);
+}
+
+.ui-tooltip[data-starting-style],
+.ui-tooltip[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-overlay__backdrop,
+  .ui-command-palette__item,
+  .ui-tooltip {
+    transition-duration: 0.01ms !important;
+  }
+
+  .ui-tooltip[data-starting-style],
+  .ui-tooltip[data-ending-style] {
+    transform: none;
+  }
+}

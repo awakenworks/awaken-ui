@@ -43,7 +43,7 @@ parallel generic implementation is not an accepted migration state.
 | Addressable tab navigation | `TabNav`, `TabNavItem` | Session views use Router-backed `TabNavItem`; URL owns selection and history | migrate `SurfaceTabs` presentation; retain route matching | shared presentation; product owns URL state and Router links |
 | Hierarchy navigation | `Breadcrumbs`, `BreadcrumbItem` | workspace hierarchy adapter | org/workspace/project adapter | shared presentation; Cloud has no current breadcrumb requirement |
 | Event sequences | `EventList`, `EventItem`, `EventTime` | trace-span adapter | run/issue/activity adapters | shared leaf structure only; sorting, folding, streaming and domain event models stay local |
-| Modal overlays | Dialog, Drawer, AlertDialog, ConfirmProvider, DialogSurface, Popover | thin adapters | thin visual adapters | shared behavior |
+| Modal overlays | Dialog, Drawer, AlertDialog, ConfirmProvider, DialogSurface, Popover, CommandPalette, Tooltip | thin adapters | thin visual adapters | shared behavior |
 | Glass-Box primitives | `GlassBoxPipelineRail`, `GlassBoxProposalCard`, `GlassBoxDependencyChain`, `TermHelp`, `InlineConfirmButton` | adoption pending by surface | adoption pending by surface | shared presentation & headless popover/confirmation behavior; products supply localized labels, domain stages/dependencies, and mutations |
 | Suite navigation | `SuiteSwitcher` product/destination menu semantics and layout | labels/icons/Cloud URLs adapter | labels/icons/Cloud URLs adapter | shared; Cloud remains the only route and authorization authority |
 | Authoring/editor chrome | `EditorForm`, `AuthoringHeader`, `AuthoringGuide`, `DesignWorkbench`, controlled tab state | product editor composition and candidate/draft authority | thin modal/editor adapters | shared Describe/Design/Test/Review with mounted content and collapsible rail; execution and publication remain product-owned |
@@ -303,19 +303,20 @@ and website home/standalone/browser checks. These are local source and browser
 checks; deployment and cross-origin account preference synchronization are not
 part of this integration.
 
-## Layered component catalog and selection matrix (0.24.1 → 0.25.0)
+## Layered component catalog and selection matrix (0.24.1 → 0.26.0)
 
 ### 1. Subpath layer map
 
 | Layer | Import path | Modules |
 |---|---|---|
-| **L0 Foundations** | `@awaken/ui/styles/contract.css`, `@awaken/ui/brand/*`, `@awaken/ui/icons`, `@awaken/ui/motion`, `@awaken/ui/i18n` | Semantic tokens, appearance controller, brand marks, Lucide functional icons, reduced-motion craft helpers, BCP-47 i18n engine |
+| **L0 Foundations** | `@awaken/ui/styles/contract.css`, `@awaken/ui/styles/{core,chat,glassbox,workbench,diff}.css`, `@awaken/ui/brand/*`, `@awaken/ui/icons`, `@awaken/ui/motion`, `@awaken/ui/i18n` | Semantic tokens, layered CSS entrypoints, appearance controller, brand marks, Lucide functional icons, reduced-motion craft helpers, BCP-47 i18n engine |
 | **L1 Headless** | `@awaken/ui/headless` | `useFrozenCommand`, `useHumanFieldProtection`, `useConfirmCard`, `useCopilotDock`, `useDraftHandoff`, `useAdaptiveDetailPanel`, `useMediaQuery`, `useTaskTrayController`, `useSearchField`, `useReplayTimeline`, `useDirtyOverlayGuard`, `useQueueKeys`, `useCommandPalette`, `useUnsavedChangesGuard`, `session-drafts`, `diffStructuredObjects`, `redactSensitive`, `sanitizeCitationHref`, `verifyCitationsInText`, `orderContextRows`, `summarizeContextPanel`, `computeDeadlineStatus` |
-| **L2 Core Primitives** | `@awaken/ui` | `Button`, `CopyButton`, `Field`/`TextField`/`TextAreaField`/`SelectField`/`CheckboxField`/`Switch`/`SegmentedControl`/`CheckPicker`/`SearchField`/`SecretField`/`SchemaForm`/`EditorForm`, `Dialog`/`DialogSurface`/`Drawer`/`FormDrawer`/`AlertDialog`/`ConfirmProvider`/`Popover`/`MenuPopover`, `Breadcrumbs`/`Tabs`/`TabNav`, `Badge`/`Chip`/`StatusPill`/`StatusDot`/`StatCard`/`DescriptionList`/`EventList`/`DataTable`/`DataGrid`/`JsonInspector`/`DiffView`, `InlineNotice`/`ProblemNotice`/`DeadlineMeter`/`EmptyState`/`ErrorState`/`LoadingState`/`Skeleton`/`SurfaceGate`/`ToastProvider`/`TaskTrayProvider`/`StreamConnectionPill`, `Stack`/`Cluster`/`SplitPane`/`ToolbarRow`/`StickyActionBar`/`Card`/`Panel`/`SectionHeader`/`Toolbar`, `Avatar`/`Identity`/`IdentityCard` |
+| **L2 Core Primitives** | `@awaken/ui` | `Button`, `CopyButton`, `Field`/`TextField`/`TextAreaField`/`SelectField`/`CheckboxField`/`Switch`/`SegmentedControl`/`CheckPicker`/`SearchField`/`SecretField`/`SchemaForm`/`EditorForm`, `Dialog`/`DialogSurface`/`Drawer`/`FormDrawer`/`AlertDialog`/`ConfirmProvider`/`Popover`/`MenuPopover`/`CommandPalette`/`Tooltip`/`TooltipProvider`, `Breadcrumbs`/`Tabs`/`TabNav`, `Badge`/`Chip`/`StatusPill`/`StatusDot`/`StatCard`/`DescriptionList`/`EventList`/`DataTable`/`DataGrid`/`JsonInspector`/`DiffView`, `InlineNotice`/`ProblemNotice`/`DeadlineMeter`/`EmptyState`/`ErrorState`/`LoadingState`/`Skeleton`/`SurfaceGate`/`ToastProvider`/`TaskTrayProvider`/`StreamConnectionPill`, `Stack`/`Cluster`/`SplitPane`/`ToolbarRow`/`StickyActionBar`/`Card`/`Panel`/`SectionHeader`/`Toolbar`, `Avatar`/`Identity`/`IdentityCard` |
 | **L3 AI Patterns** | `@awaken/ui/ai` | `ChatComposer`, `ChatMessageList`, `ChatMessage`, `ChatMarkdown`, `ToolCallCard`, `ToolCallGroup`, `ChatThinking`, `ReasoningBlock`, `ChatApproval`, `CopilotDock`, `ChatDraftHandoffBanner`, `VerifiedCitationBar` |
 | **L3 Glass-Box Patterns** | `@awaken/ui/glassbox` | `ConfirmCard`, `InlineConfirmButton`, `TermHelp`, `LiveActivityGlyph`, `TruthfulMetric`, `GlassBoxPipelineRail`, `GlassBoxProposalCard`, `GlassBoxDependencyChain` |
 | **L3 Workbench Patterns** | `@awaken/ui/workbench` | `DesignWorkbench`, `AuthoringGuide`, `AuthoringHeader`, `ContextPanel`, `ContextReturnBar`, `KeepAliveTabs`, `AdaptiveDetailPanel`, `EventReplayScrubber`, `StructuredDiff` |
 | **L4 Suite Kits** | `@awaken/ui/suite` | `DelegationStamp`, `PersonalRuleCard`, `SuiteSwitcher` |
+| **Tooling & Guardrails** | `@awaken/ui/testing` | Node/Vitest WCAG contrast (`parseColor`, `contrastRatio`, `checkContrastPairs`), token/hex boundary audit (`loadContractTokens`, `checkTokenUsage`), reduced-motion audit (`checkReducedMotion`), file-line ratchet (`checkFileLineLimits`) |
 
 ### 2. Developer & Designer pattern selection decision tree
 

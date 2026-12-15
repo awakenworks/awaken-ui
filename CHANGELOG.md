@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.26.0
+
+- Add `@awaken/ui/testing` Node/Vitest quality & governance guardrails subpath:
+  - WCAG 2.2 contrast checker (`parseColor`, `relativeLuminance`, `contrastRatio`, `checkContrastPairs`) supporting `#rgb`, `#rrggbb`, `rgb(...)`, and CSS Color 4 `oklch(...)` with gamut clamping.
+  - Boundary & ratchet helpers (`extractCssCustomProperties`, `extractVarReferences`, `loadContractTokens`, `checkTokenUsage`, `checkReducedMotion`, `checkFileLineLimits` with stale-exemption detection).
+  - Enforced boundary separation in `scripts/check-boundaries.mjs` so browser layers never import `@awaken/ui/testing`.
+- Export layered CSS entrypoints (`@awaken/ui/styles/core.css`, `chat.css`, `glassbox.css`, `workbench.css`, `diff.css`) while keeping `styles/components.css` and `styles.css` 100% backward compatible.
+- Complete `styles/themes/awaken.css` to map all newer `contract.css` color and motion tokens (`--ui-color-surface-muted`, `--ui-color-surface-raised`, `--ui-color-border-strong`, `--ui-color-accent-soft`, `--ui-color-warning-text`, `--ui-color-decision`, `--ui-ease-detent`, `--ui-duration-micro`, `--ui-duration-panel`, `--ui-duration-reveal`) with safe fallback expressions.
+- Add `@deprecated` JSDoc migration notices on L3/L4 root re-exports in `src/index.ts` pointing consumers to `@awaken/ui/ai`, `@awaken/ui/glassbox`, `@awaken/ui/workbench`, and `@awaken/ui/suite` without breaking existing imports.
+- Add L2 visual `CommandPalette` (`defaultFilterCommandPaletteItems`) built on shared `Dialog` with ARIA combobox/listbox semantics, grouping, wrap-around keyboard navigation skipping disabled items, CJK IME composition safety, controlled/async query support, and `.ui-kbd` shortcut badges.
+- Add L2 `Tooltip` and `TooltipProvider` primitives backed by private `@base-ui/react/tooltip` wrapper (`src/internal/headless/tooltip.ts`).
+- Enhance `inspectTranslationCatalog` (`src/i18n/catalog-structure.ts`) to catch locale-name leakage tags, corrupted MT unit artifacts (`毫秒(千米)`), and 3x consecutive multi-character word stuttering when absent from source.
+
 ## 0.21.0
 
 - Add shared semantic motion tokens (`--ui-ease-detent`, `--ui-duration-micro`,

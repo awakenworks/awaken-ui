@@ -1,0 +1,225 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  checkContrastPairs,
+  checkFileLineLimits,
+  checkReducedMotion,
+  checkTokenUsage,
+  contrastRatio,
+  extractCssCustomProperties,
+  extractVarReferences,
+  loadContractTokens,
+  parseColor,
+} from "../src/testing/index.js";
+
+describe("@awaken/ui/testing — contrast guardrails", () => {
+  it("computes exact 21:1 contrast for black and white across hex and rgb formats", () => {
+    expect(contrastRatio("#000", "#fff")).toBeCloseTo(21, 5);
+    expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 5);
+    expect(contrastRatio("rgb(0 0 0)", "rgb(255, 255, 255)")).toBeCloseTo(21, 5);
+    expect(contrastRatio("rgb(0%, 0%, 0%)", "rgb(100% 100% 100%)")).toBeCloseTo(21, 5);
+    expect(contrastRatio("#ffffff", "#ffffff")).toBeCloseTo(1, 5);
+  });
+
+  it("distinguishes WCAG AA 4.5:1 vs 3.0:1 thresholds on mid-gray pairs", () => {
+    const passing45 = contrastRatio("#767676", "#ffffff");
+    const failing45 = contrastRatio("#777777", "#ffffff");
+    expect(passing45).toBeGreaterThanOrEqual(4.5);
+    expect(failing45).toBeLessThan(4.5);
+    expect(failing45).toBeGreaterThanOrEqual(3.0);
+
+    expect(
+      checkContrastPairs([
+        { name: "aa-normal-pass", fg: "#767676", bg: "#ffffff" },
+        { name: "aa-large-pass", fg: "#777777", bg: "#ffffff", minRatio: 3.0 },
+        { name: "aa-normal-fail", fg: "#777777", bg: "#ffffff", minRatio: 4.5 },
+      ]),
+    ).toEqual([
+      expect.objectContaining({
+        name: "aa-normal-fail",
+        fg: "#777777",
+        bg: "#ffffff",
+        minRatio: 4.5,
+      }),
+    ]);
+  });
+
+  it("converts OKLCH light and dark family.css token pairs accurately", () => {
+    expect(parseColor("oklch(0% 0 0)")).toEqual({ r: 0, g: 0, b: 0 });
+    expect(parseColor("oklch(100% 0 0)")).toEqual({ r: 255, g: 255, b: 255 });
+    expect(parseColor("oklch(0.18 0.02 260)")).toEqual(parseColor("oklch(18% 0.02 260)"));
+
+    // Real Awaken family.css OKLCH light & dark token pairs
+    const familyPairs = [
+      { name: "light-text-on-bg", fg: "oklch(18% 0.02 260)", bg: "oklch(99.2% 0.003 80)" },
+      { name: "light-muted-on-surface", fg: "oklch(48% 0.01 260)", bg: "#ffffff" },
+      { name: "dark-text-on-bg", fg: "oklch(94% 0 0)", bg: "oklch(14.5% 0 0)" },
+      { name: "dark-text-on-surface", fg: "oklch(94% 0 0)", bg: "oklch(18.5% 0 0)" },
+      { name: "dark-muted-on-surface", fg: "oklch(68% 0 0)", bg: "oklch(18.5% 0 0)" },
+    ];
+    expect(checkContrastPairs(familyPairs)).toEqual([]);
+
+    const lowContrast = checkContrastPairs([
+      { name: "low-contrast-oklch", fg: "oklch(75% 0.01 80)", bg: "oklch(95% 0.005 80)" },
+    ]);
+    expect(lowContrast).toHaveLength(1);
+    expect(lowContrast[0]?.ratio).toBeLessThan(4.5);
+  });
+
+  it("throws descriptive errors on malformed or out-of-range color inputs", () => {
+    for (const bad of ["", "rebeccapurple", "#12", "#12345g", "rgb(300, 0, 0)", "oklch(150% 0.1 200)"]) {
+      expect(() => parseColor(bad)).toThrow();
+    }
+  });
+});
+
+describe("@awaken/ui/testing — token & boundary guardrails", () => {
+  it("loads contract tokens and detects undefined var(--*) references and raw hex", () => {
+    const contractTokens = loadContractTokens();
+    expect(contractTokens.has("--ui-color-surface")).toBe(true);
+    expect(contractTokens.has("--ui-ease-detent")).toBe(true);
+
+    const callerTokens = extractCssCustomProperties(`
+      /* --commented-only: #ff0000; */
+      :root {
+        --app-header-h: 56px;
+      }
+    `);
+    expect(callerTokens.has("--app-header-h")).toBe(true);
+    expect(callerTokens.has("--commented-only")).toBe(false);
+
+    const definedTokens = new Set([...contractTokens, ...callerTokens]);
+    const issues = checkTokenUsage({
+      files: [
+        {
+          path: "src/components/panel.css",
+          content: [
+            "/* var(--ignored-comment-token) #112233 */",
+            ".panel {",
+            "  background: var(--ui-color-surface);",
+            "  height: var(--app-header-h);",
+            "  border-color: var(--accent-soft);",
+            "  color: var(--bg);",
+            "  outline-color: #ff00aa;",
+            "}",
+          ].join("\n"),
+        },
+        {
+          path: "src/styles/tokens.css",
+          content: ":root { --app-brand: #123456; }\n",
+        },
+        {
+          path: "src/components/widget.tsx",
+          content: [
+            "// var(--ignored-line-comment)",
+            "export const style = { color: 'var(--ui-color-text)', borderColor: '#abcdef' };",
+          ].join("\n"),
+        },
+      ],
+      definedTokens,
+      disallowRawHexInExtensions: [".css", ".tsx"],
+      allowedRawColorFiles: [/tokens\.css$/],
+    });
+
+    expect(issues).toEqual([
+      { file: "src/components/panel.css", kind: "undefined_token", value: "--accent-soft", line: 5 },
+      { file: "src/components/panel.css", kind: "undefined_token", value: "--bg", line: 6 },
+      { file: "src/components/panel.css", kind: "raw_hex", value: "#ff00aa", line: 7 },
+      { file: "src/components/widget.tsx", kind: "raw_hex", value: "#abcdef", line: 2 },
+    ]);
+  });
+
+  it("extracts nested var references while ignoring comments", () => {
+    const refs = extractVarReferences(`
+      /* var(--from-block-comment) */
+      // var(--from-line-comment)
+      const css = "color: var(--ui-color-text, var(--fallback-token));";
+    `);
+    expect(refs).toEqual(["--ui-color-text", "--fallback-token"]);
+  });
+
+  it("respects allowedPrefixes and supports reading real files from disk", () => {
+    const dir = mkdtempSync(join(tmpdir(), "awaken-ui-testing-"));
+    try {
+      const file = join(dir, "sample.css");
+      writeFileSync(file, ".x { color: var(--product-fg); background: var(--unknown); }\n", "utf8");
+      const issues = checkTokenUsage({
+        files: [file],
+        definedTokens: [],
+        allowedPrefixes: ["--product-"],
+      });
+      expect(issues).toEqual([
+        { file, kind: "undefined_token", value: "--unknown", line: 1 },
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("@awaken/ui/testing — reduced motion & file line limits", () => {
+  it("enforces reduced-motion media guards only when animations or keyframes exist", () => {
+    expect(
+      checkReducedMotion({
+        cssFiles: [
+          { path: "static.css", content: ".card { color: var(--ui-color-text); }\n" },
+        ],
+      }),
+    ).toEqual([]);
+
+    expect(
+      checkReducedMotion({
+        cssFiles: [
+          { path: "spin.css", content: "@keyframes spin { to { transform: rotate(360deg); } }\n" },
+          { path: "motion.css", content: "@media (prefers-reduced-motion: reduce) { * { animation: none; } }\n" },
+        ],
+      }),
+    ).toEqual([]);
+
+    expect(
+      checkReducedMotion({
+        cssFiles: [
+          {
+            path: "spin.css",
+            content: "@keyframes spin { to { transform: rotate(360deg); } }\n.a { animation: spin 1s linear infinite; }\n",
+          },
+          { path: "static.css", content: ".b { color: inherit; animation: none; }\n" },
+        ],
+      }),
+    ).toEqual([
+      {
+        file: "spin.css",
+        reason: "missing_reduced_motion_guard",
+        triggers: ["@keyframes", "animation:"],
+      },
+    ]);
+  });
+
+  it("enforces file line limits, exemption caps, and flags stale exemptions", () => {
+    const lines = (n: number) => Array.from({ length: n }, (_, i) => `line ${i + 1}`).join("\n") + "\n";
+
+    const issues = checkFileLineLimits({
+      maxLines: 100,
+      exemptions: {
+        "src/legacy-ok.ts": 150,
+        "src/legacy-grew.ts": 150,
+        "src/legacy-shrunk.ts": 150,
+      },
+      files: [
+        { path: "src/clean.ts", content: lines(80) },
+        { path: "src/over.ts", content: lines(120) },
+        { path: "src/legacy-ok.ts", content: lines(140) },
+        { path: "src/legacy-grew.ts", content: lines(155) },
+        { path: "src/legacy-shrunk.ts", content: lines(95) },
+      ],
+    });
+
+    expect(issues).toEqual([
+      { file: "src/over.ts", kind: "exceeds_limit", lines: 120, limit: 100 },
+      { file: "src/legacy-grew.ts", kind: "exceeds_exemption", lines: 155, limit: 150 },
+      { file: "src/legacy-shrunk.ts", kind: "stale_exemption", lines: 95, limit: 100 },
+    ]);
+  });
+});
