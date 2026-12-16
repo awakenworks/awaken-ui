@@ -10,6 +10,7 @@ import {
   InlineConfirmButton,
   PersonalRuleCard,
   TermHelp,
+  UiLabelsProvider,
 } from "../index.js";
 
 describe("Glass-Box shared primitives", () => {
@@ -287,70 +288,112 @@ describe("Glass-Box shared primitives", () => {
     expect(screen.queryByText("Run 4-step verification")).toBeNull();
   });
 
-  it("DelegationStamp preserves accountable human identity and exposes owner take-over/pause controls", async () => {
+  it("DelegationStamp renders English defaults with vector icons, honors UiLabelsProvider, and supports localized labels", async () => {
     const user = userEvent.setup();
     const onPause = vi.fn();
     const onTakeOver = vi.fn();
 
-    const { rerender } = render(
+    const { rerender, container } = render(
       <DelegationStamp
-        accountableName="张伟"
+        accountableName="Alice Chen"
         state="delegated_running"
-        executorName="双引擎开发审查流"
-        stepProgress="2/4 步"
-        ruleVersionLabel="规则 v2"
+        executorName="Dual-engine review flow"
+        stepProgress="Step 2/4"
+        ruleVersionLabel="Rule v2"
         canControl
         onPause={onPause}
         onTakeOver={onTakeOver}
       />,
     );
 
-    expect(screen.getByText("张伟")).toBeInTheDocument();
-    expect(screen.getByText(/按授权执行中.*双引擎开发审查流.*2\/4 步/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "暂停" }));
-    await user.click(screen.getByRole("button", { name: "我亲自接管" }));
+    expect(screen.getByText("Alice Chen")).toBeInTheDocument();
+    expect(screen.getByText("Delegated execution · Dual-engine review flow · Step 2/4")).toBeInTheDocument();
+    expect(container.querySelector('svg[data-icon="Sparkles"][aria-hidden="true"]')).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Pause" }));
+    await user.click(screen.getByRole("button", { name: "Take over" }));
     expect(onPause).toHaveBeenCalledTimes(1);
     expect(onTakeOver).toHaveBeenCalledTimes(1);
 
     rerender(
       <DelegationStamp
-        accountableName="陈明"
+        accountableName="Bob Lin"
         state="virtual_workstation"
-        executorName="E2E 视觉验收工位"
+        executorName="E2E visual verification desk"
       />,
     );
-    expect(screen.getByText("主管：陈明")).toBeInTheDocument();
-    expect(screen.getByText(/虚拟工位执行.*E2E 视觉验收工位/)).toBeInTheDocument();
+    expect(screen.getByText("Supervisor: Bob Lin")).toBeInTheDocument();
+    expect(screen.getByText("Virtual workstation · E2E visual verification desk")).toBeInTheDocument();
 
     rerender(
       <DelegationStamp
-        accountableName="陈明"
+        accountableName="Bob Lin"
         state="mandatory_personal_only"
       />,
     );
-    expect(screen.getByText(/必须本人审阅/)).toBeInTheDocument();
+    expect(screen.getByText("Personal review required · Project policy gate")).toBeInTheDocument();
+    expect(container.querySelector('svg[data-icon="LockKeyhole"][aria-hidden="true"]')).toBeInTheDocument();
+
+    rerender(
+      <DelegationStamp
+        accountableName="Bob Lin"
+        state="fallback_to_human"
+      />,
+    );
+    expect(screen.getByText("Returned to owner · Rule not applied")).toBeInTheDocument();
+    expect(container.querySelector('svg[data-icon="CornerDownLeft"][aria-hidden="true"]')).toBeInTheDocument();
+
+    // UiLabelsProvider supplies pause default; explicit labels override both defaults and provider
+    rerender(
+      <UiLabelsProvider labels={{ pause: "暂停执行" }}>
+        <DelegationStamp
+          accountableName="张伟"
+          state="delegated_running"
+          executorName="双引擎审查流"
+          canControl
+          onPause={onPause}
+          onTakeOver={onTakeOver}
+        />
+      </UiLabelsProvider>,
+    );
+    expect(screen.getByRole("button", { name: "暂停执行" })).toBeInTheDocument();
+
+    rerender(
+      <UiLabelsProvider labels={{ pause: "暂停执行" }}>
+        <DelegationStamp
+          accountableName="陈明"
+          state="virtual_workstation"
+          executorName="验收工位"
+          labels={{
+            states: { virtual_workstation: { prefix: "虚拟工位执行" } },
+            formatSupervisor: (name) => `主管：${name}`,
+          }}
+        />
+      </UiLabelsProvider>,
+    );
+    expect(screen.getByText("主管：陈明")).toBeInTheDocument();
+    expect(screen.getByText("虚拟工位执行 · 验收工位")).toBeInTheDocument();
   });
 
-  it("PersonalRuleCard renders checkpoints, fork lineage, and arms two-step revoke", async () => {
+  it("PersonalRuleCard renders English defaults with icons, arms two-step revoke, and supports localized labels", async () => {
     const user = userEvent.setup();
     const onToggle = vi.fn();
     const onSimulate = vi.fn();
     const onFork = vi.fn();
     const onRevoke = vi.fn();
 
-    render(
+    const { rerender, container } = render(
       <PersonalRuleCard
-        title="低风险单测自动快修"
+        title="Auto-fix low-risk unit tests"
         priority={1}
         active
         mode="handle"
-        triggerSummary="任务分派给我"
-        conditionSummary="标签含 unit-test 且低风险"
-        executorLabel="单引擎快修子流程"
-        checkpoints={["方案确认", "看 Diff 后提 MR"]}
-        timeoutLabel="2 小时未处理自动接管"
-        forkedFrom="李四 · v3"
-        personalOnlyNotice="高危生产审批节点不可自动放行"
+        triggerSummary="Task assigned to me"
+        conditionSummary="Tag includes unit-test and low risk"
+        executorLabel="Fast-fix sub-workflow"
+        checkpoints={["Confirm plan", "Review diff before MR"]}
+        timeoutLabel="Take over after 2h idle"
+        forkedFrom="Alex · v3"
+        personalOnlyNotice="High-risk production approvals require personal review"
         onToggle={onToggle}
         onSimulate={onSimulate}
         onFork={onFork}
@@ -358,22 +401,64 @@ describe("Glass-Box shared primitives", () => {
       />,
     );
 
-    expect(screen.getByText("低风险单测自动快修")).toBeInTheDocument();
-    expect(screen.getByText("Fork 自 李四 · v3")).toBeInTheDocument();
-    expect(screen.getByText("⏸ 方案确认")).toBeInTheDocument();
-    expect(screen.getByText(/高危生产审批节点不可自动放行/)).toBeInTheDocument();
+    expect(screen.getByText("Auto-fix low-risk unit tests")).toBeInTheDocument();
+    expect(screen.getByText("Auto-handle on match")).toBeInTheDocument();
+    expect(screen.getByText("Active")).toBeInTheDocument();
+    expect(screen.getByText("Forked from Alex · v3")).toBeInTheDocument();
+    expect(screen.getByText("Trigger: Task assigned to me")).toBeInTheDocument();
+    expect(screen.getByText("Confirm plan")).toBeInTheDocument();
+    expect(screen.getByText("High-risk production approvals require personal review")).toBeInTheDocument();
+    expect(container.querySelector('svg[data-icon="CirclePause"][aria-hidden="true"]')).toBeInTheDocument();
+    expect(container.querySelector('svg[data-icon="LockKeyhole"][aria-hidden="true"]')).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "试算命中" }));
-    await user.click(screen.getByRole("button", { name: "Fork 副本" }));
-    await user.click(screen.getByRole("button", { name: "暂停" }));
+    await user.click(screen.getByRole("button", { name: "Simulate" }));
+    await user.click(screen.getByRole("button", { name: "Fork" }));
+    await user.click(screen.getByRole("button", { name: "Pause" }));
     expect(onSimulate).toHaveBeenCalledTimes(1);
     expect(onFork).toHaveBeenCalledTimes(1);
     expect(onToggle).toHaveBeenCalledWith(false);
 
     // Revoke requires two clicks (InlineConfirmButton)
-    await user.click(screen.getByRole("button", { name: "撤销规则" }));
+    await user.click(screen.getByRole("button", { name: "Revoke rule" }));
     expect(onRevoke).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "确认撤销" }));
+    await user.click(screen.getByRole("button", { name: "Confirm revoke" }));
     expect(onRevoke).toHaveBeenCalledTimes(1);
+
+    // Localized labels + UiLabelsProvider override
+    rerender(
+      <UiLabelsProvider labels={{ pause: "暂停", confirm: "确认撤销" }}>
+        <PersonalRuleCard
+          title="低风险单测自动快修"
+          priority={2}
+          active
+          mode="handle"
+          triggerSummary="任务分派给我"
+          conditionSummary="低风险"
+          executorLabel="单引擎快修"
+          forkedFrom="李四 · v3"
+          onToggle={onToggle}
+          onSimulate={onSimulate}
+          onFork={onFork}
+          onRevoke={onRevoke}
+          labels={{
+            modes: { handle: "条件自动代办" },
+            activeStatus: "已启用",
+            formatForkedFrom: (src) => `Fork 自 ${src}`,
+            simulateAction: "试算命中",
+            forkAction: "Fork 副本",
+            revokeAction: "撤销规则",
+            triggerLabel: "触发",
+          }}
+        />
+      </UiLabelsProvider>,
+    );
+    expect(screen.getByText("条件自动代办")).toBeInTheDocument();
+    expect(screen.getByText("已启用")).toBeInTheDocument();
+    expect(screen.getByText("Fork 自 李四 · v3")).toBeInTheDocument();
+    expect(screen.getByText("触发: 任务分派给我")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "试算命中" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "暂停" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "撤销规则" }));
+    expect(screen.getByRole("button", { name: "确认撤销" })).toBeInTheDocument();
   });
 });

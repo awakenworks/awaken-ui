@@ -23,36 +23,62 @@ export function useSearchField({
   onSearch,
   debounceMs = 300,
 }: UseSearchFieldOptions): UseSearchFieldResult {
-  const [draft, setDraft] = useState(value);
+  const [draft, setDraftState] = useState(value);
   const composing = useRef(false);
+  const timerRef = useRef<number | null>(null);
+
+  const clearPendingTimer = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
-    setDraft(value);
+    setDraftState(value);
   }, [value]);
 
   useEffect(() => {
-    if (composing.current) return;
+    clearPendingTimer();
+    if (composing.current || debounceMs <= 0) return;
     const trimmed = draft.trim();
     if (trimmed === value) return;
-    const timer = window.setTimeout(() => {
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
       if (!composing.current) onSearch(trimmed);
     }, debounceMs);
-    return () => window.clearTimeout(timer);
-  }, [debounceMs, draft, onSearch, value]);
+    return clearPendingTimer;
+  }, [clearPendingTimer, debounceMs, draft, onSearch, value]);
+
+  const setDraft = useCallback(
+    (next: string) => {
+      clearPendingTimer();
+      setDraftState(next);
+      if (debounceMs <= 0 && !composing.current) {
+        onSearch(next);
+      }
+    },
+    [clearPendingTimer, debounceMs, onSearch],
+  );
 
   const handleCompositionStart = useCallback(() => {
     composing.current = true;
-  }, []);
+    clearPendingTimer();
+  }, [clearPendingTimer]);
 
-  const handleCompositionEnd = useCallback((next: string) => {
-    composing.current = false;
-    setDraft(next);
-  }, []);
+  const handleCompositionEnd = useCallback(
+    (next: string) => {
+      composing.current = false;
+      setDraft(next);
+    },
+    [setDraft],
+  );
 
   const clear = useCallback(() => {
-    setDraft("");
+    clearPendingTimer();
+    setDraftState("");
     if (value) onSearch("");
-  }, [onSearch, value]);
+  }, [clearPendingTimer, onSearch, value]);
 
   return {
     draft,

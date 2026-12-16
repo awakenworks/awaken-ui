@@ -1,10 +1,32 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { StatusPill, type BadgeProps } from "../data/badge.js";
+import { CirclePause, LockKeyhole } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
 import { Button } from "../primitives/button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 import { InlineConfirmButton } from "./inline-confirm-button.js";
 
 export type PersonalRuleMode = "suggest" | "confirm_first" | "handle" | "timeout_auto";
+
+export interface PersonalRuleCardLabels {
+  readonly modes?: Partial<Record<PersonalRuleMode, string>> | undefined;
+  readonly activeStatus?: string | undefined;
+  readonly pausedStatus?: string | undefined;
+  readonly formatForkedFrom?: ((forkedFrom: string) => string) | undefined;
+  readonly simulateAction?: string | undefined;
+  readonly forkAction?: string | undefined;
+  readonly pauseAction?: string | undefined;
+  readonly enableAction?: string | undefined;
+  readonly revokeAction?: string | undefined;
+  readonly confirmRevokeAction?: string | undefined;
+  readonly triggerLabel?: string | undefined;
+  readonly conditionLabel?: string | undefined;
+  readonly executorLabel?: string | undefined;
+  readonly timeoutLabel?: string | undefined;
+  readonly quotaLabel?: string | undefined;
+  readonly notifyLabel?: string | undefined;
+  readonly checkpointsLabel?: string | undefined;
+}
 
 export type PersonalRuleCardProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   readonly title: string;
@@ -14,24 +36,25 @@ export type PersonalRuleCardProps = Omit<HTMLAttributes<HTMLDivElement>, "title"
   readonly triggerSummary: string;
   readonly conditionSummary: string;
   readonly executorLabel: string;
-  readonly checkpoints?: readonly string[];
-  readonly timeoutLabel?: string;
-  readonly quotaSummary?: string;
-  readonly forkedFrom?: string;
-  readonly personalOnlyNotice?: string;
-  readonly notifyPolicyLabel?: string;
-  readonly onToggle?: (nextActive: boolean) => void;
-  readonly onSimulate?: () => void;
-  readonly onFork?: () => void;
-  readonly onRevoke?: () => void | Promise<void>;
-  readonly footer?: ReactNode;
+  readonly checkpoints?: readonly string[] | undefined;
+  readonly timeoutLabel?: string | undefined;
+  readonly quotaSummary?: string | undefined;
+  readonly forkedFrom?: string | undefined;
+  readonly personalOnlyNotice?: string | undefined;
+  readonly notifyPolicyLabel?: string | undefined;
+  readonly onToggle?: ((nextActive: boolean) => void) | undefined;
+  readonly onSimulate?: (() => void) | undefined;
+  readonly onFork?: (() => void) | undefined;
+  readonly onRevoke?: (() => void | Promise<void>) | undefined;
+  readonly footer?: ReactNode | undefined;
+  readonly labels?: PersonalRuleCardLabels | undefined;
 };
 
 const MODE_META: Record<PersonalRuleMode, { label: string; tone: NonNullable<BadgeProps["tone"]> }> = {
-  suggest: { label: "只读建议", tone: "info" },
-  confirm_first: { label: "先问我确认", tone: "warning" },
-  handle: { label: "条件自动代办", tone: "success" },
-  timeout_auto: { label: "超时自动托管", tone: "info" },
+  suggest: { label: "Read-only suggestion", tone: "info" },
+  confirm_first: { label: "Ask before acting", tone: "warning" },
+  handle: { label: "Auto-handle on match", tone: "success" },
+  timeout_auto: { label: "Auto-takeover on timeout", tone: "info" },
 };
 
 /**
@@ -57,10 +80,32 @@ export function PersonalRuleCard({
   onFork,
   onRevoke,
   footer,
+  labels,
   className,
   ...props
 }: PersonalRuleCardProps) {
+  const uiLabels = useUiLabels();
   const modeMeta = MODE_META[mode];
+  const modeLabel = labels?.modes?.[mode] ?? modeMeta.label;
+  const statusLabel = active
+    ? (labels?.activeStatus ?? "Active")
+    : (labels?.pausedStatus ?? "Paused");
+  const forkedFromText = forkedFrom
+    ? (labels?.formatForkedFrom ? labels.formatForkedFrom(forkedFrom) : `Forked from ${forkedFrom}`)
+    : undefined;
+  const simulateAction = labels?.simulateAction ?? "Simulate";
+  const forkAction = labels?.forkAction ?? "Fork";
+  const pauseAction = labels?.pauseAction ?? uiLabels.pause ?? "Pause";
+  const enableAction = labels?.enableAction ?? "Enable";
+  const revokeAction = labels?.revokeAction ?? "Revoke rule";
+  const confirmRevokeAction = labels?.confirmRevokeAction ?? uiLabels.confirm ?? "Confirm revoke";
+  const triggerFieldLabel = labels?.triggerLabel ?? "Trigger";
+  const conditionFieldLabel = labels?.conditionLabel ?? "Condition";
+  const executorFieldLabel = labels?.executorLabel ?? "Executor";
+  const timeoutFieldLabel = labels?.timeoutLabel ?? "Timeout policy";
+  const quotaFieldLabel = labels?.quotaLabel ?? "Quota";
+  const notifyFieldLabel = labels?.notifyLabel ?? "Notifications";
+  const checkpointsFieldLabel = labels?.checkpointsLabel ?? "Human checkpoints";
 
   return (
     <div
@@ -82,30 +127,30 @@ export function PersonalRuleCard({
         <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
           <StatusPill tone="neutral">{`#${priority}`}</StatusPill>
           <strong style={{ fontSize: 13.5 }}>{title}</strong>
-          <StatusPill tone={modeMeta.tone}>{modeMeta.label}</StatusPill>
-          <StatusPill tone={active ? "success" : "neutral"}>{active ? "已启用" : "已暂停"}</StatusPill>
-          {forkedFrom && <StatusPill tone="neutral">{`Fork 自 ${forkedFrom}`}</StatusPill>}
+          <StatusPill tone={modeMeta.tone}>{modeLabel}</StatusPill>
+          <StatusPill tone={active ? "success" : "neutral"}>{statusLabel}</StatusPill>
+          {forkedFromText && <StatusPill tone="neutral">{forkedFromText}</StatusPill>}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
           {onSimulate && (
             <Button size="sm" variant="ghost" onClick={onSimulate}>
-              试算命中
+              {simulateAction}
             </Button>
           )}
           {onFork && (
             <Button size="sm" variant="ghost" onClick={onFork}>
-              Fork 副本
+              {forkAction}
             </Button>
           )}
           {onToggle && (
             <Button size="sm" variant="secondary" onClick={() => onToggle(!active)}>
-              {active ? "暂停" : "启用"}
+              {active ? pauseAction : enableAction}
             </Button>
           )}
           {onRevoke && (
             <InlineConfirmButton
-              label="撤销规则"
-              confirmLabel="确认撤销"
+              label={revokeAction}
+              confirmLabel={confirmRevokeAction}
               onConfirm={onRevoke}
             />
           )}
@@ -113,26 +158,30 @@ export function PersonalRuleCard({
       </div>
 
       <div style={{ fontSize: 12, display: "flex", flexWrap: "wrap", gap: 12, opacity: 0.9 }}>
-        <span>触发：{triggerSummary}</span>
-        <span>条件：{conditionSummary}</span>
-        <span>执行体：{executorLabel}</span>
-        {timeoutLabel && <span>超时策略：{timeoutLabel}</span>}
-        {quotaSummary && <span>额度：{quotaSummary}</span>}
-        {notifyPolicyLabel && <span>通知：{notifyPolicyLabel}</span>}
+        <span>{`${triggerFieldLabel}: ${triggerSummary}`}</span>
+        <span>{`${conditionFieldLabel}: ${conditionSummary}`}</span>
+        <span>{`${executorFieldLabel}: ${executorLabel}`}</span>
+        {timeoutLabel && <span>{`${timeoutFieldLabel}: ${timeoutLabel}`}</span>}
+        {quotaSummary && <span>{`${quotaFieldLabel}: ${quotaSummary}`}</span>}
+        {notifyPolicyLabel && <span>{`${notifyFieldLabel}: ${notifyPolicyLabel}`}</span>}
       </div>
 
       {checkpoints && checkpoints.length > 0 && (
         <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", fontSize: 11.5 }}>
-          <span style={{ opacity: 0.75 }}>人工检查点：</span>
+          <span style={{ opacity: 0.75 }}>{`${checkpointsFieldLabel}:`}</span>
           {checkpoints.map((cp) => (
-            <StatusPill key={cp} tone="warning">{`⏸ ${cp}`}</StatusPill>
+            <StatusPill key={cp} tone="warning">
+              <CirclePause size={12} aria-hidden="true" />
+              {cp}
+            </StatusPill>
           ))}
         </div>
       )}
 
       {personalOnlyNotice && (
-        <div style={{ fontSize: 11.5, color: "var(--aw-danger, #dc2626)" }}>
-          🔒 {personalOnlyNotice}
+        <div style={{ fontSize: 11.5, color: "var(--aw-danger, #dc2626)", display: "flex", alignItems: "center", gap: 4 }}>
+          <LockKeyhole size={12} aria-hidden="true" />
+          <span>{personalOnlyNotice}</span>
         </div>
       )}
 

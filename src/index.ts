@@ -386,6 +386,7 @@ export {
 /** @deprecated Import suite patterns from "@awaken/ui/suite" instead. */
 export {
   PersonalRuleCard,
+  type PersonalRuleCardLabels,
   type PersonalRuleCardProps,
   type PersonalRuleMode,
 } from "./glassbox/personal-rule-card.js";

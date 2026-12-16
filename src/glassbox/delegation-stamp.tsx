@@ -1,7 +1,15 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { StatusPill, type BadgeProps } from "../data/badge.js";
+import {
+  CirclePause,
+  CornerDownLeft,
+  LockKeyhole,
+  Sparkles,
+  type IconComponent,
+} from "../icons/index.js";
 import { cx } from "../internal/cx.js";
 import { Button } from "../primitives/button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 
 export type DelegationExecutionState =
   | "human_only"
@@ -49,14 +57,23 @@ const STATE_TONE: Record<DelegationExecutionState, NonNullable<BadgeProps["tone"
   fallback_to_human: "warning",
 };
 
+const STATE_ICON: Partial<Record<DelegationExecutionState, IconComponent>> = {
+  assistant_suggesting: Sparkles,
+  delegated_running: Sparkles,
+  awaiting_owner_confirm: CirclePause,
+  mandatory_personal_only: LockKeyhole,
+  virtual_workstation: Sparkles,
+  fallback_to_human: CornerDownLeft,
+};
+
 const DEFAULT_STATE_COPY: Record<DelegationExecutionState, { prefix: string; defaultDetail: string }> = {
-  human_only: { prefix: "人工处理", defaultDetail: "" },
-  assistant_suggesting: { prefix: "✦ 助理预研中", defaultDetail: "只读建议" },
-  delegated_running: { prefix: "✦ 按授权执行中", defaultDetail: "代本人执行" },
-  awaiting_owner_confirm: { prefix: "⏸ 待本人确认", defaultDetail: "子流程断点" },
-  mandatory_personal_only: { prefix: "🔒 必须本人审阅", defaultDetail: "项目强门禁" },
-  virtual_workstation: { prefix: "✦ 虚拟工位执行", defaultDetail: "在职主管兜底" },
-  fallback_to_human: { prefix: "↩ 已退回本人", defaultDetail: "规则未生效" },
+  human_only: { prefix: "Human handled", defaultDetail: "" },
+  assistant_suggesting: { prefix: "Assistant preparing", defaultDetail: "Read-only suggestion" },
+  delegated_running: { prefix: "Delegated execution", defaultDetail: "Running on your behalf" },
+  awaiting_owner_confirm: { prefix: "Awaiting confirmation", defaultDetail: "Checkpoint reached" },
+  mandatory_personal_only: { prefix: "Personal review required", defaultDetail: "Project policy gate" },
+  virtual_workstation: { prefix: "Virtual workstation", defaultDetail: "Supervised coverage" },
+  fallback_to_human: { prefix: "Returned to owner", defaultDetail: "Rule not applied" },
 };
 
 /**
@@ -80,7 +97,9 @@ export function DelegationStamp({
   className,
   ...props
 }: DelegationStampProps) {
+  const uiLabels = useUiLabels();
   const tone = STATE_TONE[state];
+  const StateIcon = STATE_ICON[state];
   const copy = labels?.states?.[state] ?? DEFAULT_STATE_COPY[state];
   const parts: string[] = [copy.prefix];
   if (executorName) parts.push(executorName);
@@ -89,7 +108,7 @@ export function DelegationStamp({
   else if (parts.length === 1 && copy.defaultDetail) parts.push(copy.defaultDetail);
 
   const primaryLabel = state === "virtual_workstation"
-    ? (labels?.formatSupervisor ? labels.formatSupervisor(accountableName) : `主管：${accountableName}`)
+    ? (labels?.formatSupervisor ? labels.formatSupervisor(accountableName) : `Supervisor: ${accountableName}`)
     : accountableName;
 
   return (
@@ -100,19 +119,22 @@ export function DelegationStamp({
     >
       <span className="ui-delegation-stamp__owner">{primaryLabel}</span>
       {state !== "human_only" ? (
-        <StatusPill tone={tone}>{parts.join(" · ")}</StatusPill>
+        <StatusPill tone={tone}>
+          {StateIcon ? <StateIcon size={12} aria-hidden="true" /> : null}
+          {parts.join(" · ")}
+        </StatusPill>
       ) : null}
       {ruleVersionLabel ? (
         <span className="ui-delegation-stamp__rule">{ruleVersionLabel}</span>
       ) : null}
       {canControl && state === "delegated_running" && onPause ? (
         <Button type="button" size="sm" variant="ghost" onClick={onPause}>
-          {labels?.pauseAction ?? "暂停"}
+          {labels?.pauseAction ?? uiLabels.pause ?? "Pause"}
         </Button>
       ) : null}
       {canControl && (state === "delegated_running" || state === "awaiting_owner_confirm") && onTakeOver ? (
         <Button type="button" size="sm" variant="secondary" onClick={onTakeOver}>
-          {labels?.takeOverAction ?? "我亲自接管"}
+          {labels?.takeOverAction ?? "Take over"}
         </Button>
       ) : null}
       {extra}

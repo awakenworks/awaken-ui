@@ -13,6 +13,7 @@ export {
 } from "../glassbox/delegation-stamp.js";
 export {
   PersonalRuleCard,
+  type PersonalRuleCardLabels,
   type PersonalRuleCardProps,
   type PersonalRuleMode,
 } from "../glassbox/personal-rule-card.js";
