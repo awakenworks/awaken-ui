@@ -20,6 +20,13 @@ describe("L0-L4 layered subpath exports", () => {
     expect(ai.VerifiedCitationBar).toBe(root.VerifiedCitationBar);
     expect(ai.ChatComposer).toBe(root.ChatComposer);
     expect(ai.ToolCallCard).toBe(root.ToolCallCard);
+    expect(ai.AiAssistTrigger).toBe(root.AiAssistTrigger);
+    expect(ai.AiPatchPreview).toBe(root.AiPatchPreview);
+    expect(ai.AiUndoStrip).toBe(root.AiUndoStrip);
+    expect(ai.InlineObjectCard).toBe(root.InlineObjectCard);
+    expect(ai.AttachmentTray).toBe(root.AttachmentTray);
+    expect(ai.VoiceInputControl).toBe(root.VoiceInputControl);
+    expect(ai.MessageAttachments).toBe(root.MessageAttachments);
 
     expect(glassbox.ConfirmCard).toBe(root.ConfirmCard);
     expect(glassbox.InlineConfirmButton).toBe(root.InlineConfirmButton);
@@ -34,6 +41,7 @@ describe("L0-L4 layered subpath exports", () => {
     expect(workbench.AdaptiveDetailPanel).toBe(root.AdaptiveDetailPanel);
     expect(workbench.EventReplayScrubber).toBe(root.EventReplayScrubber);
     expect(workbench.StructuredDiff).toBe(root.StructuredDiff);
+    expect(workbench.ArtifactCanvasDock).toBe(root.ArtifactCanvasDock);
 
     expect(suite.DelegationStamp).toBe(root.DelegationStamp);
     expect(suite.PersonalRuleCard).toBe(root.PersonalRuleCard);
@@ -48,7 +56,13 @@ describe("L0-L4 layered subpath exports", () => {
     expect(typeof headless.summarizeContextPanel).toBe("function");
     expect(typeof headless.computeDeadlineStatus).toBe("function");
     expect(typeof headless.useDirtyOverlayGuard).toBe("function");
+    expect(typeof headless.useAiPatchSession).toBe("function");
+    expect(typeof headless.useVoiceRecorder).toBe("function");
+    expect(typeof headless.useCopilotConversations).toBe("function");
     expect("ConfirmCard" in headless).toBe(false);
+    expect("AiPatchPreview" in headless).toBe(false);
+    expect("InlineObjectCard" in headless).toBe(false);
+    expect("ArtifactCanvasDock" in headless).toBe(false);
     expect("CopilotDock" in headless).toBe(false);
     expect("DelegationStamp" in headless).toBe(false);
     expect("FormDrawer" in headless).toBe(false);
@@ -113,6 +127,10 @@ describe("L0-L4 layered subpath exports", () => {
     expect(pure.canOverwriteField).toBe(root.canOverwriteField);
     expect(pure.deriveConfirmCardState).toBe(root.deriveConfirmCardState);
     expect(pure.selectVisibleTasks).toBe(root.selectVisibleTasks);
+    expect(pure.resolveInitialPatchSelection).toBe(root.resolveInitialPatchSelection);
+    expect(pure.buildPatchUndoSnapshot).toBe(root.buildPatchUndoSnapshot);
+    expect(pure.computeInlineDiffSegments).toBe(root.computeInlineDiffSegments);
+    expect(pure.stripBoundedContextBlock).toBe(root.stripBoundedContextBlock);
 
     for (const reactOrUiSymbol of [
       "Button",

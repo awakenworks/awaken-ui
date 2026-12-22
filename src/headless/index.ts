@@ -128,3 +128,34 @@ export {
   type UseDirtyOverlayGuardOptions,
   type UseDirtyOverlayGuardResult,
 } from "../overlays/form-drawer-headless.js";
+export {
+  buildPatchUndoSnapshot,
+  computeInlineDiffSegments,
+  resolveInitialPatchSelection,
+  stripBoundedContextBlock,
+  useAiPatchSession,
+  type AiAssistPreset,
+  type AiFieldPatch,
+  type AiPatchProposal,
+  type AiPatchSessionStatus,
+  type AiPatchUndoSnapshot,
+  type InlineDiffSegment,
+  type InlineDiffSegmentKind,
+  type UseAiPatchSessionOptions,
+  type UseAiPatchSessionResult,
+} from "../ai/ai-patch-headless.js";
+export {
+  useVoiceRecorder,
+  type UseVoiceRecorderOptions,
+  type UseVoiceRecorderResult,
+  type VoiceRecorderError,
+  type VoiceRecorderErrorCode,
+  type VoiceRecorderStatus,
+  type VoiceRecordingResult,
+} from "../chat/voice-recorder-headless.js";
+export {
+  useCopilotConversations,
+  type CopilotConversationSummary,
+  type UseCopilotConversationsOptions,
+  type UseCopilotConversationsResult,
+} from "../chat/copilot-conversations-headless.js";

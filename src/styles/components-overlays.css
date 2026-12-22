@@ -74,6 +74,13 @@
   min-width: 0;
 }
 
+.ui-dialog__header-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
+
 .ui-dialog__title {
   margin: 0;
   color: var(--ui-color-text);

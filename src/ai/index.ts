@@ -64,3 +64,39 @@ export {
   type VerifiedCitationLabels,
   type VerifiedCitationLinkProps,
 } from "../chat/verified-citations.js";
+export {
+  AiAssistTrigger,
+  AiPatchPreview,
+  AiUndoStrip,
+  type AiAssistTriggerLabels,
+  type AiAssistTriggerProps,
+  type AiAssistTriggerRequest,
+  type AiPatchPreviewLabels,
+  type AiPatchPreviewProps,
+  type AiUndoStripLabels,
+  type AiUndoStripProps,
+} from "./ai-assist.js";
+export {
+  InlineObjectCard,
+  type InlineObjectCardLabels,
+  type InlineObjectCardProps,
+  type InlineObjectCardStatus,
+} from "./inline-object-card.js";
+export {
+  AttachmentTray,
+  MessageAttachments,
+  VoiceInputControl,
+  formatAttachmentDuration,
+  formatAttachmentSize,
+  inferAttachmentKind,
+  type AttachmentTrayLabels,
+  type AttachmentTrayProps,
+  type ChatAttachmentItem,
+  type ChatAttachmentKind,
+  type ChatAttachmentStatus,
+  type MessageAttachmentsLabels,
+  type MessageAttachmentsProps,
+  type VoiceInputControlLabels,
+  type VoiceInputControlProps,
+  type VoiceInputMode,
+} from "../chat/attachments.js";

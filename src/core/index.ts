@@ -14,6 +14,11 @@ export { CopyButton, type CopyButtonProps } from "../primitives/copy-button.js";
 export {
   UiLabelsProvider,
   useUiLabels,
+  type AiAssistUiLabels,
+  type ArtifactCanvasUiLabels,
+  type AttachmentsUiLabels,
+  type CopilotDockUiLabels,
+  type InlineObjectUiLabels,
   type UiLabels,
   type UiLabelsProviderProps,
 } from "../primitives/ui-labels.js";

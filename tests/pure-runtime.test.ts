@@ -6,10 +6,12 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_SESSION_DRAFT_TTL_MS,
   DEFAULT_TASK_TRAY_TIMINGS,
+  buildPatchUndoSnapshot,
   canOverwriteField,
   clearSessionDraft,
   collectCitationTokens,
   computeDeadlineStatus,
+  computeInlineDiffSegments,
   deriveConfirmCardState,
   diffStructuredObjects,
   filterEffectiveDiffRows,
@@ -19,9 +21,11 @@ import {
   orderContextRows,
   peekSessionDraft,
   redactSensitive,
+  resolveInitialPatchSelection,
   sanitizeCitationHref,
   saveSessionDraft,
   selectVisibleTasks,
+  stripBoundedContextBlock,
   summarizeContextPanel,
   takeSessionDraft,
   toneForConfirmState,
@@ -118,6 +122,19 @@ describe("@awaken/ui/pure — framework-agnostic pure runtime", () => {
     );
     expect(visible).toHaveLength(1);
     expect(visible[0]?.showReassurance).toBe(true);
+
+    expect(
+      resolveInitialPatchSelection([
+        { field: "title", label: "Title", before: "a", after: "b" },
+      ]),
+    ).toEqual(["title"]);
+    expect(
+      buildPatchUndoSnapshot({ title: "orig" }, [
+        { field: "title", label: "Title", before: "a", after: "b" },
+      ]),
+    ).toEqual({ title: "orig" });
+    expect(computeInlineDiffSegments("a b", "a c")).toHaveLength(3);
+    expect(stripBoundedContextBlock("hi [S]meta[E]", "[S]", "[E]")).toBe("hi");
   });
 
   it("declares react and react-dom as optional peerDependencies in package.json", () => {

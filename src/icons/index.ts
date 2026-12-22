@@ -37,6 +37,7 @@ import {
   CreditCard as CreditCardData,
   Diff as DiffData,
   ExternalLink as ExternalLinkData,
+  File as FileData,
   FileJson2 as FileJson2Data,
   FileText as FileTextData,
   Filter as FilterData,
@@ -50,6 +51,7 @@ import {
   Globe2 as Globe2Data,
   Grid2X2 as Grid2X2Data,
   HardDrive as HardDriveData,
+  Image as ImageData,
   Info as InfoData,
   KeyRound as KeyRoundData,
   LayoutGrid as LayoutGridData,
@@ -65,6 +67,8 @@ import {
   Menu as MenuData,
   MessageCircleMore as MessageCircleMoreData,
   MessageSquareText as MessageSquareTextData,
+  Mic as MicData,
+  Minimize2 as Minimize2Data,
   Moon as MoonData,
   Network as NetworkData,
   OctagonX as OctagonXData,
@@ -101,6 +105,7 @@ import {
   Unlink as UnlinkData,
   UserPlus as UserPlusData,
   UserRound as UserRoundData,
+  Volume2 as Volume2Data,
   WandSparkles as WandSparklesData,
   Waypoints as WaypointsData,
   Workflow as WorkflowData,
@@ -147,6 +152,7 @@ export const Cpu = /* @__PURE__ */ createIcon("Cpu", CpuData);
 export const CreditCard = /* @__PURE__ */ createIcon("CreditCard", CreditCardData);
 export const Diff = /* @__PURE__ */ createIcon("Diff", DiffData);
 export const ExternalLink = /* @__PURE__ */ createIcon("ExternalLink", ExternalLinkData);
+export const File = /* @__PURE__ */ createIcon("File", FileData);
 export const FileJson2 = /* @__PURE__ */ createIcon("FileJson2", FileJson2Data);
 export const FileText = /* @__PURE__ */ createIcon("FileText", FileTextData);
 export const Filter = /* @__PURE__ */ createIcon("Filter", FilterData);
@@ -160,6 +166,7 @@ export const GitFork = /* @__PURE__ */ createIcon("GitFork", GitForkData);
 export const Globe2 = /* @__PURE__ */ createIcon("Globe2", Globe2Data);
 export const Grid2X2 = /* @__PURE__ */ createIcon("Grid2X2", Grid2X2Data);
 export const HardDrive = /* @__PURE__ */ createIcon("HardDrive", HardDriveData);
+export const Image = /* @__PURE__ */ createIcon("Image", ImageData);
 export const Info = /* @__PURE__ */ createIcon("Info", InfoData);
 export const KeyRound = /* @__PURE__ */ createIcon("KeyRound", KeyRoundData);
 export const LayoutGrid = /* @__PURE__ */ createIcon("LayoutGrid", LayoutGridData);
@@ -175,6 +182,8 @@ export const Maximize2 = /* @__PURE__ */ createIcon("Maximize2", Maximize2Data);
 export const Menu = /* @__PURE__ */ createIcon("Menu", MenuData);
 export const MessageCircleMore = /* @__PURE__ */ createIcon("MessageCircleMore", MessageCircleMoreData);
 export const MessageSquareText = /* @__PURE__ */ createIcon("MessageSquareText", MessageSquareTextData);
+export const Mic = /* @__PURE__ */ createIcon("Mic", MicData);
+export const Minimize2 = /* @__PURE__ */ createIcon("Minimize2", Minimize2Data);
 export const Moon = /* @__PURE__ */ createIcon("Moon", MoonData);
 export const Network = /* @__PURE__ */ createIcon("Network", NetworkData);
 export const OctagonX = /* @__PURE__ */ createIcon("OctagonX", OctagonXData);
@@ -211,6 +220,7 @@ export const TriangleAlert = /* @__PURE__ */ createIcon("TriangleAlert", Triangl
 export const Unlink = /* @__PURE__ */ createIcon("Unlink", UnlinkData);
 export const UserPlus = /* @__PURE__ */ createIcon("UserPlus", UserPlusData);
 export const UserRound = /* @__PURE__ */ createIcon("UserRound", UserRoundData);
+export const Volume2 = /* @__PURE__ */ createIcon("Volume2", Volume2Data);
 export const WandSparkles = /* @__PURE__ */ createIcon("WandSparkles", WandSparklesData);
 export const Waypoints = /* @__PURE__ */ createIcon("Waypoints", WaypointsData);
 export const Workflow = /* @__PURE__ */ createIcon("Workflow", WorkflowData);

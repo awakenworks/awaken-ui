@@ -1,8 +1,19 @@
-import { useId, useRef, type HTMLAttributes, type ReactNode, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { InlineNotice } from "../feedback/inline-notice.js";
+import { Maximize2, Minimize2 } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
 import { Drawer, type DrawerClasses, type DrawerSize } from "../overlays/drawer.js";
 import { Button } from "../primitives/button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 import {
   useCopilotDock,
   type AdaptivePresentation,
@@ -67,6 +78,8 @@ export type CopilotDockLabels = {
   readonly closeLabel?: string;
   readonly formatContextSwitch?: (label: string) => ReactNode;
   readonly dismissContextSwitchLabel?: string;
+  readonly enterFocusModeLabel?: string;
+  readonly exitFocusModeLabel?: string;
 };
 
 export type CopilotDockProps = {
@@ -74,6 +87,7 @@ export type CopilotDockProps = {
   readonly onOpenChange: (open: boolean) => void;
   readonly title: ReactNode;
   readonly description?: ReactNode;
+  readonly headerActions?: ReactNode;
   readonly children: ReactNode;
   readonly footer?: ReactNode;
   readonly size?: DrawerSize;
@@ -83,6 +97,10 @@ export type CopilotDockProps = {
   readonly activeContextLabel?: string;
   readonly keepMounted?: boolean;
   readonly restoreFocusTo?: RefObject<HTMLElement | null>;
+  readonly allowFocusMode?: boolean;
+  readonly focusMode?: boolean;
+  readonly defaultFocusMode?: boolean;
+  readonly onFocusModeChange?: (focusMode: boolean) => void;
   readonly classes?: DrawerClasses;
   readonly className?: string;
   readonly labels?: CopilotDockLabels;
@@ -94,6 +112,8 @@ export type CopilotDockProps = {
  * - Docks inline on wide desktop viewports without obstructing the main workspace.
  * - Exposes `data-yield-auxiliary="true"` on medium-wide viewports so sibling right
  *   panels can cleanly yield width via CSS.
+ * - Optional Focus Mode (`allowFocusMode`) expands into a wide workspace overlay
+ *   where pressing `Escape` exits Focus Mode first before closing the dock.
  * - Surfaces a non-destructive context-switch banner on navigation without aborting
  *   in-flight assistant streams.
  * - Falls back smoothly to a slide-over modal `Drawer` on narrow viewports.
@@ -103,6 +123,7 @@ export function CopilotDock({
   onOpenChange,
   title,
   description,
+  headerActions,
   children,
   footer,
   size = "lg",
@@ -112,10 +133,31 @@ export function CopilotDock({
   activeContextLabel,
   keepMounted = true,
   restoreFocusTo,
+  allowFocusMode = false,
+  focusMode: controlledFocusMode,
+  defaultFocusMode = false,
+  onFocusModeChange,
   classes,
   className,
   labels,
 }: CopilotDockProps) {
+  const uiLabels = useUiLabels();
+  const [uncontrolledFocusMode, setUncontrolledFocusMode] = useState(defaultFocusMode);
+  const focusEnabled = allowFocusMode || controlledFocusMode !== undefined;
+  const isFocusMode = focusEnabled
+    ? (controlledFocusMode ?? uncontrolledFocusMode)
+    : false;
+
+  const setFocusMode = useCallback(
+    (next: boolean) => {
+      if (controlledFocusMode === undefined) {
+        setUncontrolledFocusMode(next);
+      }
+      onFocusModeChange?.(next);
+    },
+    [controlledFocusMode, onFocusModeChange],
+  );
+
   const dock = useCopilotDock({
     open,
     dockMediaQuery,
@@ -126,35 +168,107 @@ export function CopilotDock({
   const dockSlotRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
 
+  // Escape exits Focus Mode first without closing the dock or dropping session state.
+  useEffect(() => {
+    if (!open || !isFocusMode) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setFocusMode(false);
+    };
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [isFocusMode, open, setFocusMode]);
+
+  const handleOpenChange = useCallback(
+    (nextOpen: boolean) => {
+      if (!nextOpen && isFocusMode && controlledFocusMode === undefined) {
+        setUncontrolledFocusMode(false);
+      }
+      onOpenChange(nextOpen);
+    },
+    [controlledFocusMode, isFocusMode, onOpenChange],
+  );
+
   if (!open && !keepMounted) return null;
+
+  const effectivePresentation: AdaptivePresentation = isFocusMode
+    ? "overlay"
+    : dock.presentation;
+  const closeLabel =
+    labels?.closeLabel
+    ?? uiLabels.copilotDock?.closeLabel
+    ?? "Close assistant";
+  const dismissContextLabel =
+    labels?.dismissContextSwitchLabel
+    ?? uiLabels.copilotDock?.dismissContextSwitchLabel
+    ?? "Dismiss";
+  const enterFocusLabel =
+    labels?.enterFocusModeLabel
+    ?? uiLabels.copilotDock?.enterFocusModeLabel
+    ?? "Enter focus mode";
+  const exitFocusLabel =
+    labels?.exitFocusModeLabel
+    ?? uiLabels.copilotDock?.exitFocusModeLabel
+    ?? "Exit focus mode";
+
+  const combinedHeaderActions =
+    headerActions !== undefined || focusEnabled ? (
+      <>
+        {headerActions}
+        {focusEnabled ? (
+          <Button
+            aria-label={isFocusMode ? exitFocusLabel : enterFocusLabel}
+            aria-pressed={isFocusMode}
+            icon={isFocusMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            onClick={() => setFocusMode(!isFocusMode)}
+            size="sm"
+            title={isFocusMode ? exitFocusLabel : enterFocusLabel}
+            variant="icon"
+          />
+        ) : null}
+      </>
+    ) : undefined;
+
+  const mergedClasses: DrawerClasses | undefined =
+    classes || isFocusMode
+      ? {
+          ...classes,
+          panel: cx(classes?.panel, isFocusMode && "ui-copilot-dock__panel--focus"),
+        }
+      : undefined;
 
   return (
     <>
-      {dock.presentation === "inline" ? (
+      {effectivePresentation === "inline" ? (
         <aside
           ref={dockSlotRef}
           aria-labelledby={titleId}
           className={cx("ui-copilot-dock", className)}
+          data-focus-mode="false"
           data-open={open ? "true" : "false"}
           data-yield-auxiliary={dock.shouldYieldAuxiliarySlot ? "true" : undefined}
         />
       ) : null}
       <Drawer
         open={open}
-        onOpenChange={onOpenChange}
+        onOpenChange={handleOpenChange}
         title={title}
         titleId={titleId}
         description={description}
+        headerActions={combinedHeaderActions}
         footer={footer}
-        closeLabel={labels?.closeLabel ?? "Close assistant"}
+        closeLabel={closeLabel}
         side="end"
         size={size}
         keepMounted={keepMounted}
-        presentation={dock.presentation}
+        presentation={effectivePresentation}
         inlineBehavior="persistent"
-        inlineContainer={dock.presentation === "inline" ? dockSlotRef : undefined}
+        inlineContainer={effectivePresentation === "inline" ? dockSlotRef : undefined}
+        data-focus-mode={isFocusMode ? "true" : "false"}
         {...(restoreFocusTo ? { restoreFocusTo } : {})}
-        {...(classes ? { classes } : {})}
+        {...(mergedClasses ? { classes: mergedClasses } : {})}
       >
         {dock.contextSwitchLabel ? (
           <div className="ui-copilot-dock__context-switch" role="status">
@@ -171,7 +285,7 @@ export function CopilotDock({
                   variant="ghost"
                   onClick={dock.dismissContextSwitch}
                 >
-                  {labels?.dismissContextSwitchLabel ?? "Dismiss"}
+                  {dismissContextLabel}
                 </Button>
               </div>
             </InlineNotice>

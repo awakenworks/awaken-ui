@@ -71,3 +71,14 @@ export {
   type TaskTrayTimings,
   type TaskTrayVisibleEntry,
 } from "../feedback/task-tray-pure.js";
+export {
+  buildPatchUndoSnapshot,
+  computeInlineDiffSegments,
+  resolveInitialPatchSelection,
+  stripBoundedContextBlock,
+  type AiAssistPreset,
+  type AiFieldPatch,
+  type AiPatchProposal,
+  type InlineDiffSegment,
+  type InlineDiffSegmentKind,
+} from "../ai/ai-patch-pure.js";

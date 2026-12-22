@@ -1,14 +1,32 @@
-import { ArrowUp, Square } from "../icons/index.js";
+import { ArrowUp, Paperclip, Square } from "../icons/index.js";
 import {
   useCallback,
   useLayoutEffect,
   useRef,
+  useState,
+  type ChangeEvent,
+  type ClipboardEvent,
+  type DragEvent,
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
 } from "react";
 import { cx } from "../internal/cx.js";
+import { Button } from "../primitives/button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
+import {
+  AttachmentTray,
+  VoiceInputControl,
+  type AttachmentTrayLabels,
+  type ChatAttachmentItem,
+  type VoiceInputControlLabels,
+  type VoiceInputMode,
+} from "./attachments.js";
+import type {
+  VoiceRecorderError,
+  VoiceRecordingResult,
+} from "./voice-recorder-headless.js";
 
 export type ChatComposerSendMode = "modifier-enter" | "enter";
 
@@ -76,6 +94,22 @@ export type ChatComposerProps = {
   readonly leadingActions?: ReactNode;
   readonly sendIcon?: ReactNode;
   readonly stopIcon?: ReactNode;
+  readonly attachments?: readonly ChatAttachmentItem[] | undefined;
+  readonly onAttachFiles?: ((files: readonly File[]) => void) | undefined;
+  readonly onRemoveAttachment?: ((id: string) => void) | undefined;
+  readonly onRetryAttachment?: ((id: string) => void) | undefined;
+  readonly accept?: string | undefined;
+  readonly multipleAttachments?: boolean | undefined;
+  readonly maxFileSize?: number | undefined;
+  readonly onAttachmentReject?: ((file: File, reason: "size" | "type") => void) | undefined;
+  readonly voiceMode?: VoiceInputMode | undefined;
+  readonly onVoiceComplete?: ((result: VoiceRecordingResult) => void) | undefined;
+  readonly onVoiceError?: ((error: VoiceRecorderError) => void) | undefined;
+  readonly allowSubmitWithAttachmentsOnly?: boolean | undefined;
+  readonly attachLabel?: string | undefined;
+  readonly dropZoneLabel?: string | undefined;
+  readonly attachmentLabels?: AttachmentTrayLabels | undefined;
+  readonly voiceLabels?: VoiceInputControlLabels | undefined;
   readonly className?: string;
   readonly classes?: {
     readonly inputWrapper?: string;
@@ -105,11 +139,44 @@ export function ChatComposer({
   leadingActions,
   sendIcon,
   stopIcon,
+  attachments,
+  onAttachFiles,
+  onRemoveAttachment,
+  onRetryAttachment,
+  accept,
+  multipleAttachments = true,
+  maxFileSize,
+  onAttachmentReject,
+  voiceMode = "off",
+  onVoiceComplete,
+  onVoiceError,
+  allowSubmitWithAttachmentsOnly = true,
+  attachLabel,
+  dropZoneLabel,
+  attachmentLabels,
+  voiceLabels,
   className,
   classes,
 }: ChatComposerProps) {
+  const uiLabels = useUiLabels();
   const { ref } = useAutoGrowingComposer(value);
-  const canSubmit = !disabled && !busy && value.trim().length > 0;
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const dragDepthRef = useRef(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const hasUploadingAttachment = Boolean(
+    attachments?.some((item) => item.status === "uploading" || item.status === "queued"),
+  );
+  const hasReadyAttachment = Boolean(
+    attachments?.some((item) => (item.status ?? "ready") === "ready"),
+  );
+
+  const canSubmit =
+    !disabled
+    && !busy
+    && !hasUploadingAttachment
+    && (value.trim().length > 0 || (allowSubmitWithAttachmentsOnly && hasReadyAttachment));
+
   const submit = () => {
     if (canSubmit) onSubmit();
   };
@@ -123,8 +190,106 @@ export function ChatComposer({
     submit();
   };
 
+  const acceptFiles = useCallback(
+    (rawFiles: readonly File[]) => {
+      if (!onAttachFiles || disabled || rawFiles.length === 0) return;
+      const accepted: File[] = [];
+      for (const file of rawFiles) {
+        if (maxFileSize !== undefined && file.size > maxFileSize) {
+          onAttachmentReject?.(file, "size");
+          continue;
+        }
+        accepted.push(file);
+      }
+      if (accepted.length > 0) {
+        onAttachFiles(accepted);
+      }
+    },
+    [disabled, maxFileSize, onAttachFiles, onAttachmentReject],
+  );
+
+  const onFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files ? Array.from(event.target.files) : [];
+    acceptFiles(files);
+    event.target.value = "";
+  };
+
+  const onDragEnter = (event: DragEvent<HTMLFormElement>) => {
+    if (!onAttachFiles || disabled) return;
+    event.preventDefault();
+    dragDepthRef.current += 1;
+    setIsDragging(true);
+  };
+
+  const onDragOver = (event: DragEvent<HTMLFormElement>) => {
+    if (!onAttachFiles || disabled) return;
+    event.preventDefault();
+  };
+
+  const onDragLeave = (event: DragEvent<HTMLFormElement>) => {
+    if (!onAttachFiles || disabled) return;
+    event.preventDefault();
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) {
+      setIsDragging(false);
+    }
+  };
+
+  const onDrop = (event: DragEvent<HTMLFormElement>) => {
+    if (!onAttachFiles || disabled) return;
+    event.preventDefault();
+    dragDepthRef.current = 0;
+    setIsDragging(false);
+    const files = event.dataTransfer?.files ? Array.from(event.dataTransfer.files) : [];
+    acceptFiles(files);
+  };
+
+  const onPaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    if (!onAttachFiles || disabled) return;
+    const files: File[] = [];
+    if (event.clipboardData?.files && event.clipboardData.files.length > 0) {
+      files.push(...Array.from(event.clipboardData.files));
+    } else if (event.clipboardData?.items) {
+      for (const item of Array.from(event.clipboardData.items)) {
+        if (item.kind === "file") {
+          const file = item.getAsFile();
+          if (file) files.push(file);
+        }
+      }
+    }
+    if (files.length > 0) {
+      acceptFiles(files);
+    }
+  };
+
+  const resolvedAttachLabel =
+    attachLabel ?? uiLabels.attachments?.attachFiles ?? "Attach files";
+  const resolvedDropLabel =
+    dropZoneLabel ?? uiLabels.attachments?.dropFiles ?? "Drop files to attach";
+
   return (
-    <form className={cx("ui-chat-composer", className)} onSubmit={onFormSubmit}>
+    <form
+      className={cx("ui-chat-composer", className)}
+      data-dragging={isDragging ? "true" : undefined}
+      onDragEnter={onAttachFiles ? onDragEnter : undefined}
+      onDragLeave={onAttachFiles ? onDragLeave : undefined}
+      onDragOver={onAttachFiles ? onDragOver : undefined}
+      onDrop={onAttachFiles ? onDrop : undefined}
+      onSubmit={onFormSubmit}
+    >
+      {isDragging ? (
+        <div className="ui-chat-composer__dropzone" role="status">
+          {resolvedDropLabel}
+        </div>
+      ) : null}
+      {attachments && attachments.length > 0 ? (
+        <AttachmentTray
+          attachments={attachments}
+          labels={attachmentLabels}
+          onRemove={onRemoveAttachment}
+          onRetry={onRetryAttachment}
+        />
+      ) : null}
       <div className={cx("ui-chat-composer__input-wrap", classes?.inputWrapper)}>
         <textarea
           ref={ref}
@@ -136,10 +301,43 @@ export function ChatComposer({
           aria-label={ariaLabel}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={onKeyDown}
+          onPaste={onAttachFiles ? onPaste : undefined}
         />
       </div>
       <div className={cx("ui-chat-composer__controls", classes?.controls)}>
         <div className={cx("ui-chat-composer__leading", classes?.leading)}>
+          {onAttachFiles ? (
+            <>
+              <input
+                ref={fileInputRef}
+                accept={accept}
+                className="ui-visually-hidden"
+                disabled={disabled}
+                multiple={multipleAttachments}
+                onChange={onFileInputChange}
+                tabIndex={-1}
+                type="file"
+              />
+              <Button
+                aria-label={resolvedAttachLabel}
+                disabled={disabled}
+                icon={<Paperclip size={14} />}
+                onClick={() => fileInputRef.current?.click()}
+                size="sm"
+                title={resolvedAttachLabel}
+                variant="icon"
+              />
+            </>
+          ) : null}
+          {voiceMode !== "off" ? (
+            <VoiceInputControl
+              disabled={disabled || busy}
+              labels={voiceLabels}
+              mode={voiceMode}
+              onComplete={onVoiceComplete}
+              onError={onVoiceError}
+            />
+          ) : null}
           {leadingActions}
           {hint === undefined ? null : <div className={cx("ui-chat-composer__hint", classes?.hint)}>{hint}</div>}
         </div>

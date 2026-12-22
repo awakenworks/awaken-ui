@@ -56,3 +56,8 @@ export {
   type StructuredDiffProps,
   type StructuredDiffProvenance,
 } from "../data/structured-diff.js";
+export {
+  ArtifactCanvasDock,
+  type ArtifactCanvasDockLabels,
+  type ArtifactCanvasDockProps,
+} from "./artifact-canvas-dock.js";

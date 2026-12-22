@@ -37,6 +37,7 @@ export interface DrawerProps
   readonly onOpenChange: (open: boolean) => void;
   readonly title: ReactNode;
   readonly description?: ReactNode;
+  readonly headerActions?: ReactNode;
   readonly children: ReactNode;
   readonly footer?: ReactNode;
   readonly side?: DrawerSide;
@@ -71,6 +72,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
       closeOnOutsidePress = true,
       description,
       footer,
+      headerActions,
       onOpenChange,
       open,
       keepMounted = false,
@@ -170,12 +172,15 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(
                     </HeadlessDialog.Description>
                   ) : null}
                 </div>
-                <HeadlessDialog.Close
-                  aria-label={resolvedCloseLabel}
-                  render={<Button className={classes?.closeButton} variant="icon" size="sm" />}
-                >
-                  {closeIcon ?? <X />}
-                </HeadlessDialog.Close>
+                <div className="ui-dialog__header-actions">
+                  {headerActions}
+                  <HeadlessDialog.Close
+                    aria-label={resolvedCloseLabel}
+                    render={<Button className={classes?.closeButton} variant="icon" size="sm" />}
+                  >
+                    {closeIcon ?? <X />}
+                  </HeadlessDialog.Close>
+                </div>
               </header>
               <div className={cx("ui-dialog__body", classes?.body)}>{children}</div>
               {footer ? <footer className={cx("ui-dialog__footer", classes?.footer)}>{footer}</footer> : null}

@@ -5,7 +5,7 @@ export {
   type ButtonVariant,
 } from "./primitives/button.js";
 export { CopyButton, type CopyButtonProps } from "./primitives/copy-button.js";
-export { UiLabelsProvider, useUiLabels, type UiLabels, type UiLabelsProviderProps } from "./primitives/ui-labels.js";
+export { UiLabelsProvider, useUiLabels, type AiAssistUiLabels, type ArtifactCanvasUiLabels, type AttachmentsUiLabels, type CopilotDockUiLabels, type InlineObjectUiLabels, type UiLabels, type UiLabelsProviderProps } from "./primitives/ui-labels.js";
 export {
   Dialog,
   type DialogClasses,
@@ -471,3 +471,14 @@ export {
   type UseDirtyOverlayGuardOptions,
   type UseDirtyOverlayGuardResult,
 } from "./overlays/form-drawer.js";
+export { buildPatchUndoSnapshot, computeInlineDiffSegments, resolveInitialPatchSelection, stripBoundedContextBlock, useAiPatchSession, type AiAssistPreset, type AiFieldPatch, type AiPatchProposal, type AiPatchSessionStatus, type AiPatchUndoSnapshot, type InlineDiffSegment, type InlineDiffSegmentKind, type UseAiPatchSessionOptions, type UseAiPatchSessionResult } from "./ai/ai-patch-headless.js";
+export { useVoiceRecorder, type UseVoiceRecorderOptions, type UseVoiceRecorderResult, type VoiceRecorderError, type VoiceRecorderErrorCode, type VoiceRecorderStatus, type VoiceRecordingResult } from "./chat/voice-recorder-headless.js";
+export { useCopilotConversations, type CopilotConversationSummary, type UseCopilotConversationsOptions, type UseCopilotConversationsResult } from "./chat/copilot-conversations-headless.js";
+/** @deprecated Import from "@awaken/ui/ai" instead. */
+export { AiAssistTrigger, AiPatchPreview, AiUndoStrip, type AiAssistTriggerLabels, type AiAssistTriggerProps, type AiAssistTriggerRequest, type AiPatchPreviewLabels, type AiPatchPreviewProps, type AiUndoStripLabels, type AiUndoStripProps } from "./ai/ai-assist.js";
+/** @deprecated Import from "@awaken/ui/ai" instead. */
+export { InlineObjectCard, type InlineObjectCardLabels, type InlineObjectCardProps, type InlineObjectCardStatus } from "./ai/inline-object-card.js";
+/** @deprecated Import from "@awaken/ui/ai" instead. */
+export { AttachmentTray, MessageAttachments, VoiceInputControl, formatAttachmentDuration, formatAttachmentSize, inferAttachmentKind, type AttachmentTrayLabels, type AttachmentTrayProps, type ChatAttachmentItem, type ChatAttachmentKind, type ChatAttachmentStatus, type MessageAttachmentsLabels, type MessageAttachmentsProps, type VoiceInputControlLabels, type VoiceInputControlProps, type VoiceInputMode } from "./chat/attachments.js";
+/** @deprecated Import from "@awaken/ui/workbench" instead. */
+export { ArtifactCanvasDock, type ArtifactCanvasDockLabels, type ArtifactCanvasDockProps } from "./workbench/artifact-canvas-dock.js";
