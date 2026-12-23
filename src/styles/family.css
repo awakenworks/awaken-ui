@@ -27,6 +27,10 @@
   --aw-workforce-hover: light-dark(#993411, #f5946d);
   --aw-objects-accent: light-dark(#b45309, #f59e0b);
   --aw-objects-hover: light-dark(#92400e, #fbbf24);
+  --aw-data-accent: light-dark(#1d4ed8, #60a5fa);
+  --aw-data-hover: light-dark(#1e40af, #93c5fd);
+  --aw-field-accent: light-dark(#15803d, #4ade80);
+  --aw-field-hover: light-dark(#166534, #86efac);
   --aw-success: light-dark(#2c704f, #80c79b);
   --aw-warning: light-dark(#784003, #f0c572);
   --aw-danger: light-dark(#a33a32, #fa8c86);
@@ -116,6 +120,16 @@
   --aw-accent: var(--aw-objects-accent);
   --aw-accent-hover: var(--aw-objects-hover);
   --aw-on-accent: light-dark(#fffaf0, #1c1202);
+}
+[data-brand="data"] {
+  --aw-accent: var(--aw-data-accent);
+  --aw-accent-hover: var(--aw-data-hover);
+  --aw-on-accent: light-dark(#ffffff, #09152b);
+}
+[data-brand="field"] {
+  --aw-accent: var(--aw-field-accent);
+  --aw-accent-hover: var(--aw-field-hover);
+  --aw-on-accent: light-dark(#ffffff, #041c0d);
 }
 [data-theme="light"] { color-scheme: light; }
 [data-theme="dark"] { color-scheme: dark; }

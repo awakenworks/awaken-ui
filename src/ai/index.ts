@@ -77,6 +77,14 @@ export {
   type AiUndoStripProps,
 } from "./ai-assist.js";
 export {
+  isPatchBlocked,
+  type AiAssistPreset,
+  type AiFieldPatch,
+  type AiPatchGuardrail,
+  type AiPatchGuardrailSeverity,
+  type AiPatchProposal,
+} from "./ai-patch-pure.js";
+export {
   InlineObjectCard,
   type InlineObjectCardLabels,
   type InlineObjectCardProps,

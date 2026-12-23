@@ -18,6 +18,7 @@ export type {
   TaskTrayStatus,
   TaskTrayTimings,
   TaskTrayVisibleEntry,
+  UpdateTaskInput,
 } from "./task-tray-headless.js";
 
 export type TaskTrayLabels = {
@@ -25,6 +26,7 @@ export type TaskTrayLabels = {
   readonly statuses?: Partial<Record<TaskTrayStatus, string>>;
   readonly reassuranceMessage?: string;
   readonly retryAction?: string;
+  readonly locateAction?: string;
   readonly returnToSourceAction?: string;
   readonly dismissAction?: string;
 };
@@ -46,6 +48,7 @@ const NOOP_TASK_TRAY_API: TaskTrayApi = {
   tasks: [],
   visibleTasks: [],
   startTask: () => undefined,
+  updateTask: () => undefined,
   succeedTask: () => undefined,
   failTask: () => undefined,
   markUncertain: () => undefined,
@@ -89,6 +92,7 @@ export function TaskTray({
     labels?.reassuranceMessage
     ?? "Still waiting for confirmation. Your request will not be submitted twice.";
   const retryLabel = labels?.retryAction ?? "Retry original request";
+  const locateLabel = labels?.locateAction ?? "View";
   const returnLabel = labels?.returnToSourceAction ?? "Return to source";
   const dismissLabel = labels?.dismissAction ?? "Dismiss task";
 
@@ -136,10 +140,25 @@ export function TaskTray({
               ) : null}
             </div>
             {task.detail ? <p className="ui-task-tray__detail">{task.detail}</p> : null}
+            {task.status === "running" && task.progressPct !== undefined ? (
+              <div
+                aria-label={task.label}
+                aria-valuemax={100}
+                aria-valuemin={0}
+                aria-valuenow={task.progressPct}
+                className="ui-task-tray__progress"
+                role="progressbar"
+              >
+                <div
+                  className="ui-task-tray__progress-bar"
+                  style={{ width: `${task.progressPct}%` }}
+                />
+              </div>
+            ) : null}
             {task.showReassurance ? (
               <p className="ui-task-tray__reassurance">{reassurance}</p>
             ) : null}
-            {task.onRetry || task.originHref ? (
+            {task.onRetry || task.onLocate || task.originHref ? (
               <div className="ui-task-tray__actions">
                 {task.onRetry ? (
                   <Button
@@ -150,6 +169,16 @@ export function TaskTray({
                     onClick={task.onRetry}
                   >
                     {retryLabel}
+                  </Button>
+                ) : null}
+                {task.onLocate ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={task.onLocate}
+                  >
+                    {locateLabel}
                   </Button>
                 ) : null}
                 {task.originHref ? (

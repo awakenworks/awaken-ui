@@ -7,14 +7,28 @@ export type TaskTrayEntry = {
   readonly startedAt: number;
   readonly settledAt?: number | undefined;
   readonly detail?: string | undefined;
+  /** Optional real progress percentage (0-100); omit when progress is indeterminate. */
+  readonly progressPct?: number | undefined;
   readonly originHref?: string | undefined;
+  readonly onLocate?: (() => void) | undefined;
   readonly onRetry?: (() => void) | undefined;
 };
 
 export type StartTaskInput = {
   readonly id: string;
   readonly label: string;
+  readonly detail?: string | undefined;
+  readonly progressPct?: number | undefined;
   readonly originHref?: string | undefined;
+  readonly onLocate?: (() => void) | undefined;
+};
+
+export type UpdateTaskInput = {
+  readonly label?: string | undefined;
+  readonly detail?: string | undefined;
+  readonly progressPct?: number | undefined;
+  readonly originHref?: string | undefined;
+  readonly onLocate?: (() => void) | undefined;
 };
 
 export type TaskTrayTimings = {
@@ -36,6 +50,7 @@ export type TaskTrayApi = {
   readonly tasks: readonly TaskTrayEntry[];
   readonly visibleTasks: readonly TaskTrayVisibleEntry[];
   readonly startTask: (input: StartTaskInput) => void;
+  readonly updateTask: (id: string, patch: UpdateTaskInput) => void;
   readonly succeedTask: (id: string, detail?: string) => void;
   readonly failTask: (id: string, detail?: string) => void;
   readonly markUncertain: (id: string, detail?: string, onRetry?: () => void) => void;
@@ -47,6 +62,12 @@ export const DEFAULT_TASK_TRAY_TIMINGS: Required<TaskTrayTimings> = {
   reassuranceDelayMs: 10_000,
   autoDismissMs: 6_000,
 };
+
+/** Clamps a finite numeric progress percentage into [0, 100], returning undefined otherwise. */
+export function clampTaskProgressPct(value: number | undefined): number | undefined {
+  if (value === undefined || !Number.isFinite(value)) return undefined;
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
 
 /**
  * Pure headless projection computing which tasks are visible at `now` and

@@ -36,6 +36,7 @@ import {
   Cpu as CpuData,
   CreditCard as CreditCardData,
   Diff as DiffData,
+  Download as DownloadData,
   ExternalLink as ExternalLinkData,
   File as FileData,
   FileJson2 as FileJson2Data,
@@ -51,9 +52,11 @@ import {
   Globe2 as Globe2Data,
   Grid2X2 as Grid2X2Data,
   HardDrive as HardDriveData,
+  History as HistoryData,
   Image as ImageData,
   Info as InfoData,
   KeyRound as KeyRoundData,
+  Layers as LayersData,
   LayoutGrid as LayoutGridData,
   Library as LibraryData,
   Lightbulb as LightbulbData,
@@ -63,6 +66,7 @@ import {
   LoaderCircle as LoaderCircleData,
   LockKeyhole as LockKeyholeData,
   LogOut as LogOutData,
+  MapPin as MapPinData,
   Maximize2 as Maximize2Data,
   Menu as MenuData,
   MessageCircleMore as MessageCircleMoreData,
@@ -85,6 +89,7 @@ import {
   Play as PlayData,
   Plus as PlusData,
   Power as PowerData,
+  Radar as RadarData,
   RefreshCw as RefreshCwData,
   Rocket as RocketData,
   RotateCcw as RotateCcwData,
@@ -95,14 +100,18 @@ import {
   ServerCog as ServerCogData,
   Settings as SettingsData,
   Settings2 as Settings2Data,
+  ShieldAlert as ShieldAlertData,
   ShieldCheck as ShieldCheckData,
+  SlidersHorizontal as SlidersHorizontalData,
   Sparkles as SparklesData,
   Square as SquareData,
   Star as StarData,
   Sun as SunData,
+  Table2 as Table2Data,
   Trash2 as Trash2Data,
   TriangleAlert as TriangleAlertData,
   Unlink as UnlinkData,
+  Upload as UploadData,
   UserPlus as UserPlusData,
   UserRound as UserRoundData,
   Volume2 as Volume2Data,
@@ -151,6 +160,7 @@ export const CornerUpRight = /* @__PURE__ */ createIcon("CornerUpRight", CornerU
 export const Cpu = /* @__PURE__ */ createIcon("Cpu", CpuData);
 export const CreditCard = /* @__PURE__ */ createIcon("CreditCard", CreditCardData);
 export const Diff = /* @__PURE__ */ createIcon("Diff", DiffData);
+export const Download = /* @__PURE__ */ createIcon("Download", DownloadData);
 export const ExternalLink = /* @__PURE__ */ createIcon("ExternalLink", ExternalLinkData);
 export const File = /* @__PURE__ */ createIcon("File", FileData);
 export const FileJson2 = /* @__PURE__ */ createIcon("FileJson2", FileJson2Data);
@@ -166,9 +176,11 @@ export const GitFork = /* @__PURE__ */ createIcon("GitFork", GitForkData);
 export const Globe2 = /* @__PURE__ */ createIcon("Globe2", Globe2Data);
 export const Grid2X2 = /* @__PURE__ */ createIcon("Grid2X2", Grid2X2Data);
 export const HardDrive = /* @__PURE__ */ createIcon("HardDrive", HardDriveData);
+export const History = /* @__PURE__ */ createIcon("History", HistoryData);
 export const Image = /* @__PURE__ */ createIcon("Image", ImageData);
 export const Info = /* @__PURE__ */ createIcon("Info", InfoData);
 export const KeyRound = /* @__PURE__ */ createIcon("KeyRound", KeyRoundData);
+export const Layers = /* @__PURE__ */ createIcon("Layers", LayersData);
 export const LayoutGrid = /* @__PURE__ */ createIcon("LayoutGrid", LayoutGridData);
 export const Library = /* @__PURE__ */ createIcon("Library", LibraryData);
 export const Lightbulb = /* @__PURE__ */ createIcon("Lightbulb", LightbulbData);
@@ -178,6 +190,7 @@ export const ListChecks = /* @__PURE__ */ createIcon("ListChecks", ListChecksDat
 export const LoaderCircle = /* @__PURE__ */ createIcon("LoaderCircle", LoaderCircleData);
 export const LockKeyhole = /* @__PURE__ */ createIcon("LockKeyhole", LockKeyholeData);
 export const LogOut = /* @__PURE__ */ createIcon("LogOut", LogOutData);
+export const MapPin = /* @__PURE__ */ createIcon("MapPin", MapPinData);
 export const Maximize2 = /* @__PURE__ */ createIcon("Maximize2", Maximize2Data);
 export const Menu = /* @__PURE__ */ createIcon("Menu", MenuData);
 export const MessageCircleMore = /* @__PURE__ */ createIcon("MessageCircleMore", MessageCircleMoreData);
@@ -200,6 +213,7 @@ export const Pencil = /* @__PURE__ */ createIcon("Pencil", PencilData);
 export const Play = /* @__PURE__ */ createIcon("Play", PlayData);
 export const Plus = /* @__PURE__ */ createIcon("Plus", PlusData);
 export const Power = /* @__PURE__ */ createIcon("Power", PowerData);
+export const Radar = /* @__PURE__ */ createIcon("Radar", RadarData);
 export const RefreshCw = /* @__PURE__ */ createIcon("RefreshCw", RefreshCwData);
 export const Rocket = /* @__PURE__ */ createIcon("Rocket", RocketData);
 export const RotateCcw = /* @__PURE__ */ createIcon("RotateCcw", RotateCcwData);
@@ -210,14 +224,18 @@ export const Send = /* @__PURE__ */ createIcon("Send", SendData);
 export const ServerCog = /* @__PURE__ */ createIcon("ServerCog", ServerCogData);
 export const Settings = /* @__PURE__ */ createIcon("Settings", SettingsData);
 export const Settings2 = /* @__PURE__ */ createIcon("Settings2", Settings2Data);
+export const ShieldAlert = /* @__PURE__ */ createIcon("ShieldAlert", ShieldAlertData);
 export const ShieldCheck = /* @__PURE__ */ createIcon("ShieldCheck", ShieldCheckData);
+export const SlidersHorizontal = /* @__PURE__ */ createIcon("SlidersHorizontal", SlidersHorizontalData);
 export const Sparkles = /* @__PURE__ */ createIcon("Sparkles", SparklesData);
 export const Square = /* @__PURE__ */ createIcon("Square", SquareData);
 export const Star = /* @__PURE__ */ createIcon("Star", StarData);
 export const Sun = /* @__PURE__ */ createIcon("Sun", SunData);
+export const Table2 = /* @__PURE__ */ createIcon("Table2", Table2Data);
 export const Trash2 = /* @__PURE__ */ createIcon("Trash2", Trash2Data);
 export const TriangleAlert = /* @__PURE__ */ createIcon("TriangleAlert", TriangleAlertData);
 export const Unlink = /* @__PURE__ */ createIcon("Unlink", UnlinkData);
+export const Upload = /* @__PURE__ */ createIcon("Upload", UploadData);
 export const UserPlus = /* @__PURE__ */ createIcon("UserPlus", UserPlusData);
 export const UserRound = /* @__PURE__ */ createIcon("UserRound", UserRoundData);
 export const Volume2 = /* @__PURE__ */ createIcon("Volume2", Volume2Data);

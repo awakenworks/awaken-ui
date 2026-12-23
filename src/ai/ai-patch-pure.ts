@@ -3,14 +3,32 @@
  * Framework-agnostic, zero React/DOM/CSS dependencies.
  */
 
+export type AiPatchGuardrailSeverity = "ok" | "warn" | "blocked";
+
+export type AiPatchGuardrail = {
+  readonly severity: AiPatchGuardrailSeverity;
+  readonly message: string;
+  readonly code?: string | undefined;
+};
+
 export type AiFieldPatch<TKey extends string = string> = {
   readonly field: TKey;
   readonly label: string;
   readonly before: string;
   readonly after: string;
+  readonly displayBefore?: string | undefined;
+  readonly displayAfter?: string | undefined;
   readonly reason?: string | undefined;
+  readonly guardrail?: AiPatchGuardrail | undefined;
   readonly defaultSelected?: boolean | undefined;
 };
+
+/** Returns true when a deterministic guardrail blocks applying this patch. */
+export function isPatchBlocked<TKey extends string>(
+  patch: Pick<AiFieldPatch<TKey>, "guardrail">,
+): boolean {
+  return patch.guardrail?.severity === "blocked";
+}
 
 export type AiPatchProposal<TKey extends string = string> = {
   readonly id: string;
@@ -36,6 +54,7 @@ export type InlineDiffSegment = {
 
 /**
  * Resolves the initial checked field keys for a patch proposal.
+ * - Guardrail-blocked patches (`guardrail.severity === "blocked"`) are never selected.
  * - Unchanged patches (`before === after`) are excluded unless explicitly opted in.
  * - Patches with `defaultSelected !== undefined` honor that preference.
  * - Otherwise, effective changes default to selected while preserving order.
@@ -46,7 +65,7 @@ export function resolveInitialPatchSelection<TKey extends string>(
   const selected: TKey[] = [];
   const seen = new Set<TKey>();
   for (const patch of patches) {
-    if (seen.has(patch.field)) continue;
+    if (seen.has(patch.field) || isPatchBlocked(patch)) continue;
     const hasChange = patch.before !== patch.after;
     const shouldSelect =
       patch.defaultSelected !== undefined

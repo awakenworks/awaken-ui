@@ -130,6 +130,29 @@
   opacity: 0.65;
 }
 
+.ui-ai-patch-preview__item[data-blocked="true"] {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--ui-color-danger) 45%, var(--ui-color-border));
+  background: color-mix(in srgb, var(--ui-color-danger) 6%, var(--ui-color-canvas));
+}
+
+.ui-ai-patch-preview__guardrail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-font-size-xs);
+  color: var(--ui-color-text);
+}
+
+.ui-ai-patch-preview__guardrail[data-severity="blocked"] {
+  color: var(--ui-color-danger);
+}
+
+.ui-ai-patch-preview__guardrail[data-severity="warn"] {
+  color: var(--ui-color-warning-text);
+}
+
 .ui-ai-patch-preview__item-head {
   display: flex;
   align-items: center;

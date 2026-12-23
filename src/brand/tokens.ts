@@ -165,6 +165,34 @@ export const FAMILY_PALETTES: Readonly<Record<BrandMarkName, Readonly<Record<Fam
         onAccent: "#1c1202",
       }),
     }),
+    data: Object.freeze({
+      light: Object.freeze({
+        ...WORKS_PALETTE.light,
+        accent: "#1d4ed8",
+        accentHover: "#1e40af",
+        onAccent: "#ffffff",
+      }),
+      dark: Object.freeze({
+        ...WORKS_PALETTE.dark,
+        accent: "#60a5fa",
+        accentHover: "#93c5fd",
+        onAccent: "#09152b",
+      }),
+    }),
+    field: Object.freeze({
+      light: Object.freeze({
+        ...WORKS_PALETTE.light,
+        accent: "#15803d",
+        accentHover: "#166534",
+        onAccent: "#ffffff",
+      }),
+      dark: Object.freeze({
+        ...WORKS_PALETTE.dark,
+        accent: "#4ade80",
+        accentHover: "#86efac",
+        onAccent: "#041c0d",
+      }),
+    }),
   });
 
 /** Returns the frozen palette for a canonical Awaken brand and color scheme. */

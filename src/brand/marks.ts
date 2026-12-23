@@ -1,4 +1,4 @@
-export const publicBrandMarks = Object.freeze(['works', 'agents', 'objects', 'workforce'] as const);
+export const publicBrandMarks = Object.freeze(['works', 'agents', 'objects', 'workforce', 'data', 'field'] as const);
 export const brandMarkSchemes = Object.freeze(['on-dark', 'on-light'] as const);
 
 export type BrandMarkName = typeof publicBrandMarks[number];
@@ -15,6 +15,8 @@ const titles = Object.freeze({
   agents: 'Awaken Agents',
   objects: 'Awaken Objects',
   workforce: 'Awaken Workforce',
+  data: 'Awaken Data',
+  field: 'Awaken Field',
 });
 
 const assetStems = Object.freeze({
@@ -22,6 +24,8 @@ const assetStems = Object.freeze({
   agents: 'awaken-agents',
   objects: 'awaken-objects',
   workforce: 'awaken-workforce',
+  data: 'awaken-data',
+  field: 'awaken-field',
 });
 
 function decisionDot(cx: number, cy: number, radius = 2.5) {
@@ -48,6 +52,14 @@ const geometry = Object.freeze({
     '<path data-silhouette="W" d="M5 6h3.4l3.5 14.1 2.7-6.6h2.8l2.7 6.6L23.6 6H27l-5.1 20h-3.1L16 19.2 13.2 26h-3.1Z" fill="var(--mark-primary)"/>',
     decisionDot(16, 15.8),
   ],
+  data: [
+    '<path data-silhouette="D" d="M8 6h8.2c5.4 0 9.3 4.2 9.3 10s-3.9 10-9.3 10H8V6Zm3.4 3.2v13.6h4.7c3.6 0 6-2.7 6-6.8s-2.4-6.8-6-6.8h-4.7Z" fill="var(--mark-primary)"/>',
+    decisionDot(16.2, 16),
+  ],
+  field: [
+    '<path data-silhouette="F" d="M8 6h16v3.2H11.4v5.2h10.2v3.1H11.4V26H8V6Z" fill="var(--mark-primary)"/>',
+    decisionDot(22.2, 16),
+  ],
 });
 
 const palettes = Object.freeze({
@@ -56,18 +68,24 @@ const palettes = Object.freeze({
     agents: Object.freeze({ primary: '#68ced9', decision: '#a392ff' }),
     objects: Object.freeze({ primary: '#dca447', decision: '#a392ff' }),
     workforce: Object.freeze({ primary: '#e78a67', decision: '#a392ff' }),
+    data: Object.freeze({ primary: '#6ea8fe', decision: '#a392ff' }),
+    field: Object.freeze({ primary: '#4ade80', decision: '#a392ff' }),
   }),
   'on-light': Object.freeze({
     works: Object.freeze({ primary: '#8f4300', decision: '#5c43b2' }),
     agents: Object.freeze({ primary: '#0f6f7b', decision: '#5c43b2' }),
     objects: Object.freeze({ primary: '#87570c', decision: '#5c43b2' }),
     workforce: Object.freeze({ primary: '#9b3f27', decision: '#5c43b2' }),
+    data: Object.freeze({ primary: '#1d4ed8', decision: '#5c43b2' }),
+    field: Object.freeze({ primary: '#15803d', decision: '#5c43b2' }),
   }),
   current: Object.freeze({
     works: Object.freeze({ primary: 'currentColor', decision: 'currentColor' }),
     agents: Object.freeze({ primary: 'currentColor', decision: 'currentColor' }),
     objects: Object.freeze({ primary: 'currentColor', decision: 'currentColor' }),
     workforce: Object.freeze({ primary: 'currentColor', decision: 'currentColor' }),
+    data: Object.freeze({ primary: 'currentColor', decision: 'currentColor' }),
+    field: Object.freeze({ primary: 'currentColor', decision: 'currentColor' }),
   }),
 });
 

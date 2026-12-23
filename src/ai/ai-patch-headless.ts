@@ -2,10 +2,13 @@ import { useCallback, useMemo, useState } from "react";
 import {
   buildPatchUndoSnapshot,
   computeInlineDiffSegments,
+  isPatchBlocked,
   resolveInitialPatchSelection,
   stripBoundedContextBlock,
   type AiAssistPreset,
   type AiFieldPatch,
+  type AiPatchGuardrail,
+  type AiPatchGuardrailSeverity,
   type AiPatchProposal,
   type InlineDiffSegment,
   type InlineDiffSegmentKind,
@@ -14,10 +17,13 @@ import {
 export {
   buildPatchUndoSnapshot,
   computeInlineDiffSegments,
+  isPatchBlocked,
   resolveInitialPatchSelection,
   stripBoundedContextBlock,
   type AiAssistPreset,
   type AiFieldPatch,
+  type AiPatchGuardrail,
+  type AiPatchGuardrailSeverity,
   type AiPatchProposal,
   type InlineDiffSegment,
   type InlineDiffSegmentKind,
@@ -117,6 +123,15 @@ export function useAiPatchSession<TKey extends string = string>({
     return selectionOverrides.map;
   }, [proposalId, selectionOverrides]);
 
+  const blockedFields = useMemo<ReadonlySet<TKey>>(() => {
+    if (!proposal) return new Set();
+    const blocked = new Set<TKey>();
+    for (const patch of proposal.patches) {
+      if (isPatchBlocked(patch)) blocked.add(patch.field);
+    }
+    return blocked;
+  }, [proposal]);
+
   const selectedFields = useMemo<readonly TKey[]>(() => {
     if (!proposal) return [];
     const defaultSet = new Set(resolveInitialPatchSelection(proposal.patches));
@@ -125,23 +140,30 @@ export function useAiPatchSession<TKey extends string = string>({
     for (const patch of proposal.patches) {
       if (seen.has(patch.field)) continue;
       seen.add(patch.field);
+      if (blockedFields.has(patch.field)) continue;
       const override = activeOverrides[patch.field];
       const checked = override !== undefined ? override : defaultSet.has(patch.field);
       if (checked) result.push(patch.field);
     }
     return result;
-  }, [activeOverrides, proposal]);
+  }, [activeOverrides, blockedFields, proposal]);
 
   const selectedSet = useMemo<ReadonlySet<TKey>>(() => new Set(selectedFields), [selectedFields]);
 
   const selectedPatches = useMemo<readonly AiFieldPatch<TKey>[]>(() => {
     if (!proposal) return [];
-    return proposal.patches.filter((patch) => selectedSet.has(patch.field));
+    return proposal.patches.filter(
+      (patch) => !isPatchBlocked(patch) && selectedSet.has(patch.field),
+    );
   }, [proposal, selectedSet]);
 
   const uniqueFieldCount = useMemo(() => {
     if (!proposal) return 0;
-    return new Set(proposal.patches.map((patch) => patch.field)).size;
+    const selectable = new Set<TKey>();
+    for (const patch of proposal.patches) {
+      if (!isPatchBlocked(patch)) selectable.add(patch.field);
+    }
+    return selectable.size;
   }, [proposal]);
 
   const status: AiPatchSessionStatus = useMemo(() => {
@@ -160,7 +182,7 @@ export function useAiPatchSession<TKey extends string = string>({
 
   const toggleField = useCallback(
     (field: TKey) => {
-      if (!proposalId) return;
+      if (!proposalId || blockedFields.has(field)) return;
       const currentlySelected = selectedSet.has(field);
       setSelectionOverrides((prev) => {
         const base =
@@ -175,14 +197,16 @@ export function useAiPatchSession<TKey extends string = string>({
         };
       });
     },
-    [proposalId, selectedSet],
+    [blockedFields, proposalId, selectedSet],
   );
 
   const selectAll = useCallback(() => {
     if (!proposal) return;
     const map: Partial<Record<TKey, boolean>> = {};
     for (const patch of proposal.patches) {
-      map[patch.field] = true;
+      if (!isPatchBlocked(patch)) {
+        map[patch.field] = true;
+      }
     }
     setSelectionOverrides({ proposalId: proposal.id, map });
   }, [proposal]);

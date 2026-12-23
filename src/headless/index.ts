@@ -54,6 +54,7 @@ export {
   type UseDraftHandoffResult,
 } from "../chat/copilot-dock-headless.js";
 export {
+  clampTaskProgressPct,
   DEFAULT_TASK_TRAY_TIMINGS,
   selectVisibleTasks,
   useTaskTrayController,
@@ -63,6 +64,7 @@ export {
   type TaskTrayStatus,
   type TaskTrayTimings,
   type TaskTrayVisibleEntry,
+  type UpdateTaskInput,
 } from "../feedback/task-tray-headless.js";
 export {
   useCommandPalette,
@@ -131,11 +133,14 @@ export {
 export {
   buildPatchUndoSnapshot,
   computeInlineDiffSegments,
+  isPatchBlocked,
   resolveInitialPatchSelection,
   stripBoundedContextBlock,
   useAiPatchSession,
   type AiAssistPreset,
   type AiFieldPatch,
+  type AiPatchGuardrail,
+  type AiPatchGuardrailSeverity,
   type AiPatchProposal,
   type AiPatchSessionStatus,
   type AiPatchUndoSnapshot,

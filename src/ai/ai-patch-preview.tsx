@@ -18,6 +18,7 @@ import { Button } from "../primitives/button.js";
 import { useUiLabels } from "../primitives/ui-labels.js";
 import {
   computeInlineDiffSegments,
+  isPatchBlocked,
   type AiFieldPatch,
   type AiPatchProposal,
 } from "./ai-patch-pure.js";
@@ -39,6 +40,7 @@ export type AiPatchPreviewLabels = {
   readonly continueInCopilot?: string | undefined;
   readonly addedBadge?: string | undefined;
   readonly changedBadge?: string | undefined;
+  readonly blockedBadge?: string | undefined;
 };
 
 export type AiPatchPreviewProps<TKey extends string = string> = Omit<
@@ -120,8 +122,11 @@ export function AiPatchPreview<TKey extends string = string>({
 
   const patches = proposal?.patches ?? [];
   const selectedSet = useMemo<ReadonlySet<TKey>>(() => {
-    if (selectedFields !== undefined) return new Set(selectedFields);
-    return new Set(patches.map((patch) => patch.field));
+    if (selectedFields !== undefined) {
+      const blocked = new Set(patches.filter(isPatchBlocked).map((patch) => patch.field));
+      return new Set(selectedFields.filter((field) => !blocked.has(field)));
+    }
+    return new Set(patches.filter((patch) => !isPatchBlocked(patch)).map((patch) => patch.field));
   }, [patches, selectedFields]);
 
   if (status === "idle" || status === "applied") {
@@ -162,6 +167,7 @@ export function AiPatchPreview<TKey extends string = string>({
     ?? "Continue in Copilot";
   const addedBadge = labels?.addedBadge ?? uiLabels.aiAssist?.addedBadge ?? "Added";
   const changedBadge = labels?.changedBadge ?? uiLabels.aiAssist?.changedBadge ?? "Changed";
+  const blockedBadge = labels?.blockedBadge ?? "Blocked";
 
   const handleRefineSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -222,12 +228,20 @@ export function AiPatchPreview<TKey extends string = string>({
       {patches.length > 0 ? (
         <div className="ui-ai-patch-preview__list">
           {patches.map((patch: AiFieldPatch<TKey>) => {
-            const checked = selectedSet.has(patch.field);
+            const blocked = isPatchBlocked(patch);
+            const checked = !blocked && selectedSet.has(patch.field);
             const isAdded = patch.before.length === 0;
+            const guardrailTone =
+              patch.guardrail?.severity === "blocked"
+                ? "danger"
+                : patch.guardrail?.severity === "warn"
+                  ? "warning"
+                  : "success";
             return (
               <div
                 key={patch.field}
                 className="ui-ai-patch-preview__item"
+                data-blocked={blocked ? "true" : undefined}
                 data-selected={checked ? "true" : "false"}
               >
                 <div className="ui-ai-patch-preview__item-head">
@@ -235,7 +249,7 @@ export function AiPatchPreview<TKey extends string = string>({
                     <label className="ui-ai-patch-preview__checkbox-label">
                       <input
                         checked={checked}
-                        disabled={status === "streaming" || !onToggleField}
+                        disabled={blocked || status === "streaming" || !onToggleField}
                         onChange={() => onToggleField?.(patch.field)}
                         type="checkbox"
                       />
@@ -244,14 +258,29 @@ export function AiPatchPreview<TKey extends string = string>({
                   ) : (
                     <span className="ui-ai-patch-preview__field-label">{patch.label}</span>
                   )}
-                  <StatusPill tone={isAdded ? "success" : "info"}>
-                    {isAdded ? addedBadge : changedBadge}
+                  <StatusPill tone={blocked ? "danger" : isAdded ? "success" : "info"}>
+                    {blocked ? blockedBadge : isAdded ? addedBadge : changedBadge}
                   </StatusPill>
                 </div>
+                {patch.guardrail ? (
+                  <div
+                    className="ui-ai-patch-preview__guardrail"
+                    data-severity={patch.guardrail.severity}
+                    role={blocked ? "alert" : "status"}
+                  >
+                    <StatusPill tone={guardrailTone}>
+                      {patch.guardrail.code ?? patch.guardrail.severity.toUpperCase()}
+                    </StatusPill>
+                    <span>{patch.guardrail.message}</span>
+                  </div>
+                ) : null}
                 {patch.reason ? (
                   <p className="ui-ai-patch-preview__reason">{patch.reason}</p>
                 ) : null}
-                <InlineDiffText after={patch.after} before={patch.before} />
+                <InlineDiffText
+                  after={patch.displayAfter ?? patch.after}
+                  before={patch.displayBefore ?? patch.before}
+                />
               </div>
             );
           })}

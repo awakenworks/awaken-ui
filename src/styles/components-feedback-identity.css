@@ -244,6 +244,20 @@ body:has(.ui-overlay__viewport, .ui-drawer__viewport[data-modal], .ui-dialog-sur
   font-size: var(--ui-font-size-xs);
 }
 
+.ui-task-tray__progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ui-color-surface-muted);
+  overflow: hidden;
+}
+
+.ui-task-tray__progress-bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ui-color-accent);
+  transition: width var(--ui-duration-micro) var(--ui-ease-detent);
+}
+
 .ui-task-tray__actions {
   display: flex;
   flex-wrap: wrap;

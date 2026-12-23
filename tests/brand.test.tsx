@@ -20,7 +20,7 @@ describe("Awaken brand authority", () => {
   it.each(publicBrandMarks)("renders one %s geometry across all outputs", (mark) => {
     const body = brandMarkBody(mark);
     expect(body.match(/data-role="decision"/g)).toHaveLength(1);
-    expect(body).toContain(`data-silhouette="${{ works: "A", agents: "A", objects: "O", workforce: "W" }[mark]}"`);
+    expect(body).toContain(`data-silhouette="${{ works: "A", agents: "A", objects: "O", workforce: "W", data: "D", field: "F" }[mark]}"`);
     const { container } = render(<BrandMark mark={mark} />);
     const expected = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     expected.innerHTML = body;

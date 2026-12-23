@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  clampTaskProgressPct,
   DEFAULT_TASK_TRAY_TIMINGS,
   selectVisibleTasks,
   type StartTaskInput,
@@ -8,9 +9,11 @@ import {
   type TaskTrayStatus,
   type TaskTrayTimings,
   type TaskTrayVisibleEntry,
+  type UpdateTaskInput,
 } from "./task-tray-pure.js";
 
 export {
+  clampTaskProgressPct,
   DEFAULT_TASK_TRAY_TIMINGS,
   selectVisibleTasks,
   type StartTaskInput,
@@ -19,6 +22,7 @@ export {
   type TaskTrayStatus,
   type TaskTrayTimings,
   type TaskTrayVisibleEntry,
+  type UpdateTaskInput,
 };
 
 /**
@@ -66,11 +70,35 @@ export function useTaskTrayController(timings?: TaskTrayTimings): TaskTrayApi {
           label: input.label,
           status: "running",
           startedAt,
+          detail: input.detail,
+          progressPct: clampTaskProgressPct(input.progressPct),
           originHref: input.originHref,
+          onLocate: input.onLocate,
         },
       ]);
     },
     [clearTimer],
+  );
+
+  const updateTask = useCallback(
+    (id: string, patch: UpdateTaskInput) => {
+      setTasks((current) =>
+        current.map((task) => {
+          if (task.id !== id) return task;
+          return {
+            ...task,
+            ...(patch.label !== undefined ? { label: patch.label } : {}),
+            ...(patch.detail !== undefined ? { detail: patch.detail } : {}),
+            ...(patch.progressPct !== undefined
+              ? { progressPct: clampTaskProgressPct(patch.progressPct) }
+              : {}),
+            ...(patch.originHref !== undefined ? { originHref: patch.originHref } : {}),
+            ...(patch.onLocate !== undefined ? { onLocate: patch.onLocate } : {}),
+          };
+        }),
+      );
+    },
+    [],
   );
 
   const succeedTask = useCallback(
@@ -151,11 +179,12 @@ export function useTaskTrayController(timings?: TaskTrayTimings): TaskTrayApi {
       tasks,
       visibleTasks,
       startTask,
+      updateTask,
       succeedTask,
       failTask,
       markUncertain,
       dismissTask,
     }),
-    [dismissTask, failTask, markUncertain, startTask, succeedTask, tasks, visibleTasks],
+    [dismissTask, failTask, markUncertain, startTask, succeedTask, tasks, updateTask, visibleTasks],
   );
 }

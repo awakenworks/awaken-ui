@@ -20,6 +20,7 @@ export {
 export {
   SuiteSwitcher,
   type SuiteSwitcherDestination,
+  type SuiteSwitcherLinkProps,
   type SuiteSwitcherProduct,
   type SuiteSwitcherProps,
 } from "../navigation/suite-switcher.js";

@@ -62,6 +62,7 @@ export {
   type ConfirmDiffRow,
 } from "../glassbox/confirm-card-pure.js";
 export {
+  clampTaskProgressPct,
   DEFAULT_TASK_TRAY_TIMINGS,
   selectVisibleTasks,
   type StartTaskInput,
@@ -70,14 +71,18 @@ export {
   type TaskTrayStatus,
   type TaskTrayTimings,
   type TaskTrayVisibleEntry,
+  type UpdateTaskInput,
 } from "../feedback/task-tray-pure.js";
 export {
   buildPatchUndoSnapshot,
   computeInlineDiffSegments,
+  isPatchBlocked,
   resolveInitialPatchSelection,
   stripBoundedContextBlock,
   type AiAssistPreset,
   type AiFieldPatch,
+  type AiPatchGuardrail,
+  type AiPatchGuardrailSeverity,
   type AiPatchProposal,
   type InlineDiffSegment,
   type InlineDiffSegmentKind,

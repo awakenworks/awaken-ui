@@ -2,11 +2,19 @@ import { ArrowRight } from "../icons/index.js";
 import type { ReactElement, ReactNode } from "react";
 import { MenuPopover, type PopoverPlacement } from "../overlays/popover.js";
 
+export interface SuiteSwitcherLinkProps {
+  readonly href: string;
+  readonly className: string;
+  readonly role: "menuitem";
+  readonly children: ReactNode;
+}
+
 export interface SuiteSwitcherProduct {
   readonly id: string;
   readonly label: ReactNode;
   readonly description?: ReactNode;
   readonly href?: string;
+  readonly onSelect?: () => void;
   readonly icon?: ReactNode;
   readonly isCurrent?: boolean;
 }
@@ -15,7 +23,8 @@ export interface SuiteSwitcherDestination {
   readonly id: string;
   readonly label: ReactNode;
   readonly description?: ReactNode;
-  readonly href: string;
+  readonly href?: string;
+  readonly onSelect?: () => void;
   readonly icon?: ReactNode;
 }
 
@@ -25,15 +34,17 @@ export interface SuiteSwitcherProps {
   readonly currentLabel: ReactNode;
   readonly products: readonly SuiteSwitcherProduct[];
   readonly destinations?: readonly SuiteSwitcherDestination[];
+  readonly renderLink?: ((props: SuiteSwitcherLinkProps) => ReactNode) | undefined;
   readonly placement?: PopoverPlacement;
 }
 
 /**
  * Product-neutral suite navigation presentation.
  *
- * Consumers own every label, icon, URL and authorization decision. The shared
- * component owns the accessible menu, current-item treatment, focus/keyboard
- * behavior and the one consistent product/destination layout.
+ * Consumers own every label, icon, URL, SPA router link adapter, and
+ * authorization decision. The shared component owns the accessible menu,
+ * current-item treatment, focus/keyboard behavior and the one consistent
+ * product/destination layout.
  */
 export function SuiteSwitcher({
   "aria-label": ariaLabel,
@@ -41,8 +52,89 @@ export function SuiteSwitcher({
   destinations = [],
   placement = "bottom-start",
   products,
+  renderLink,
   trigger,
 }: SuiteSwitcherProps) {
+  const renderActionItem = (
+    item: {
+      readonly id: string;
+      readonly label: ReactNode;
+      readonly description?: ReactNode;
+      readonly href?: string;
+      readonly onSelect?: () => void;
+      readonly icon?: ReactNode;
+      readonly isCurrent?: boolean;
+    },
+  ) => {
+    if (item.isCurrent || (!item.href && !item.onSelect)) {
+      return (
+        <div
+          aria-current={item.isCurrent ? "page" : undefined}
+          aria-disabled="true"
+          className="ui-suite-switcher__item"
+          data-current={item.isCurrent || undefined}
+          key={item.id}
+          role="menuitem"
+        >
+          <SuiteItemContent icon={item.icon} label={item.label} description={item.description} />
+        </div>
+      );
+    }
+
+    const inner = (
+      <>
+        <SuiteItemContent icon={item.icon} label={item.label} description={item.description} />
+        <ArrowRight className="ui-suite-switcher__arrow" />
+      </>
+    );
+
+    if (item.onSelect && !item.href) {
+      return (
+        <button
+          className="ui-suite-switcher__item"
+          key={item.id}
+          onClick={item.onSelect}
+          role="menuitem"
+          type="button"
+        >
+          {inner}
+        </button>
+      );
+    }
+
+    if (item.href && renderLink) {
+      return (
+        <span key={item.id} style={{ display: "contents" }}>
+          {renderLink({
+            href: item.href,
+            className: "ui-suite-switcher__item",
+            role: "menuitem",
+            children: inner,
+          })}
+        </span>
+      );
+    }
+
+    return (
+      <a
+        className="ui-suite-switcher__item"
+        href={item.href}
+        key={item.id}
+        onClick={
+          item.onSelect
+            ? (event) => {
+                event.preventDefault();
+                item.onSelect?.();
+              }
+            : undefined
+        }
+        role="menuitem"
+      >
+        {inner}
+      </a>
+    );
+  };
+
   return (
     <MenuPopover
       aria-label={ariaLabel}
@@ -51,20 +143,10 @@ export function SuiteSwitcher({
         <div className="ui-suite-switcher">
           <div className="ui-suite-switcher__current-label">{currentLabel}</div>
           <div className="ui-suite-switcher__products">
-            {products.map((product) => product.isCurrent || !product.href
-              ? <div aria-current={product.isCurrent ? "page" : undefined} aria-disabled="true" className="ui-suite-switcher__item" data-current={product.isCurrent || undefined} key={product.id} role="menuitem">
-                  <SuiteItemContent icon={product.icon} label={product.label} description={product.description} />
-                </div>
-              : <a className="ui-suite-switcher__item" href={product.href} key={product.id} role="menuitem">
-                  <SuiteItemContent icon={product.icon} label={product.label} description={product.description} />
-                  <ArrowRight className="ui-suite-switcher__arrow" />
-                </a>)}
+            {products.map((product) => renderActionItem(product))}
           </div>
           {destinations.length > 0 ? <div className="ui-suite-switcher__destinations">
-            {destinations.map((destination) => <a className="ui-suite-switcher__item" href={destination.href} key={destination.id} role="menuitem">
-              <SuiteItemContent icon={destination.icon} label={destination.label} description={destination.description} />
-              <ArrowRight className="ui-suite-switcher__arrow" />
-            </a>)}
+            {destinations.map((destination) => renderActionItem(destination))}
           </div> : null}
         </div>
       )}

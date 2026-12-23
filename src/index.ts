@@ -338,7 +338,7 @@ export {
 } from "./feedback/inline-notice.js";
 
 /** @deprecated Import suite patterns from "@awaken/ui/suite" instead. */
-export { SuiteSwitcher, type SuiteSwitcherProduct, type SuiteSwitcherDestination, type SuiteSwitcherProps } from "./navigation/suite-switcher.js";
+export { SuiteSwitcher, type SuiteSwitcherDestination, type SuiteSwitcherLinkProps, type SuiteSwitcherProduct, type SuiteSwitcherProps } from "./navigation/suite-switcher.js";
 export { isSensitiveKey, redactSensitive, type RedactionOptions } from "./data/redact-sensitive.js";
 /** @deprecated Import glassbox patterns from "@awaken/ui/glassbox" instead. */
 export {
@@ -406,7 +406,7 @@ export { useAdaptiveDetailPanel, useMediaQuery, type AdaptivePresentation, type 
 export { ChatDraftHandoffBanner, CopilotDock, type ChatDraftHandoffBannerProps, type ChatDraftHandoffLabels, type CopilotDockLabels, type CopilotDockProps } from "./chat/copilot-dock.js";
 export { useCopilotDock, useDraftHandoff, type IncomingDraftPrompt, type UseCopilotDockOptions, type UseCopilotDockResult, type UseDraftHandoffOptions, type UseDraftHandoffResult } from "./chat/copilot-dock-headless.js";
 export { TaskTray, TaskTrayProvider, useTaskTray, type TaskTrayLabels, type TaskTrayLinkProps, type TaskTrayProps, type TaskTrayProviderProps } from "./feedback/task-tray.js";
-export { DEFAULT_TASK_TRAY_TIMINGS, selectVisibleTasks, useTaskTrayController, type StartTaskInput, type TaskTrayApi, type TaskTrayEntry, type TaskTrayStatus, type TaskTrayTimings, type TaskTrayVisibleEntry } from "./feedback/task-tray-headless.js";
+export { clampTaskProgressPct, DEFAULT_TASK_TRAY_TIMINGS, selectVisibleTasks, useTaskTrayController, type StartTaskInput, type TaskTrayApi, type TaskTrayEntry, type TaskTrayStatus, type TaskTrayTimings, type TaskTrayVisibleEntry, type UpdateTaskInput } from "./feedback/task-tray-headless.js";
 export { SearchField, type SearchFieldLabels, type SearchFieldProps } from "./forms/search-field.js";
 export { useSearchField, type UseSearchFieldOptions, type UseSearchFieldResult } from "./forms/search-field-headless.js";
 /** @deprecated Import from "@awaken/ui/glassbox" instead. */
