@@ -86,6 +86,9 @@ export interface DesignSystemAuditOptions {
     readonly allowedPrefixes?: readonly string[] | undefined;
     readonly disallowRawHexInExtensions?: readonly string[] | undefined;
     readonly allowedRawColorFiles?: readonly (string | RegExp)[] | undefined;
+    readonly disallowRawColorFunctions?: boolean | undefined;
+    readonly disallowRawZIndex?: boolean | undefined;
+    readonly disallowGlobalTokenMutation?: boolean | undefined;
   }> | undefined;
   /** Optional file line-limit ratchet check. */
   readonly fileLineLimits?: Readonly<{
@@ -159,6 +162,15 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
         : {}),
       ...(options.tokenUsage.allowedRawColorFiles !== undefined
         ? { allowedRawColorFiles: options.tokenUsage.allowedRawColorFiles }
+        : {}),
+      ...(options.tokenUsage.disallowRawColorFunctions !== undefined
+        ? { disallowRawColorFunctions: options.tokenUsage.disallowRawColorFunctions }
+        : {}),
+      ...(options.tokenUsage.disallowRawZIndex !== undefined
+        ? { disallowRawZIndex: options.tokenUsage.disallowRawZIndex }
+        : {}),
+      ...(options.tokenUsage.disallowGlobalTokenMutation !== undefined
+        ? { disallowGlobalTokenMutation: options.tokenUsage.disallowGlobalTokenMutation }
         : {}),
     });
   }

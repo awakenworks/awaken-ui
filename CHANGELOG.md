@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.34.0
+
+- **Design Token Single Source of Truth (`tokens/contract.tokens.json` -> `src/styles/contract.css`)** (`scripts/build-tokens.mjs`, `tokens/contract.tokens.json`, `src/styles/contract.css`, `src/styles/family.css`):
+  - Expand `tokens/contract.tokens.json` into the full W3C DTCG single source of truth covering colors, typography scale + font weights (`--ui-font-size-2xl/3xl`, `--ui-font-weight-regular/medium/semibold/bold`), large spacing (`--ui-space-8/10/12` in comfortable and compact densities), radii, control heights, overlay widths, shadows, opacity, motion, and z-index (`--ui-z-base`, `--ui-z-header`).
+  - Add `pnpm tokens:generate` (`scripts/build-tokens.mjs --generate`) to generate `src/styles/contract.css` deterministically and enforce 100% CSS-to-DTCG and `family.css`-to-`FAMILY_PALETTES` parity on every build.
+  - Map `--ui-color-danger-soft`, `--ui-color-success-soft`, and `--ui-color-warning-soft` in `src/styles/family.css` using perceptual `oklab` `color-mix`.
+- **Strict Design Token Governance Rules in `@awaken/ui/testing`** (`src/testing/boundaries.ts`, `src/testing/audit.ts`):
+  - Add `disallowRawColorFunctions`, `disallowRawZIndex`, and `disallowGlobalTokenMutation` options to `checkTokenUsage` and `runDesignSystemAudit`.
+
 ## 0.33.0
 
 - **`DataGrid` explicit `sortable` support for server mode** (`src/core/data/grid.tsx`):

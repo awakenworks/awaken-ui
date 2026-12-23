@@ -71,6 +71,9 @@
   --ui-color-accent: var(--aw-accent);
   --ui-color-accent-hover: var(--aw-accent-hover);
   --ui-color-accent-soft: color-mix(in oklab, var(--aw-accent) 10%, var(--aw-surface));
+  --ui-color-danger-soft: color-mix(in oklab, var(--aw-danger) 10%, var(--aw-surface));
+  --ui-color-success-soft: color-mix(in oklab, var(--aw-success) 10%, var(--aw-surface));
+  --ui-color-warning-soft: color-mix(in oklab, var(--aw-warning) 10%, var(--aw-surface));
   --ui-color-on-accent: var(--aw-on-accent);
   --ui-color-warning: var(--aw-warning);
   --ui-color-warning-text: var(--aw-warning);

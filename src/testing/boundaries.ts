@@ -14,11 +14,22 @@ export type TokenUsageOptions = Readonly<{
   allowedPrefixes?: readonly string[];
   disallowRawHexInExtensions?: readonly string[];
   allowedRawColorFiles?: readonly (string | RegExp)[];
+  /** Flag raw CSS color functions (`rgb()`, `rgba()`, `hsl()`, `oklch()`, etc.) outside `allowedRawColorFiles`. */
+  disallowRawColorFunctions?: boolean | undefined;
+  /** Flag magic numeric `z-index` values (`|n| > 1`) in CSS instead of `var(--ui-z-*)`. */
+  disallowRawZIndex?: boolean | undefined;
+  /** Flag mutating global scale tokens (`--ui-space-*`, `--ui-font-*`, `--ui-radius-*`, `--ui-z-*`, `--ui-duration-*`, `--ui-ease-*`) inside component selectors. */
+  disallowGlobalTokenMutation?: boolean | undefined;
 }>;
 
 export type TokenUsageIssue = Readonly<{
   file: string;
-  kind: "undefined_token" | "raw_hex";
+  kind:
+    | "undefined_token"
+    | "raw_hex"
+    | "raw_color_fn"
+    | "raw_z_index"
+    | "global_token_mutation";
   value: string;
   line: number;
 }>;
@@ -50,6 +61,10 @@ const CUSTOM_PROP_DECL_RE = /(--[A-Za-z0-9_-]+)\s*:/g;
 const VAR_REF_RE = /var\(\s*(--[A-Za-z0-9_-]+)/g;
 const RAW_HEX_RE =
   /(?:^|[\s:(,"'])(#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8}))(?![A-Za-z0-9_-])/g;
+const RAW_COLOR_FN_RE = /\b(?:rgba?|hsla?|oklch|oklab|hwb|lab|lch)\s*\([^)]*\)/gi;
+const RAW_Z_INDEX_RE = /\bz-index\s*:\s*(-?\d+)\b/gi;
+const GLOBAL_SCALE_TOKEN_DECL_RE = /(--ui-(?:space|font|radius|z|duration|ease)-[A-Za-z0-9_-]+)\s*:/g;
+const THEME_ROOT_SELECTOR_RE = /(?::root|\[data-(?:theme|brand|density|ui-theme)\b)/;
 const REDUCED_MOTION_MEDIA_RE = /@media[^{]*prefers-reduced-motion\s*:\s*reduce/i;
 const KEYFRAMES_RE = /@keyframes\b/i;
 const ANIMATION_PROP_RE = /\banimation(?:-name)?\s*:\s*(?!(?:none|initial|inherit|unset)\b)\S/i;
@@ -265,6 +280,54 @@ export function checkTokenUsage(options: TokenUsageOptions): readonly TokenUsage
           kind: "raw_hex",
           value: hex,
           line: lineNumberAt(stripped, offset),
+        });
+      }
+    }
+
+    if (
+      options.disallowRawColorFunctions &&
+      isCss &&
+      !matchesRawColorAllowlist(path, options.allowedRawColorFiles)
+    ) {
+      for (const match of stripped.matchAll(RAW_COLOR_FN_RE)) {
+        issues.push({
+          file: path,
+          kind: "raw_color_fn",
+          value: match[0],
+          line: lineNumberAt(stripped, match.index ?? 0),
+        });
+      }
+    }
+
+    if (options.disallowRawZIndex && isCss) {
+      for (const match of stripped.matchAll(RAW_Z_INDEX_RE)) {
+        const numeric = Number.parseInt(match[1]!, 10);
+        if (Math.abs(numeric) <= 1) continue;
+        issues.push({
+          file: path,
+          kind: "raw_z_index",
+          value: match[0],
+          line: lineNumberAt(stripped, match.index ?? 0),
+        });
+      }
+    }
+
+    if (options.disallowGlobalTokenMutation && isCss) {
+      for (const match of stripped.matchAll(GLOBAL_SCALE_TOKEN_DECL_RE)) {
+        const idx = match.index ?? 0;
+        const braceStart = stripped.lastIndexOf("{", idx);
+        if (braceStart < 0) continue;
+        const prevEnd = Math.max(
+          stripped.lastIndexOf("}", braceStart),
+          stripped.lastIndexOf(";", braceStart),
+        );
+        const selector = stripped.slice(prevEnd + 1, braceStart).trim();
+        if (THEME_ROOT_SELECTOR_RE.test(selector)) continue;
+        issues.push({
+          file: path,
+          kind: "global_token_mutation",
+          value: match[1]!,
+          line: lineNumberAt(stripped, idx),
         });
       }
     }

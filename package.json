@@ -1,6 +1,6 @@
 {
   "name": "@awaken/ui",
-  "version": "0.33.0",
+  "version": "0.34.0",
   "description": "Shared, product-neutral React UI primitives for Awaken products.",
   "license": "MIT",
   "type": "module",
@@ -116,6 +116,7 @@
   },
   "scripts": {
     "build": "pnpm clean && tsc -p tsconfig.build.json && tsc -p tsconfig.testing.json && node scripts/build-styles.mjs && node scripts/build-tokens.mjs",
+    "tokens:generate": "node scripts/build-tokens.mjs --generate",
     "lint": "biome lint --diagnostic-level=error",
     "check:api": "node scripts/check-api-surface.mjs",
     "check:api:update": "node scripts/check-api-surface.mjs --update",

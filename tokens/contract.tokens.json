@@ -50,7 +50,15 @@
       "control": { "$type": "dimension", "$value": "0.875rem" },
       "md": { "$type": "dimension", "$value": "0.875rem" },
       "lg": { "$type": "dimension", "$value": "1rem" },
-      "xl": { "$type": "dimension", "$value": "1.25rem" }
+      "xl": { "$type": "dimension", "$value": "1.25rem" },
+      "2xl": { "$type": "dimension", "$value": "1.5rem" },
+      "3xl": { "$type": "dimension", "$value": "2rem" }
+    },
+    "weight": {
+      "regular": { "$type": "fontWeight", "$value": 400 },
+      "medium": { "$type": "fontWeight", "$value": 500 },
+      "semibold": { "$type": "fontWeight", "$value": 600 },
+      "bold": { "$type": "fontWeight", "$value": 700 }
     },
     "lineHeight": {
       "tight": { "$type": "number", "$value": 1.25 },
@@ -65,7 +73,10 @@
       "3": { "$type": "dimension", "$value": "0.75rem" },
       "4": { "$type": "dimension", "$value": "1rem" },
       "5": { "$type": "dimension", "$value": "1.25rem" },
-      "6": { "$type": "dimension", "$value": "1.5rem" }
+      "6": { "$type": "dimension", "$value": "1.5rem" },
+      "8": { "$type": "dimension", "$value": "2rem" },
+      "10": { "$type": "dimension", "$value": "2.5rem" },
+      "12": { "$type": "dimension", "$value": "3rem" }
     },
     "compact": {
       "1": { "$type": "dimension", "$value": "0.1875rem" },
@@ -73,7 +84,10 @@
       "3": { "$type": "dimension", "$value": "0.5rem" },
       "4": { "$type": "dimension", "$value": "0.75rem" },
       "5": { "$type": "dimension", "$value": "1rem" },
-      "6": { "$type": "dimension", "$value": "1.25rem" }
+      "6": { "$type": "dimension", "$value": "1.25rem" },
+      "8": { "$type": "dimension", "$value": "1.5rem" },
+      "10": { "$type": "dimension", "$value": "2rem" },
+      "12": { "$type": "dimension", "$value": "2.5rem" }
     }
   },
   "radius": {
@@ -93,7 +107,38 @@
       "lg": { "$type": "dimension", "$value": "2.25rem" }
     }
   },
+  "overlayWidth": {
+    "dialog": {
+      "sm": { "$type": "dimension", "$value": "24rem" },
+      "md": { "$type": "dimension", "$value": "36rem" },
+      "lg": { "$type": "dimension", "$value": "56rem" }
+    },
+    "drawer": {
+      "sm": { "$type": "dimension", "$value": "22rem" },
+      "md": { "$type": "dimension", "$value": "32rem" },
+      "lg": { "$type": "dimension", "$value": "44rem" }
+    }
+  },
+  "opacity": {
+    "disabled": { "$type": "number", "$value": 0.55 }
+  },
+  "shadow": {
+    "light": {
+      "xs": { "$type": "shadow", "$value": "0 1px 1px rgb(0 0 0 / 5%)" },
+      "surface": { "$type": "shadow", "$value": "0 1px 2px rgb(0 0 0 / 8%)" },
+      "raised": { "$type": "shadow", "$value": "0 4px 12px rgb(0 0 0 / 12%)" },
+      "overlay": { "$type": "shadow", "$value": "0 1.5rem 4rem rgb(0 0 0 / 24%)" }
+    },
+    "dark": {
+      "xs": { "$type": "shadow", "$value": "0 1px 1px rgb(0 0 0 / 25%)" },
+      "surface": { "$type": "shadow", "$value": "0 1px 2px rgb(0 0 0 / 35%)" },
+      "raised": { "$type": "shadow", "$value": "0 4px 12px rgb(0 0 0 / 42%)" },
+      "overlay": { "$type": "shadow", "$value": "0 1.5rem 4rem rgb(0 0 0 / 55%)" }
+    }
+  },
   "zIndex": {
+    "base": { "$type": "number", "$value": 0 },
+    "header": { "$type": "number", "$value": 200 },
     "sticky": { "$type": "number", "$value": 900 },
     "overlay": { "$type": "number", "$value": 1000 },
     "modal": { "$type": "number", "$value": 1050 },

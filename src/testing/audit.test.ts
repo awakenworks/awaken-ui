@@ -62,4 +62,47 @@ describe("runDesignSystemAudit", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("enforces strict design-token governance rules for raw color functions, magic z-index, and global token mutation", () => {
+    const clean = runDesignSystemAudit({
+      tokenUsage: {
+        files: [
+          {
+            path: "clean.css",
+            content:
+              ":root[data-density=\"compact\"] { --ui-space-2: 0.375rem; }\n"
+              + ".banner { background: color-mix(in oklab, var(--ui-color-success) 10%, transparent); z-index: var(--ui-z-header); }\n"
+              + ".badge { z-index: 1; }\n",
+          },
+        ],
+        disallowRawColorFunctions: true,
+        disallowRawZIndex: true,
+        disallowGlobalTokenMutation: true,
+      },
+    });
+    expect(clean.ok).toBe(true);
+    expect(clean.tokenIssues).toEqual([]);
+
+    const dirty = runDesignSystemAudit({
+      tokenUsage: {
+        files: [
+          {
+            path: "dirty.css",
+            content:
+              ".hero { box-shadow: 0 8px 24px rgb(32 41 64 / 5%); z-index: 100; }\n"
+              + ".table-wrap { --ui-space-2: 0.75rem; }\n",
+          },
+        ],
+        disallowRawColorFunctions: true,
+        disallowRawZIndex: true,
+        disallowGlobalTokenMutation: true,
+      },
+    });
+    expect(dirty.ok).toBe(false);
+    expect(dirty.tokenIssues.map((i) => i.kind).sort()).toEqual([
+      "global_token_mutation",
+      "raw_color_fn",
+      "raw_z_index",
+    ]);
+  });
 });
