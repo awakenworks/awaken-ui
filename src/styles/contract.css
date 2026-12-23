@@ -34,6 +34,23 @@
   --ui-color-warning: #a05a00;
   --ui-color-decision: #5c43b2;
 
+  --ui-viz-1: #0f6f7b;
+  --ui-viz-1-soft: color-mix(in srgb, var(--ui-viz-1) 16%, transparent);
+  --ui-viz-2: #2563eb;
+  --ui-viz-2-soft: color-mix(in srgb, var(--ui-viz-2) 16%, transparent);
+  --ui-viz-3: #6366f1;
+  --ui-viz-3-soft: color-mix(in srgb, var(--ui-viz-3) 16%, transparent);
+  --ui-viz-4: #059669;
+  --ui-viz-4-soft: color-mix(in srgb, var(--ui-viz-4) 16%, transparent);
+  --ui-viz-5: #d97706;
+  --ui-viz-5-soft: color-mix(in srgb, var(--ui-viz-5) 16%, transparent);
+  --ui-viz-6: #9333ea;
+  --ui-viz-6-soft: color-mix(in srgb, var(--ui-viz-6) 16%, transparent);
+  --ui-viz-7: #db2777;
+  --ui-viz-7-soft: color-mix(in srgb, var(--ui-viz-7) 16%, transparent);
+  --ui-viz-8: #0284c7;
+  --ui-viz-8-soft: color-mix(in srgb, var(--ui-viz-8) 16%, transparent);
+
   --ui-font-size-xs: 0.75rem;
   --ui-font-size-sm: 0.8125rem;
   --ui-font-size-control: 0.875rem;
@@ -144,6 +161,22 @@
   --ui-color-warning: #fbbf24;
   --ui-color-warning-text: #fbbf24;
   --ui-color-decision: #b79cff;
+  --ui-viz-1: #38bdf8;
+  --ui-viz-1-soft: color-mix(in srgb, var(--ui-viz-1) 22%, transparent);
+  --ui-viz-2: #60a5fa;
+  --ui-viz-2-soft: color-mix(in srgb, var(--ui-viz-2) 22%, transparent);
+  --ui-viz-3: #a78bfa;
+  --ui-viz-3-soft: color-mix(in srgb, var(--ui-viz-3) 22%, transparent);
+  --ui-viz-4: #34d399;
+  --ui-viz-4-soft: color-mix(in srgb, var(--ui-viz-4) 22%, transparent);
+  --ui-viz-5: #fbbf24;
+  --ui-viz-5-soft: color-mix(in srgb, var(--ui-viz-5) 22%, transparent);
+  --ui-viz-6: #c084fc;
+  --ui-viz-6-soft: color-mix(in srgb, var(--ui-viz-6) 22%, transparent);
+  --ui-viz-7: #f472b6;
+  --ui-viz-7-soft: color-mix(in srgb, var(--ui-viz-7) 22%, transparent);
+  --ui-viz-8: #22d3ee;
+  --ui-viz-8-soft: color-mix(in srgb, var(--ui-viz-8) 22%, transparent);
   --ui-shadow-xs: 0 1px 1px rgb(0 0 0 / 25%);
   --ui-shadow-surface: 0 1px 2px rgb(0 0 0 / 35%);
   --ui-shadow-raised: 0 4px 12px rgb(0 0 0 / 42%);

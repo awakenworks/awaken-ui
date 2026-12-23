@@ -43,6 +43,28 @@
       "decision": { "$type": "color", "$value": "#b79cff" }
     }
   },
+  "viz": {
+    "light": {
+      "1": { "$type": "color", "$value": "#0f6f7b" },
+      "2": { "$type": "color", "$value": "#2563eb" },
+      "3": { "$type": "color", "$value": "#6366f1" },
+      "4": { "$type": "color", "$value": "#059669" },
+      "5": { "$type": "color", "$value": "#d97706" },
+      "6": { "$type": "color", "$value": "#9333ea" },
+      "7": { "$type": "color", "$value": "#db2777" },
+      "8": { "$type": "color", "$value": "#0284c7" }
+    },
+    "dark": {
+      "1": { "$type": "color", "$value": "#38bdf8" },
+      "2": { "$type": "color", "$value": "#60a5fa" },
+      "3": { "$type": "color", "$value": "#a78bfa" },
+      "4": { "$type": "color", "$value": "#34d399" },
+      "5": { "$type": "color", "$value": "#fbbf24" },
+      "6": { "$type": "color", "$value": "#c084fc" },
+      "7": { "$type": "color", "$value": "#f472b6" },
+      "8": { "$type": "color", "$value": "#22d3ee" }
+    }
+  },
   "typography": {
     "size": {
       "xs": { "$type": "dimension", "$value": "0.75rem" },

@@ -171,3 +171,8 @@ export {
   type UseCanvasViewportOptions,
   type UseCanvasViewportResult,
 } from "./canvas-viewport.js";
+export {
+  readCssCustomProperties,
+  useResolvedCssTokens,
+  type ResolveCssTokensOptions,
+} from "./use-resolved-css-tokens.js";

@@ -1,7 +1,7 @@
 import { useId, type FormEvent, type ReactNode, type RefObject } from "react";
 import { InlineNotice } from "../feedback/inline-notice.js";
 import { cx } from "../../internal/cx.js";
-import { Button } from "../primitives/button.js";
+import { Button, type ButtonProps } from "../primitives/button.js";
 import { useUiLabels } from "../primitives/ui-labels.js";
 import { Drawer, type DrawerClasses, type DrawerSide, type DrawerSize } from "./drawer.js";
 import { useDirtyOverlayGuard } from "../../headless/form-drawer.js";
@@ -34,6 +34,8 @@ export interface FormDrawerProps {
   readonly side?: DrawerSide | undefined;
   readonly size?: DrawerSize | undefined;
   readonly footerStart?: ReactNode | undefined;
+  readonly submitButtonProps?: Omit<ButtonProps, "type" | "children" | "form"> | undefined;
+  readonly cancelButtonProps?: Omit<ButtonProps, "type" | "children"> | undefined;
   readonly restoreFocusTo?: RefObject<HTMLElement | null> | undefined;
   readonly classes?: DrawerClasses | undefined;
   readonly className?: string | undefined;
@@ -61,6 +63,8 @@ export function FormDrawer({
   side = "end",
   size = "md",
   footerStart,
+  submitButtonProps,
+  cancelButtonProps,
   restoreFocusTo,
   classes,
   className,
@@ -107,22 +111,29 @@ export function FormDrawer({
         {footerStart ? <div className="ui-form-drawer__footer-start">{footerStart}</div> : null}
         <div className="ui-form-drawer__buttons">
           <Button
-            type="button"
             variant="ghost"
-            disabled={submitting}
-            onClick={() => {
-              guard.requestClose();
+            {...cancelButtonProps}
+            type="button"
+            data-slot="form-drawer-cancel"
+            disabled={Boolean(submitting || cancelButtonProps?.disabled)}
+            onClick={(event) => {
+              cancelButtonProps?.onClick?.(event);
+              if (!event.defaultPrevented) {
+                guard.requestClose();
+              }
             }}
           >
             {labels?.cancel ?? fdLabels?.cancel ?? uiLabels.cancel ?? "Cancel"}
           </Button>
           {onSubmit || formId ? (
             <Button
-              type="submit"
-              {...(effectiveFormId ? { form: effectiveFormId } : {})}
               variant="primary"
-              loading={submitting}
-              disabled={submitting || submitDisabled}
+              {...submitButtonProps}
+              type="submit"
+              data-slot="form-drawer-submit"
+              {...(effectiveFormId ? { form: effectiveFormId } : {})}
+              loading={Boolean(submitting || submitButtonProps?.loading)}
+              disabled={Boolean(submitting || submitDisabled || submitButtonProps?.disabled)}
             >
               {labels?.submit ?? fdLabels?.submit ?? uiLabels.submit ?? "Save"}
             </Button>

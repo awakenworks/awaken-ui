@@ -134,6 +134,7 @@ export {
   TextAreaField,
   TextField,
   type FieldContext,
+  type FieldControlSize,
   type FieldProps,
 } from "./forms/field.js";
 /** @deprecated Use `Field` and `SelectField` directly. Scheduled for removal in 1.0.0. */

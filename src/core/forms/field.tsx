@@ -9,6 +9,8 @@ import {
 } from "react";
 import { cx } from "../../internal/cx.js";
 
+export type FieldControlSize = "sm" | "md" | "lg";
+
 export type FieldContext = {
   readonly describedBy: string | undefined;
   readonly id: string;
@@ -23,6 +25,7 @@ export type FieldProps = {
   readonly help?: ReactNode;
   readonly info?: string | undefined;
   readonly required?: boolean | undefined;
+  readonly inline?: boolean | undefined;
   readonly className?: string | undefined;
   readonly labelClassName?: string | undefined;
   readonly helpClassName?: string | undefined;
@@ -39,6 +42,7 @@ export function Field({
   help,
   info,
   required,
+  inline,
   className,
   labelClassName,
   helpClassName,
@@ -58,7 +62,7 @@ export function Field({
     </>
   );
   return (
-    <div className={cx("ui-field", error !== undefined && "ui-field--invalid", className)}>
+    <div className={cx("ui-field", inline && "ui-field--inline", error !== undefined && "ui-field--invalid", className)}>
       {label === undefined ? null : labelAs === "label" ? (
         <label className={cx("ui-field__label", labelClassName)} data-required={required || undefined} htmlFor={id}>{labelContent}</label>
       ) : <div className={cx("ui-field__label", labelClassName)} data-required={required || undefined}>{labelContent}</div>}
@@ -75,6 +79,8 @@ type CommonFieldProps = {
   readonly error?: ReactNode;
   readonly help?: ReactNode;
   readonly info?: string | undefined;
+  readonly inline?: boolean | undefined;
+  readonly controlSize?: FieldControlSize | undefined;
   readonly fieldClassName?: string | undefined;
   readonly labelClassName?: string | undefined;
   readonly helpClassName?: string | undefined;
@@ -86,6 +92,8 @@ export function TextField({
   error,
   help,
   info,
+  inline,
+  controlSize,
   fieldClassName,
   labelClassName,
   helpClassName,
@@ -95,8 +103,8 @@ export function TextField({
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & CommonFieldProps & { readonly ref?: Ref<HTMLInputElement> | undefined }) {
   return (
-    <Field className={fieldClassName} labelClassName={labelClassName} helpClassName={helpClassName} label={label} action={action} error={error} help={help} info={info} required={props.required} controlId={id}>
-      {({ describedBy, id, invalid }) => <input {...props} ref={ref} id={id} className={cx("ui-input", className)} aria-describedby={describedBy} aria-invalid={invalid} />}
+    <Field className={fieldClassName} labelClassName={labelClassName} helpClassName={helpClassName} label={label} action={action} error={error} help={help} info={info} inline={inline} required={props.required} controlId={id}>
+      {({ describedBy, id, invalid }) => <input {...props} ref={ref} id={id} data-size={controlSize} className={cx("ui-input", className)} aria-describedby={describedBy} aria-invalid={invalid} />}
     </Field>
   );
 }
@@ -107,6 +115,8 @@ export function TextAreaField({
   error,
   help,
   info,
+  inline,
+  controlSize,
   fieldClassName,
   labelClassName,
   helpClassName,
@@ -116,8 +126,8 @@ export function TextAreaField({
   ...props
 }: TextareaHTMLAttributes<HTMLTextAreaElement> & CommonFieldProps & { readonly ref?: Ref<HTMLTextAreaElement> | undefined }) {
   return (
-    <Field className={fieldClassName} labelClassName={labelClassName} helpClassName={helpClassName} label={label} action={action} error={error} help={help} info={info} required={props.required} controlId={id}>
-      {({ describedBy, id, invalid }) => <textarea {...props} ref={ref} id={id} className={cx("ui-input", "ui-input--area", className)} aria-describedby={describedBy} aria-invalid={invalid} />}
+    <Field className={fieldClassName} labelClassName={labelClassName} helpClassName={helpClassName} label={label} action={action} error={error} help={help} info={info} inline={inline} required={props.required} controlId={id}>
+      {({ describedBy, id, invalid }) => <textarea {...props} ref={ref} id={id} data-size={controlSize} className={cx("ui-input", "ui-input--area", className)} aria-describedby={describedBy} aria-invalid={invalid} />}
     </Field>
   );
 }
@@ -128,6 +138,8 @@ export function SelectField({
   error,
   help,
   info,
+  inline,
+  controlSize,
   fieldClassName,
   labelClassName,
   helpClassName,
@@ -138,8 +150,8 @@ export function SelectField({
   ...props
 }: SelectHTMLAttributes<HTMLSelectElement> & CommonFieldProps & { readonly ref?: Ref<HTMLSelectElement> | undefined }) {
   return (
-    <Field className={fieldClassName} labelClassName={labelClassName} helpClassName={helpClassName} label={label} action={action} error={error} help={help} info={info} required={props.required} controlId={id}>
-      {({ describedBy, id, invalid }) => <select {...props} ref={ref} id={id} className={cx("ui-input", className)} aria-describedby={describedBy} aria-invalid={invalid}>{children}</select>}
+    <Field className={fieldClassName} labelClassName={labelClassName} helpClassName={helpClassName} label={label} action={action} error={error} help={help} info={info} inline={inline} required={props.required} controlId={id}>
+      {({ describedBy, id, invalid }) => <select {...props} ref={ref} id={id} data-size={controlSize} className={cx("ui-input", className)} aria-describedby={describedBy} aria-invalid={invalid}>{children}</select>}
     </Field>
   );
 }

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.38.0
+
+- **Neutral categorical visualization tokens (`--ui-viz-1..8`, `--ui-viz-*-soft`) & `useResolvedCssTokens`** (`tokens/contract.tokens.json`, `src/styles/contract.css`, `src/headless/use-resolved-css-tokens.ts`):
+  - Add 8-step light/dark categorical visualization color tokens and soft fills to the DTCG contract so canvas/SVG/graph consumers share a unified neutral palette without hand-coding hex colors.
+  - Export renderer-agnostic `readCssCustomProperties` and `useResolvedCssTokens` from `@awaken/ui/headless` with reactive `MutationObserver` updates on theme/brand changes.
+- **Form & drawer ergonomics (`FormDrawer`, `Field`, `TextField`, `SelectField`)** (`src/core/overlays/form-drawer.tsx`, `src/core/forms/field.tsx`, `src/styles/components-forms-data.css`):
+  - Add `submitButtonProps` and `cancelButtonProps` passthrough plus stable `data-slot="form-drawer-submit"` / `"form-drawer-cancel"` hooks to `FormDrawer`.
+  - Add `controlSize?: "sm" | "md" | "lg"` and `inline?: boolean` (`.ui-field--inline`) to `Field`, `TextField`, `TextAreaField`, and `SelectField` for compact toolbar/topbar controls.
+- **Expanded general-purpose icons in `@awaken/ui/icons`** (`src/icons/data.ts`, `src/icons/index.ts`):
+  - Add 31 common neutral UI, chart, and interaction Lucide icons (`BarChart3`, `PieChart`, `TrendingUp`, `Plug`, `Move`, `Bookmark`, `Calculator`, `Tag`, `Terminal`, `ThumbsUp`, `ThumbsDown`, `ZoomIn`, `ZoomOut`, and more).
+- **L4 pure layout `AppShell` primitive (`@awaken/ui/suite`)** (`src/suite/app-shell.tsx`, `src/styles/components-suite.css`):
+  - Add responsive, route-free `AppShell` (`header`, collapsible `sidebar`, `main`, optional `aside`, `immersive`, `density`, and automatic mobile `Drawer` handoff).
+- **Enhanced `@awaken/ui/testing` & `awaken-ui-doctor` guardrails** (`src/testing/contrast.ts`, `src/testing/audit.ts`, `scripts/doctor.mjs`):
+  - Add `buildPaletteContrastPairs` and `tokenUsage.forbidNonEmptyRatchetBaseline` to lock zeroed-out repositories permanently at 0 raw-color violations.
+  - Add `deprecated-core-symbol` and `hand-rolled-inline-confirm` advisory diagnostics to `awaken-ui-doctor`.
+
 ## 0.37.0
 
 - **Unified CSS export mental model (`@awaken/ui/styles/family.css`, `@awaken/ui/styles/preset-console.css`)** (`package.json`, `src/styles/preset-console.css`):

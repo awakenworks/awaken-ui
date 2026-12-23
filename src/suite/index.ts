@@ -5,6 +5,11 @@
  * L2 core primitives so core UI stays 100% domain-neutral.
  */
 export {
+  AppShell,
+  type AppShellLabels,
+  type AppShellProps,
+} from "./app-shell.js";
+export {
   DelegationStamp,
   type DelegationExecutionState,
   type DelegationStampLabels,

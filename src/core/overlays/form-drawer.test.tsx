@@ -160,4 +160,33 @@ describe("FormDrawer & useDirtyOverlayGuard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Drop edits" }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it("FD-8: forwards submitButtonProps, cancelButtonProps, and stable data-slot hooks", () => {
+    const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+    const onCancelClick = vi.fn();
+    const onOpenChange = vi.fn();
+    render(
+      <FormDrawer
+        open
+        onOpenChange={onOpenChange}
+        title="Configure rule"
+        onSubmit={onSubmit}
+        submitButtonProps={{ "data-testid": "btn-save-rule" } as Record<string, unknown>}
+        cancelButtonProps={{ onClick: onCancelClick }}
+      >
+        <input aria-label="Rule name" defaultValue="Rule A" />
+      </FormDrawer>,
+    );
+
+    const submitBtn = screen.getByTestId("btn-save-rule");
+    expect(submitBtn).toHaveAttribute("data-slot", "form-drawer-submit");
+    fireEvent.click(submitBtn);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+
+    const cancelBtn = screen.getByRole("button", { name: "Cancel" });
+    expect(cancelBtn).toHaveAttribute("data-slot", "form-drawer-cancel");
+    fireEvent.click(cancelBtn);
+    expect(onCancelClick).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
 });

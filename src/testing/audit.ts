@@ -99,6 +99,8 @@ export interface DesignSystemAuditOptions {
     readonly disallowGlobalTokenMutation?: boolean | undefined;
     /** Optional progressive per-file ratchet baseline (object or JSON file path). */
     readonly ratchetBaseline?: TokenRatchetBaseline | string | undefined;
+    /** When `true`, fail if `ratchetBaseline` still contains any non-zero file entries (locks a zeroed-out repo permanently at 0). */
+    readonly forbidNonEmptyRatchetBaseline?: boolean | undefined;
     /** When `ratchetBaseline` is a file path and `updateBaseline` is `true`, rewrite the baseline file with current counts. */
     readonly updateBaseline?: boolean | undefined;
   }> | undefined;
@@ -197,7 +199,17 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
           : options.tokenUsage.ratchetBaseline;
       const evaluated = applyTokenRatchetBaseline(rawTokenIssues, baseline);
       tokenIssues = evaluated.unbaselinedIssues;
-      tokenRatchetIssues = evaluated.ratchetIssues;
+      const nonEmptyIssues: TokenRatchetIssue[] = options.tokenUsage.forbidNonEmptyRatchetBaseline
+        ? Object.entries(baseline.maxViolationsByFile)
+            .filter(([, cap]) => cap > 0)
+            .map(([file, cap]) => ({
+              file,
+              kind: "stale_baseline" as const,
+              count: 0,
+              baseline: cap,
+            }))
+        : [];
+      tokenRatchetIssues = [...evaluated.ratchetIssues, ...nonEmptyIssues];
     } else {
       tokenIssues = rawTokenIssues;
     }

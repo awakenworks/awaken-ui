@@ -28,6 +28,14 @@ function assertValidDtcgGroup(node, path = []) {
 export function renderContractCss(t) {
   const c = t.color.light;
   const d = t.color.dark;
+  const vl = t.viz.light;
+  const vd = t.viz.dark;
+  const vizLightLines = Object.keys(vl)
+    .map((k) => `  --ui-viz-${k}: ${vl[k].$value};\n  --ui-viz-${k}-soft: color-mix(in srgb, var(--ui-viz-${k}) 16%, transparent);`)
+    .join("\n");
+  const vizDarkLines = Object.keys(vd)
+    .map((k) => `  --ui-viz-${k}: ${vd[k].$value};\n  --ui-viz-${k}-soft: color-mix(in srgb, var(--ui-viz-${k}) 22%, transparent);`)
+    .join("\n");
   const [e1, e2, e3, e4] = t.motion.easeDetent.$value;
   return `@layer awaken.tokens, awaken.base, awaken.components;
 
@@ -64,6 +72,8 @@ export function renderContractCss(t) {
   --ui-color-success: ${c.success.$value};
   --ui-color-warning: ${c.warning.$value};
   --ui-color-decision: ${c.decision.$value};
+
+${vizLightLines}
 
   --ui-font-size-xs: ${t.typography.size.xs.$value};
   --ui-font-size-sm: ${t.typography.size.sm.$value};
@@ -175,6 +185,7 @@ export function renderContractCss(t) {
   --ui-color-warning: ${d.warning.$value};
   --ui-color-warning-text: ${d.warning.$value};
   --ui-color-decision: ${d.decision.$value};
+${vizDarkLines}
   --ui-shadow-xs: ${t.shadow.dark.xs.$value};
   --ui-shadow-surface: ${t.shadow.dark.surface.$value};
   --ui-shadow-raised: ${t.shadow.dark.raised.$value};

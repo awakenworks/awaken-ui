@@ -35,6 +35,19 @@ const DATA_BRAND_RE = /\bdata-brand\b|dataset\.brand\b|setAttribute\(\s*["']data
 const CUSTOM_DATA_THEME_BLOCK_RE = /\[data-theme\s*=\s*["']([^"']+)["']\][^{]*\{([^}]*)\}/gi;
 const ROOT_BLOCK_RE = /:root\s*\{([^}]*)\}/g;
 
+const CORE_IMPORT_SPEC_RE = /import\s*\{([^}]+)\}\s*from\s*["']@awaken\/ui\/core["']/g;
+const DEPRECATED_CORE_SYMBOLS = new Set([
+  "Panel",
+  "PanelHeader",
+  "PanelBody",
+  "EditorForm",
+  "DialogSurface",
+  "FieldShell",
+  "SelectFieldShell",
+]);
+const INLINE_CONFIRM_TIMEOUT_RE =
+  /setTimeout\([\s\S]{0,120}?setConfirm[\s\S]{0,80}?,\s*(?:3[58]00|4000)\b/;
+
 const REQUIRED_CORE_BRIDGE_TOKENS = [
   "--ui-color-canvas",
   "--ui-color-surface",
@@ -205,6 +218,33 @@ export function runDoctor(targets, options = {}) {
 
   // Advisory 3: token bridge & theme scheme contract
   warnings.push(...analyzeTokenBridges(sourceFiles, cssFiles, markupFiles));
+
+  // Advisory 4: deprecated v1.0-removal core symbols & hand-rolled inline-confirm timers
+  for (const { file, content } of sourceFiles) {
+    if (/\.(?:test|spec)\.[cm]?tsx?$/.test(file)) continue;
+    for (const match of content.matchAll(CORE_IMPORT_SPEC_RE)) {
+      const syms = (match[1] ?? "")
+        .split(",")
+        .map((s) => s.trim().split(/\s+as\s+/)[0]?.trim())
+        .filter(Boolean);
+      const deprecated = syms.filter((s) => DEPRECATED_CORE_SYMBOLS.has(s));
+      if (deprecated.length > 0) {
+        warnings.push({
+          code: "deprecated-core-symbol",
+          file,
+          message: `Imports deprecated @awaken/ui/core symbol(s) scheduled for 1.0 removal: ${deprecated.join(", ")}. Migrate to Card, FormDrawer, Dialog, Field, or SelectField.`,
+        });
+      }
+    }
+    if (INLINE_CONFIRM_TIMEOUT_RE.test(content)) {
+      warnings.push({
+        code: "hand-rolled-inline-confirm",
+        file,
+        message:
+          "Detected hand-rolled 3.5s/4s inline confirmation setTimeout. Use `InlineConfirmButton` from `@awaken/ui/glassbox` instead.",
+      });
+    }
+  }
 
   const strict = Boolean(options.strict);
   const hasErrors = rootImportFiles.length > 0 || unusedStyleImports.length > 0;

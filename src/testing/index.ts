@@ -4,12 +4,14 @@ import { fileURLToPath } from "node:url";
 import { extractCssCustomProperties } from "./boundaries.js";
 
 export {
+  buildPaletteContrastPairs,
   checkContrastPairs,
   contrastRatio,
   parseColor,
   relativeLuminance,
   type ContrastIssue,
   type ContrastPair,
+  type PaletteContrastShape,
   type RgbColor,
 } from "./contrast.js";
 
