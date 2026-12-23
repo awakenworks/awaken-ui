@@ -3,6 +3,7 @@ import { Badge } from "../data/badge.js";
 import { AlertTriangle, CheckCircle2, LoaderCircle, RefreshCw, X } from "../../icons/index.js";
 import { cx } from "../../internal/cx.js";
 import { Button } from "../primitives/button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 import {
   useTaskTrayController,
   type TaskTrayApi,
@@ -85,16 +86,19 @@ export function TaskTray({
   renderLink,
   className,
 }: TaskTrayProps) {
+  const uiLabels = useUiLabels();
   if (!tasks.length) return null;
 
-  const regionLabel = labels?.regionLabel ?? "Background tasks";
+  const ttLabels = uiLabels.taskTray;
+  const regionLabel = labels?.regionLabel ?? ttLabels?.regionLabel ?? "Background tasks";
   const reassurance =
     labels?.reassuranceMessage
+    ?? ttLabels?.reassuranceMessage
     ?? "Still waiting for confirmation. Your request will not be submitted twice.";
-  const retryLabel = labels?.retryAction ?? "Retry original request";
-  const locateLabel = labels?.locateAction ?? "View";
-  const returnLabel = labels?.returnToSourceAction ?? "Return to source";
-  const dismissLabel = labels?.dismissAction ?? "Dismiss task";
+  const retryLabel = labels?.retryAction ?? ttLabels?.retryAction ?? uiLabels.retry ?? "Retry original request";
+  const locateLabel = labels?.locateAction ?? ttLabels?.locateAction ?? "View";
+  const returnLabel = labels?.returnToSourceAction ?? ttLabels?.returnToSourceAction ?? "Return to source";
+  const dismissLabel = labels?.dismissAction ?? ttLabels?.dismissAction ?? uiLabels.close ?? "Dismiss task";
 
   return (
     <aside
@@ -104,7 +108,10 @@ export function TaskTray({
       aria-live="polite"
     >
       {tasks.map((task) => {
-        const statusLabel = labels?.statuses?.[task.status] ?? DEFAULT_STATUS_LABELS[task.status];
+        const statusLabel =
+          labels?.statuses?.[task.status]
+          ?? ttLabels?.statuses?.[task.status]
+          ?? DEFAULT_STATUS_LABELS[task.status];
         const badgeTone =
           task.status === "succeeded"
             ? "success"

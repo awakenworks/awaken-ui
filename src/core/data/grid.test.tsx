@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { UiLabelsProvider } from "../primitives/ui-labels.js";
 import { DataGrid } from "./grid.js";
 
 describe("DataGrid", () => {
@@ -109,5 +110,41 @@ describe("DataGrid", () => {
     fireEvent.click(screen.getByRole("button", { name: "Columns" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Region" }));
     expect(onHidden).toHaveBeenCalledWith(new Set(["region"]));
+  });
+
+  it("works in zero-boilerplate uncontrolled mode and inherits labels from UiLabelsProvider", () => {
+    render(
+      <UiLabelsProvider
+        labels={{
+          dataGrid: {
+            searchPlaceholder: "Filter records",
+            columnsButton: "Visible cols",
+            formatRange: ({ from, to, total }) => `Showing ${from}-${to} / ${total}`,
+          },
+        }}
+      >
+        <DataGrid
+          rows={[
+            { id: "b", name: "Beta" },
+            { id: "a", name: "Alpha" },
+          ]}
+          columns={[
+            { key: "name", header: "Name", cell: (r) => r.name, sortValue: (r) => r.name },
+          ]}
+          rowKey={(r) => r.id}
+          filter={(r, q) => r.name.toLowerCase().includes(q.toLowerCase())}
+          columnVisibility
+          defaultSort="name"
+        />
+      </UiLabelsProvider>,
+    );
+
+    expect(screen.getByText("Showing 1-2 / 2")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Visible cols" })).toBeVisible();
+    expect(screen.getAllByRole("row")[1]).toHaveTextContent("Alpha");
+
+    fireEvent.change(screen.getByPlaceholderText("Filter records"), { target: { value: "bet" } });
+    expect(screen.getAllByRole("row")).toHaveLength(2);
+    expect(screen.getAllByRole("row")[1]).toHaveTextContent("Beta");
   });
 });

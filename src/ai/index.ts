@@ -91,6 +91,28 @@ export {
   type AiPatchProposal,
 } from "../pure/ai-patch.js";
 export {
+  useAiPatchSession,
+  type AiPatchSessionStatus,
+  type AiPatchUndoSnapshot,
+  type UseAiPatchSessionOptions,
+  type UseAiPatchSessionResult,
+} from "../headless/ai-patch.js";
+export {
+  useCopilotDock,
+  useDraftHandoff,
+  type IncomingDraftPrompt,
+  type UseCopilotDockOptions,
+  type UseCopilotDockResult,
+  type UseDraftHandoffOptions,
+  type UseDraftHandoffResult,
+} from "../headless/copilot-dock.js";
+export {
+  useCopilotConversations,
+  type CopilotConversationSummary,
+  type UseCopilotConversationsOptions,
+  type UseCopilotConversationsResult,
+} from "../headless/copilot-conversations.js";
+export {
   InlineObjectCard,
   type InlineObjectCardLabels,
   type InlineObjectCardProps,

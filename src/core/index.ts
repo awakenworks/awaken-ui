@@ -14,6 +14,9 @@ export { CopyButton, type CopyButtonProps } from "./primitives/copy-button.js";
 export {
   UiLabelsProvider,
   useUiLabels,
+  type DataGridUiLabels,
+  type FormDrawerUiLabels,
+  type TaskTrayUiLabels,
   type UiLabels,
   type UiLabelsExtension,
   type UiLabelsProviderProps,
@@ -345,6 +348,11 @@ export {
   SplitPane,
   Stack,
   ToolbarRow,
+  type ClusterProps,
+  type LayoutAlign,
+  type LayoutGap,
+  type LayoutJustify,
+  type StackProps,
 } from "./layout/layout.js";
 export {
   StickyActionBar,
@@ -370,6 +378,9 @@ export {
   CardBody,
   CardFooter,
   CardHeader,
+  type CardHeaderProps,
+  type CardProps,
+  type CardSectionProps,
 } from "./surfaces/card.js";
 /** @deprecated Use `Card` or `AdaptiveDetailPanel` instead. Scheduled for removal in 1.0.0. */
 export {

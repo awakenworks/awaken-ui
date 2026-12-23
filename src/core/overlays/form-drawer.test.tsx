@@ -1,5 +1,6 @@
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { UiLabelsProvider } from "../primitives/ui-labels.js";
 import { FormDrawer, useDirtyOverlayGuard } from "./form-drawer.js";
 
 /**
@@ -132,5 +133,31 @@ describe("FormDrawer & useDirtyOverlayGuard", () => {
     fireEvent.click(screen.getByRole("button", { name: "关闭表单" }));
     expect(onOpenChange).not.toHaveBeenCalled();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("FD-7: inherits discard prompt and button labels from UiLabelsProvider.formDrawer", () => {
+    const onOpenChange = vi.fn();
+    render(
+      <UiLabelsProvider
+        labels={{
+          cancel: "Abort",
+          formDrawer: {
+            discardPrompt: "Unsaved edits exist. Drop them?",
+            confirmDiscard: "Drop edits",
+            keepEditing: "Continue",
+          },
+        }}
+      >
+        <FormDrawer open onOpenChange={onOpenChange} title="Edit" dirty>
+          <input aria-label="Field" defaultValue="x" />
+        </FormDrawer>
+      </UiLabelsProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Abort" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Unsaved edits exist. Drop them?");
+    expect(screen.getByRole("button", { name: "Continue" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Drop edits" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

@@ -7,6 +7,39 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
  */
 export interface UiLabelsExtension {}
 
+export interface FormDrawerUiLabels {
+  readonly close?: string | undefined;
+  readonly submit?: string | undefined;
+  readonly cancel?: string | undefined;
+  readonly discardPrompt?: string | undefined;
+  readonly confirmDiscard?: string | undefined;
+  readonly keepEditing?: string | undefined;
+}
+
+export interface DataGridUiLabels {
+  readonly searchPlaceholder?: string | undefined;
+  readonly previous?: ReactNode | undefined;
+  readonly next?: ReactNode | undefined;
+  readonly columnsButton?: string | undefined;
+  readonly selectAllRows?: string | undefined;
+  readonly selectRow?: ((rowKey: string) => string) | undefined;
+  readonly formatRange?: ((range: {
+    readonly from: number;
+    readonly to: number;
+    readonly total: number;
+  }) => ReactNode) | undefined;
+}
+
+export interface TaskTrayUiLabels {
+  readonly regionLabel?: string | undefined;
+  readonly statuses?: Readonly<Partial<Record<"running" | "succeeded" | "failed" | "uncertain", string>>> | undefined;
+  readonly reassuranceMessage?: string | undefined;
+  readonly retryAction?: string | undefined;
+  readonly locateAction?: string | undefined;
+  readonly returnToSourceAction?: string | undefined;
+  readonly dismissAction?: string | undefined;
+}
+
 /**
  * Optional global default UI labels shared across `@awaken/ui` primitives.
  * Every component resolves copy in priority order:
@@ -36,6 +69,9 @@ export interface UiLabels extends UiLabelsExtension {
   readonly reset?: string | undefined;
   readonly readOnly?: string | undefined;
   readonly selectPlaceholder?: string | undefined;
+  readonly formDrawer?: FormDrawerUiLabels | undefined;
+  readonly dataGrid?: DataGridUiLabels | undefined;
+  readonly taskTray?: TaskTrayUiLabels | undefined;
 }
 
 export interface UiLabelsProviderProps {
@@ -47,18 +83,24 @@ const EMPTY_UI_LABELS: UiLabels = {};
 
 const UiLabelsContext = createContext<UiLabels>(EMPTY_UI_LABELS);
 
-function mergeGroup<T extends Record<string, string | undefined>>(
-  parentGroup: T | undefined,
-  overrideGroup: T | undefined,
-): T | undefined {
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function mergeGroup(
+  parentGroup: Record<string, unknown> | undefined,
+  overrideGroup: Record<string, unknown> | undefined,
+): Record<string, unknown> | undefined {
   if (!overrideGroup) return parentGroup;
-  const defined: Record<string, string> = {};
+  const merged: Record<string, unknown> = { ...(parentGroup ?? {}) };
   for (const [key, value] of Object.entries(overrideGroup)) {
-    if (value !== undefined) {
-      defined[key] = value;
-    }
+    if (value === undefined) continue;
+    const prev = merged[key];
+    merged[key] = isPlainRecord(prev) && isPlainRecord(value)
+      ? mergeGroup(prev, value)
+      : value;
   }
-  return { ...(parentGroup ?? {}), ...defined } as T;
+  return merged;
 }
 
 /**
@@ -72,11 +114,9 @@ export function UiLabelsProvider({ labels, children }: UiLabelsProviderProps) {
     const next: Record<string, unknown> = { ...parent };
     for (const [key, value] of Object.entries(labels)) {
       if (value === undefined) continue;
-      if (typeof value === "object" && value !== null) {
-        next[key] = mergeGroup(
-          (parent as Record<string, Record<string, string | undefined> | undefined>)[key],
-          value as Record<string, string | undefined>,
-        );
+      if (isPlainRecord(value)) {
+        const parentVal = (parent as Record<string, unknown>)[key];
+        next[key] = mergeGroup(isPlainRecord(parentVal) ? parentVal : undefined, value);
       } else {
         next[key] = value;
       }

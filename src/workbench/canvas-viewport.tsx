@@ -165,12 +165,15 @@ export function CanvasViewport({
 
   const zoomPct = `${Math.round(viewport.transform.zoom * 100)}%`;
 
+  const cvLabels = uiLabels.canvasViewport;
+  const regionAria = labels?.regionLabel ?? cvLabels?.regionLabel ?? "Interactive canvas";
+
   return (
     <div
       {...props}
       ref={setStageRef}
       role="region"
-      aria-label={labels?.regionLabel ?? "Interactive canvas"}
+      aria-label={regionAria}
       tabIndex={0}
       className={cx("ui-canvas-viewport", className)}
       data-grid={grid}
@@ -192,12 +195,12 @@ export function CanvasViewport({
       </div>
       {overlay}
       {showToolbar ? (
-        <div className="ui-canvas-viewport__toolbar" role="toolbar" aria-label={labels?.regionLabel ?? "Canvas controls"}>
+        <div className="ui-canvas-viewport__toolbar" role="toolbar" aria-label={labels?.regionLabel ?? cvLabels?.regionLabel ?? "Canvas controls"}>
           <Button
             type="button"
             size="sm"
             variant="icon"
-            aria-label={labels?.zoomOut ?? "Zoom out"}
+            aria-label={labels?.zoomOut ?? cvLabels?.zoomOut ?? "Zoom out"}
             icon={<Minimize2 size={14} />}
             onClick={() => viewport.zoomOut()}
           />
@@ -206,7 +209,7 @@ export function CanvasViewport({
             type="button"
             size="sm"
             variant="icon"
-            aria-label={labels?.zoomIn ?? "Zoom in"}
+            aria-label={labels?.zoomIn ?? cvLabels?.zoomIn ?? "Zoom in"}
             icon={<Plus size={14} />}
             onClick={() => viewport.zoomIn()}
           />
@@ -214,7 +217,7 @@ export function CanvasViewport({
             type="button"
             size="sm"
             variant="icon"
-            aria-label={labels?.resetView ?? uiLabels.reset ?? "Reset view"}
+            aria-label={labels?.resetView ?? cvLabels?.resetView ?? uiLabels.reset ?? "Reset view"}
             icon={<RotateCcw size={14} />}
             onClick={() => viewport.reset()}
           />
@@ -223,7 +226,7 @@ export function CanvasViewport({
               type="button"
               size="sm"
               variant="icon"
-              aria-label={labels?.fitView ?? "Fit to view"}
+              aria-label={labels?.fitView ?? cvLabels?.fitView ?? "Fit to view"}
               icon={<Maximize2 size={14} />}
               onClick={handleFit}
             />

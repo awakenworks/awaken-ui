@@ -8,6 +8,7 @@ import {
 } from "../../pure/data-grid.js";
 import { Popover } from "../overlays/popover.js";
 import { Button } from "../primitives/button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 
 export type DataGridColumnAlign = "start" | "end" | "left" | "right";
 
@@ -33,14 +34,14 @@ export interface DataGridState {
 }
 
 export interface DataGridLabels {
-  readonly searchPlaceholder: string;
-  readonly previous: ReactNode;
-  readonly next: ReactNode;
-  readonly formatRange: (range: {
+  readonly searchPlaceholder?: string | undefined;
+  readonly previous?: ReactNode | undefined;
+  readonly next?: ReactNode | undefined;
+  readonly formatRange?: ((range: {
     readonly from: number;
     readonly to: number;
     readonly total: number;
-  }) => ReactNode;
+  }) => ReactNode) | undefined;
   readonly columnsButton?: string | undefined;
   readonly selectAllRows?: string | undefined;
   readonly selectRow?: ((rowKey: string) => string) | undefined;
@@ -68,8 +69,16 @@ export interface DataGridProps<Row> {
   readonly rows: readonly Row[];
   readonly columns: readonly DataGridColumn<Row>[];
   readonly rowKey: (row: Row) => string;
-  readonly state: DataGridState;
-  readonly labels: DataGridLabels;
+  /** Optional controlled state; when omitted, `DataGrid` manages search, sort, and page internally. */
+  readonly state?: DataGridState | undefined;
+  /** Optional label overrides; defaults inherit from `UiLabelsProvider.dataGrid` and neutral English fallbacks. */
+  readonly labels?: DataGridLabels | undefined;
+  /** Initial sort column key for uncontrolled mode. */
+  readonly defaultSort?: string | undefined;
+  /** Initial sort direction for uncontrolled mode. */
+  readonly defaultDir?: "asc" | "desc" | undefined;
+  /** Enable uncontrolled column-visibility toggle menu when `hiddenColumns` is not controlled. */
+  readonly columnVisibility?: boolean | undefined;
   readonly filter?: (row: Row, query: string) => boolean;
   readonly onRowClick?: (row: Row) => void;
   readonly pageSize?: number;
@@ -95,8 +104,8 @@ export interface DataGridProps<Row> {
   /** Accessible label for the per-card action when `onRowClick` is present. */
   readonly mobileRowActionLabel?: ReactNode | ((row: Row) => ReactNode);
   readonly renderMobileLoading?: () => ReactNode;
-  readonly renderLoading: (columns: number) => ReactNode;
-  readonly renderEmpty: () => ReactNode;
+  readonly renderLoading?: ((columns: number) => ReactNode) | undefined;
+  readonly renderEmpty?: (() => ReactNode) | undefined;
   readonly classes?: DataGridClasses;
 }
 
@@ -124,8 +133,11 @@ export function DataGrid<Row>({
   rows,
   columns,
   rowKey,
-  state,
+  state: controlledState,
   labels,
+  defaultSort = "",
+  defaultDir = "asc",
+  columnVisibility = false,
   filter,
   onRowClick,
   pageSize = 20,
@@ -135,8 +147,8 @@ export function DataGrid<Row>({
   totalRows,
   selectedKeys,
   onSelectedKeysChange,
-  hiddenColumns,
-  onHiddenColumnsChange,
+  hiddenColumns: controlledHidden,
+  onHiddenColumnsChange: controlledOnHiddenChange,
   virtualize,
   locale,
   mobileCards = false,
@@ -146,6 +158,42 @@ export function DataGrid<Row>({
   renderEmpty,
   classes,
 }: DataGridProps<Row>) {
+  const uiLabels = useUiLabels();
+  const [internalQ, setInternalQ] = useState("");
+  const [internalSort, setInternalSort] = useState(defaultSort);
+  const [internalDir, setInternalDir] = useState<"asc" | "desc">(defaultDir);
+  const [internalPage, setInternalPage] = useState(1);
+  const [internalHidden, setInternalHidden] = useState<ReadonlySet<string>>(() => new Set());
+
+  const state: DataGridState = controlledState ?? {
+    q: internalQ,
+    sort: internalSort,
+    dir: internalDir,
+    page: internalPage,
+    setQ: (v) => { setInternalQ(v); setInternalPage(1); },
+    setSort: (key) => {
+      if (internalSort === key) setInternalDir((d) => (d === "asc" ? "desc" : "asc"));
+      else { setInternalSort(key); setInternalDir("asc"); }
+    },
+    setPage: setInternalPage,
+  };
+
+  const hiddenColumns = controlledHidden ?? (columnVisibility ? internalHidden : undefined);
+  const onHiddenColumnsChange = controlledOnHiddenChange ?? (columnVisibility ? setInternalHidden : undefined);
+
+  const dgLabels = uiLabels.dataGrid;
+  const searchPlaceholder = labels?.searchPlaceholder ?? dgLabels?.searchPlaceholder ?? uiLabels.search ?? "Search...";
+  const previousLabel = labels?.previous ?? dgLabels?.previous ?? uiLabels.previous ?? "Previous";
+  const nextLabel = labels?.next ?? dgLabels?.next ?? uiLabels.next ?? "Next";
+  const columnsButtonLabel = labels?.columnsButton ?? dgLabels?.columnsButton ?? "Columns";
+  const selectAllLabel = labels?.selectAllRows ?? dgLabels?.selectAllRows ?? "Select all rows";
+  const selectRowLabel = labels?.selectRow ?? dgLabels?.selectRow;
+  const formatRange = labels?.formatRange ?? dgLabels?.formatRange ?? (({ from, to, total: t }) => `${from}-${to} of ${t}`);
+  const effectiveRenderLoading = renderLoading ?? ((cols: number) => (
+    <tbody><tr><td className="ui-data-grid__empty" colSpan={cols}>{uiLabels.loading ?? "Loading..."}</td></tr></tbody>
+  ));
+  const effectiveRenderEmpty = renderEmpty ?? (() => uiLabels.empty ?? "No items");
+
   const [scrollTop, setScrollTop] = useState(0);
   const selectAllRef = useRef<HTMLInputElement | null>(null);
   const resolvedLocale =
@@ -227,16 +275,16 @@ export function DataGrid<Row>({
         <div className={cx("ui-data-grid__toolbar-lead", classes?.toolbarLead)}>
           {filter || mode === "server" ? (
             <input
-              aria-label={labels.searchPlaceholder}
+              aria-label={searchPlaceholder}
               className={cx("ui-input", "ui-data-grid__search", classes?.search)}
-              placeholder={labels.searchPlaceholder}
+              placeholder={searchPlaceholder}
               value={state.q}
               onChange={(event) => state.setQ(event.target.value)}
             />
           ) : null}
           {canConfigureColumns ? (
             <Popover
-              aria-label={labels.columnsButton ?? "Columns"}
+              aria-label={columnsButtonLabel}
               placement="bottom-start"
               content={
                 <div className="ui-data-grid__columns-menu">
@@ -264,14 +312,14 @@ export function DataGrid<Row>({
               }
             >
               <Button type="button" size="sm" variant="secondary" icon={<SlidersHorizontal size={14} />}>
-                {labels.columnsButton ?? "Columns"}
+                {columnsButtonLabel}
               </Button>
             </Popover>
           ) : null}
           {toolbar}
         </div>
         <span className={cx("ui-data-grid__range", classes?.range)}>
-          {total === 0 ? null : labels.formatRange({
+          {total === 0 ? null : formatRange({
             from: virtualize ? 1 : (page - 1) * pageSize + 1,
             to: virtualize ? total : Math.min(page * pageSize, total),
             total,
@@ -292,7 +340,7 @@ export function DataGrid<Row>({
                   <input
                     ref={selectAllRef}
                     type="checkbox"
-                    aria-label={labels.selectAllRows ?? "Select all rows"}
+                    aria-label={selectAllLabel}
                     checked={allPageSelected}
                     onChange={() =>
                       onSelectedKeysChange!(toggleAllSelectionKeys(selectedKeys!, visibleRowKeys))
@@ -342,7 +390,7 @@ export function DataGrid<Row>({
               })}
             </tr>
           </thead>
-          {loading ? renderLoading(totalColSpan) : (
+          {loading ? effectiveRenderLoading(totalColSpan) : (
             <tbody>
               {virtualWindow && virtualWindow.topPadding > 0 ? (
                 <tr aria-hidden="true" className="ui-data-grid__spacer">
@@ -366,7 +414,7 @@ export function DataGrid<Row>({
                       <td className="ui-data-grid__select-cell" onClick={(event) => event.stopPropagation()}>
                         <input
                           type="checkbox"
-                          aria-label={labels.selectRow ? labels.selectRow(key) : `Select row ${key}`}
+                          aria-label={selectRowLabel ? selectRowLabel(key) : `Select row ${key}`}
                           checked={isSelected}
                           onChange={() => onSelectedKeysChange!(toggleSelectionKey(selectedKeys!, key))}
                         />
@@ -386,7 +434,7 @@ export function DataGrid<Row>({
                 </tr>
               ) : null}
               {pageRows.length === 0 ? (
-                <tr><td className="ui-data-grid__empty" colSpan={totalColSpan}>{renderEmpty()}</td></tr>
+                <tr><td className="ui-data-grid__empty" colSpan={totalColSpan}>{effectiveRenderEmpty()}</td></tr>
               ) : null}
             </tbody>
           )}
@@ -419,7 +467,7 @@ export function DataGrid<Row>({
                   ) : null}
                 </article>
               ))}
-              {pageRows.length === 0 ? renderEmpty() : null}
+              {pageRows.length === 0 ? effectiveRenderEmpty() : null}
             </>
           )}
         </div>
@@ -428,12 +476,12 @@ export function DataGrid<Row>({
         <div className={cx("ui-data-grid__pager", classes?.pager)}>
           <Button className={classes?.button} disabled={page <= 1}
             onClick={() => state.setPage(page - 1)} type="button">
-            {labels.previous}
+            {previousLabel}
           </Button>
           <span className={classes?.muted}>{page} / {pages}</span>
           <Button className={classes?.button} disabled={page >= pages}
             onClick={() => state.setPage(page + 1)} type="button">
-            {labels.next}
+            {nextLabel}
           </Button>
         </div>
       ) : null}

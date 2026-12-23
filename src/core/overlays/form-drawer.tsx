@@ -85,18 +85,19 @@ export function FormDrawer({
     return guard.requestClose();
   };
 
+  const fdLabels = uiLabels.formDrawer;
   const footer = (
     <div className="ui-form-drawer__footer">
       {guard.confirmingDiscard ? (
         <InlineNotice tone="warning" className="ui-form-drawer__discard">
           <div className="ui-form-drawer__discard-row" role="alert">
-            <span>{labels?.discardPrompt ?? "You have unsaved changes. Discard them?"}</span>
+            <span>{labels?.discardPrompt ?? fdLabels?.discardPrompt ?? "You have unsaved changes. Discard them?"}</span>
             <div className="ui-form-drawer__discard-actions">
               <Button type="button" size="sm" variant="danger" onClick={guard.confirmDiscard}>
-                {labels?.confirmDiscard ?? "Discard changes"}
+                {labels?.confirmDiscard ?? fdLabels?.confirmDiscard ?? "Discard changes"}
               </Button>
               <Button type="button" size="sm" variant="ghost" onClick={guard.cancelDiscard}>
-                {labels?.keepEditing ?? "Keep editing"}
+                {labels?.keepEditing ?? fdLabels?.keepEditing ?? "Keep editing"}
               </Button>
             </div>
           </div>
@@ -113,7 +114,7 @@ export function FormDrawer({
               guard.requestClose();
             }}
           >
-            {labels?.cancel ?? uiLabels.cancel ?? "Cancel"}
+            {labels?.cancel ?? fdLabels?.cancel ?? uiLabels.cancel ?? "Cancel"}
           </Button>
           {onSubmit || formId ? (
             <Button
@@ -123,7 +124,7 @@ export function FormDrawer({
               loading={submitting}
               disabled={submitting || submitDisabled}
             >
-              {labels?.submit ?? uiLabels.submit ?? "Save"}
+              {labels?.submit ?? fdLabels?.submit ?? uiLabels.submit ?? "Save"}
             </Button>
           ) : null}
         </div>
@@ -145,7 +146,7 @@ export function FormDrawer({
       onOpenChange={handleOpenChange}
       title={title}
       {...(description !== undefined ? { description } : {})}
-      closeLabel={labels?.close ?? uiLabels.close ?? "Close form"}
+      closeLabel={labels?.close ?? fdLabels?.close ?? uiLabels.close ?? "Close form"}
       side={side}
       size={size}
       footer={footer}
