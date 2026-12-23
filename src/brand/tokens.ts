@@ -3,6 +3,13 @@ import type { BrandMarkName } from "./marks.js";
 
 export { MOTION_TOKENS };
 export type { MotionTimingConstants as MotionTokenSet };
+export {
+  createBrandThemeCss,
+  type BrandThemeBridgeOptions,
+  type BrandThemeBridgeResult,
+  type BrandThemeContrastIssue,
+  type BrandThemeSchemeInput,
+} from "./theme-bridge.js";
 
 export type FamilyScheme = "light" | "dark";
 

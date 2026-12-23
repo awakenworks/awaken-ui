@@ -11,6 +11,13 @@ import {
 } from "./boundaries.js";
 import { checkContrastPairs, type ContrastIssue, type ContrastPair } from "./contrast.js";
 import { loadAllUiDistTokens, loadContractTokens } from "./index.js";
+import {
+  applyTokenRatchetBaseline,
+  loadTokenRatchetBaseline,
+  writeTokenRatchetBaseline,
+  type TokenRatchetBaseline,
+  type TokenRatchetIssue,
+} from "./ratchet.js";
 
 const ROOT_IMPORT_RE = /\bfrom\s+["']@awaken\/ui["']/;
 const LAYER_STYLE_RULES = [
@@ -18,6 +25,7 @@ const LAYER_STYLE_RULES = [
   { stylesheet: "@awaken/ui/styles/ai.css", layerSubpath: "@awaken/ui/ai" },
   { stylesheet: "@awaken/ui/styles/chat.css", layerSubpath: "@awaken/ui/ai" },
   { stylesheet: "@awaken/ui/styles/workbench.css", layerSubpath: "@awaken/ui/workbench" },
+  { stylesheet: "@awaken/ui/styles/suite.css", layerSubpath: "@awaken/ui/suite" },
 ] as const;
 const SOURCE_EXTS = new Set([".ts", ".tsx", ".mts", ".cts"]);
 const TOKEN_AUDIT_EXTS = new Set([".css", ".ts", ".tsx", ".mts", ".cts"]);
@@ -89,6 +97,10 @@ export interface DesignSystemAuditOptions {
     readonly disallowRawColorFunctions?: boolean | undefined;
     readonly disallowRawZIndex?: boolean | undefined;
     readonly disallowGlobalTokenMutation?: boolean | undefined;
+    /** Optional progressive per-file ratchet baseline (object or JSON file path). */
+    readonly ratchetBaseline?: TokenRatchetBaseline | string | undefined;
+    /** When `ratchetBaseline` is a file path and `updateBaseline` is `true`, rewrite the baseline file with current counts. */
+    readonly updateBaseline?: boolean | undefined;
   }> | undefined;
   /** Optional file line-limit ratchet check. */
   readonly fileLineLimits?: Readonly<{
@@ -114,6 +126,7 @@ export interface DesignSystemAuditReport {
   readonly contrastIssues: readonly ContrastIssue[];
   readonly reducedMotionIssues: readonly ReducedMotionIssue[];
   readonly tokenIssues: readonly TokenUsageIssue[];
+  readonly tokenRatchetIssues: readonly TokenRatchetIssue[];
   readonly fileLineIssues: readonly FileLineLimitIssue[];
   readonly rootImportFiles: readonly string[];
   readonly unusedStyleImports: readonly UnusedStyleImportIssue[];
@@ -135,6 +148,7 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
     resolvedCssFiles.length > 0 ? checkReducedMotion({ cssFiles: resolvedCssFiles }) : [];
 
   let tokenIssues: readonly TokenUsageIssue[] = [];
+  let tokenRatchetIssues: readonly TokenRatchetIssue[] = [];
   if (options.tokenUsage) {
     const definedTokens =
       options.tokenUsage.includeAllUiTokens === false ? loadContractTokens() : loadAllUiDistTokens();
@@ -151,7 +165,7 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
           )
         : []),
     ];
-    tokenIssues = checkTokenUsage({
+    const rawTokenIssues = checkTokenUsage({
       files: tokenFiles,
       definedTokens,
       ...(options.tokenUsage.allowedPrefixes !== undefined
@@ -173,6 +187,20 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
         ? { disallowGlobalTokenMutation: options.tokenUsage.disallowGlobalTokenMutation }
         : {}),
     });
+
+    if (options.tokenUsage.ratchetBaseline !== undefined) {
+      const baseline =
+        typeof options.tokenUsage.ratchetBaseline === "string"
+          ? options.tokenUsage.updateBaseline
+            ? writeTokenRatchetBaseline(options.tokenUsage.ratchetBaseline, rawTokenIssues)
+            : loadTokenRatchetBaseline(options.tokenUsage.ratchetBaseline)
+          : options.tokenUsage.ratchetBaseline;
+      const evaluated = applyTokenRatchetBaseline(rawTokenIssues, baseline);
+      tokenIssues = evaluated.unbaselinedIssues;
+      tokenRatchetIssues = evaluated.ratchetIssues;
+    } else {
+      tokenIssues = rawTokenIssues;
+    }
   }
 
   let fileLineIssues: readonly FileLineLimitIssue[] = [];
@@ -238,6 +266,7 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
     contrastIssues.length
     + reducedMotionIssues.length
     + tokenIssues.length
+    + tokenRatchetIssues.length
     + fileLineIssues.length
     + rootImportFiles.length
     + unusedStyleImports.length;
@@ -248,6 +277,7 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
     contrastIssues,
     reducedMotionIssues,
     tokenIssues,
+    tokenRatchetIssues,
     fileLineIssues,
     rootImportFiles,
     unusedStyleImports,

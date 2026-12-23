@@ -1,6 +1,6 @@
 {
   "name": "@awaken/ui",
-  "version": "0.36.1",
+  "version": "0.37.0",
   "description": "Shared, product-neutral React UI primitives for Awaken products.",
   "license": "MIT",
   "type": "module",
@@ -67,6 +67,8 @@
     "./styles/workbench.css": "./dist/styles/workbench.css",
     "./styles/diff.css": "./dist/styles/diff.css",
     "./styles/motion.css": "./dist/styles/motion.css",
+    "./styles/family.css": "./dist/styles/family.css",
+    "./styles/preset-console.css": "./dist/styles/preset-console.css",
     "./styles/themes/awaken.css": "./dist/styles/themes/awaken.css",
     "./styles/themes/oversight.css": "./dist/styles/themes/oversight.css",
     "./styles.css": "./dist/styles.css",
@@ -113,6 +115,14 @@
     "./i18n/react": {
       "types": "./dist/i18n/react.d.ts",
       "import": "./dist/i18n/react.js"
+    },
+    "./i18n/zh-CN": {
+      "types": "./dist/i18n/zh-cn.d.ts",
+      "import": "./dist/i18n/zh-cn.js"
+    },
+    "./i18n/en-US": {
+      "types": "./dist/i18n/en-us.d.ts",
+      "import": "./dist/i18n/en-us.js"
     }
   },
   "scripts": {

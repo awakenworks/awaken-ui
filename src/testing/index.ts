@@ -35,6 +35,17 @@ export {
   type UnusedStyleImportIssue,
 } from "./audit.js";
 
+export {
+  applyTokenRatchetBaseline,
+  buildTokenRatchetBaseline,
+  DEFAULT_RATCHET_KINDS,
+  loadTokenRatchetBaseline,
+  writeTokenRatchetBaseline,
+  type TokenRatchetBaseline,
+  type TokenRatchetEvaluation,
+  type TokenRatchetIssue,
+} from "./ratchet.js";
+
 /**
  * Load every `--ui-*` custom property declared in `@awaken/ui`'s
  * `styles/contract.css` (works from both source and compiled `dist`).

@@ -745,6 +745,11 @@
     "useAppearance:value"
   ],
   "./brand/tokens": [
+    "BrandThemeBridgeOptions:type",
+    "BrandThemeBridgeResult:type",
+    "BrandThemeContrastIssue:type",
+    "BrandThemeSchemeInput:type",
+    "createBrandThemeCss:value",
     "FAMILY_PALETTES:value",
     "FamilyPalette:type",
     "FamilyScheme:type",
@@ -1304,11 +1309,17 @@
     "TranslationSource:type",
     "TranslationValues:type"
   ],
+  "./i18n/en-US": [
+    "enUSUiLabels:value"
+  ],
   "./i18n/react": [
     "createI18n:value",
     "I18nConfig:type",
     "I18nContextValue:type",
     "I18nProviderProps:type"
+  ],
+  "./i18n/zh-CN": [
+    "zhCNUiLabels:value"
   ],
   "./icons": [
     "Activity:value",
@@ -1733,6 +1744,8 @@
     "SuiteSwitcherProps:type"
   ],
   "./testing": [
+    "applyTokenRatchetBaseline:value",
+    "buildTokenRatchetBaseline:value",
     "checkContrastPairs:value",
     "checkFileLineLimits:value",
     "checkReducedMotion:value",
@@ -1740,6 +1753,7 @@
     "ContrastIssue:type",
     "ContrastPair:type",
     "contrastRatio:value",
+    "DEFAULT_RATCHET_KINDS:value",
     "DesignSystemAuditOptions:type",
     "DesignSystemAuditReport:type",
     "extractCssCustomProperties:value",
@@ -1748,6 +1762,7 @@
     "FileLineLimitOptions:type",
     "loadAllUiDistTokens:value",
     "loadContractTokens:value",
+    "loadTokenRatchetBaseline:value",
     "parseColor:value",
     "ReducedMotionIssue:type",
     "ReducedMotionOptions:type",
@@ -1755,9 +1770,13 @@
     "RgbColor:type",
     "runDesignSystemAudit:value",
     "SourceFileInput:type",
+    "TokenRatchetBaseline:type",
+    "TokenRatchetEvaluation:type",
+    "TokenRatchetIssue:type",
     "TokenUsageIssue:type",
     "TokenUsageOptions:type",
-    "UnusedStyleImportIssue:type"
+    "UnusedStyleImportIssue:type",
+    "writeTokenRatchetBaseline:value"
   ],
   "./workbench": [
     "AdaptiveDetailPanel:value",

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.37.0
+
+- **Unified CSS export mental model (`@awaken/ui/styles/family.css`, `@awaken/ui/styles/preset-console.css`)** (`package.json`, `src/styles/preset-console.css`):
+  - Export `@awaken/ui/styles/family.css` alongside `@awaken/ui/brand/family.css` (100% backward compatible) so all stylesheets live consistently under `@awaken/ui/styles/*`.
+  - Add `@awaken/ui/styles/preset-console.css` bundling `contract + core + glassbox + workbench + diff + suite` in canonical `@layer` order for 1-line console setup.
+- **Built-in UI label presets (`@awaken/ui/i18n/zh-CN`, `@awaken/ui/i18n/en-US`)** (`src/i18n/zh-cn.ts`, `src/i18n/en-us.ts`):
+  - Ship zero-React-runtime `zhCNUiLabels` and `enUSUiLabels` presets covering all L2 core and L3 AI/Glass-Box/Workbench label groups with 100% key parity so products wire `<AwakenUiProvider labels={zhCNUiLabels}>` in one line.
+- **Progressive per-file token ratchet baseline in `@awaken/ui/testing`** (`src/testing/ratchet.ts`, `src/testing/audit.ts`, `src/testing/index.ts`):
+  - Add `ratchetBaseline` (inline object or JSON file path) and `updateBaseline` to `runDesignSystemAudit({ tokenUsage })`, plus `applyTokenRatchetBaseline`, `buildTokenRatchetBaseline`, `loadTokenRatchetBaseline`, and `writeTokenRatchetBaseline`.
+  - Guarantee 0 violations in new files, block regressions in grandfathered files, flag stale baselines when debt shrinks, and keep `undefined_token` strictly fail-closed.
+- **`awaken-ui-doctor` `--fix`, `--strict`, `--json`, and theme/provider diagnostics** (`scripts/doctor.mjs`):
+  - Add safe deterministic `--fix` (auto-runs `awaken-ui-codemod --write` and strips unused L3/L4 layer CSS imports).
+  - Add advisory diagnostics for monolithic `components.css`/`styles.css` (with minimal layered replacement list), missing `AwakenUiProvider`/`UiLabelsProvider`, missing `data-brand` with `family.css`, custom `[data-theme="..."]` missing explicit `color-scheme` (for `light-dark()`), and incomplete `:root` `--ui-color-*` bridges.
+- **Declarative brand theme bridge generator (`createBrandThemeCss`)** (`src/brand/theme-bridge.ts`, `src/brand/tokens.ts`, `src/internal/color-contrast.ts`):
+  - Export `createBrandThemeCss` from `@awaken/ui/brand/tokens` to derive full layered `--ui-color-*` bridges from 4–5 seed colors via `oklab` `color-mix`, auto-select accessible `--ui-color-on-accent`, emit explicit `color-scheme` declarations (supporting custom `themeAttr` like `daylight`), and validate all concrete pairs against WCAG AA (`strict: true` throws on failure).
+
 ## 0.36.1
 
 - **Fix `family.css` & `family.tokens.json` motion token serialization** (`scripts/build-tokens.mjs`, `src/styles/family.css`, `tests/testing-guardrails.test.ts`):

@@ -42,15 +42,19 @@ const ALLOWED_LAYER_DEPS = {
   i18n: new Set(["i18n", "core"]),
   motion: new Set(["motion"]),
   internal: new Set(["internal"]),
-  testing: new Set(["testing"]),
+  testing: new Set(["testing", "internal"]),
 };
 
 const IMPORT_RE = /(?:import|export)\s+(?:type\s+)?[\s\S]*?from\s+["']([^"']+)["']/g;
 const RUNTIME_IMPORT_RE = /(?:import|export)\s+(?!type\b)(?:[\s\S]*?)from\s+["']([^"']+)["']/g;
 const SIDE_EFFECT_IMPORT_RE = /(?:^|\n)\s*import\s+["']([^"']+)["']/g;
 
-// Files intentionally referencing CJK patterns (e.g., MT-artifact detection regexes).
-const ZERO_CJK_EMOJI_ALLOWLIST = new Set(["i18n/catalog-structure.ts"]);
+// Files intentionally containing CJK patterns or opt-in locale presets
+// (never imported by L0-L4 runtime layers).
+const ZERO_CJK_EMOJI_ALLOWLIST = new Set([
+  "i18n/catalog-structure.ts",
+  "i18n/zh-cn.ts",
+]);
 const FORBIDDEN_CJK_RE = /[\u3400-\u4DBF\u4E00-\u9FFF]/u;
 const FORBIDDEN_EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u23E9-\u23FA]/u;
 const REGEX_PREFIX_CHARS = new Set([
@@ -368,6 +372,7 @@ async function visit(directory) {
     // Strict L0-L4 physical directory DAG enforcement
     if (topDir && ALLOWED_LAYER_DEPS[topDir]) {
       const allowedTargets = ALLOWED_LAYER_DEPS[topDir];
+      const runtimeSpecifiers = new Set(extractRuntimeImportSpecifiers(content));
       for (const spec of specifiers) {
         if ((topDir === "pure" || topDir === "headless") && spec.endsWith(".css")) {
           violations.push(`${displayPath}: ${topDir} layer must not import CSS (${spec})`);
@@ -378,7 +383,11 @@ async function visit(directory) {
         if (!resolved) continue;
         const targetRel = relative(root, resolved).replaceAll("\\", "/");
         const targetTop = targetRel.includes("/") ? targetRel.split("/")[0] : null;
-        if (targetTop && !allowedTargets.has(targetTop)) {
+        const isI18nLabelTypeAugmentation =
+          topDir === "i18n"
+          && !runtimeSpecifiers.has(spec)
+          && /^(?:ai|glassbox|workbench)\/ui-labels\.ts$/.test(targetRel);
+        if (targetTop && !allowedTargets.has(targetTop) && !isI18nLabelTypeAugmentation) {
           violations.push(
             `${displayPath}: layer "${topDir}" must not depend on "${targetTop}" (${spec})`,
           );
