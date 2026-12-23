@@ -20,9 +20,9 @@ export type CommandPaletteItem = Readonly<{
 }>;
 
 export type CommandPaletteLabels = Readonly<{
-  title: string;
-  placeholder: string;
-  empty: string;
+  title?: string | undefined;
+  placeholder?: string | undefined;
+  empty?: string | undefined;
   loading?: string | undefined;
   footerHint?: ReactNode | undefined;
   close?: string | undefined;
@@ -38,7 +38,8 @@ export interface CommandPaletteProps<Item extends CommandPaletteItem = CommandPa
   readonly query?: string | undefined;
   readonly onQueryChange?: ((query: string) => void) | undefined;
   readonly loading?: boolean | undefined;
-  readonly labels: CommandPaletteLabels;
+  /** Optional label overrides; defaults inherit from `UiLabelsProvider.commandPalette` and neutral English fallbacks. */
+  readonly labels?: CommandPaletteLabels | undefined;
   readonly renderItem?:
     | ((item: Item, state: { readonly active: boolean; readonly disabled: boolean }) => ReactNode)
     | undefined;
@@ -236,9 +237,17 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
     }
   };
 
+  const cpLabels = uiLabels.commandPalette;
+  const resolvedTitle = labels?.title ?? cpLabels?.title ?? "Command palette";
+  const resolvedPlaceholder = labels?.placeholder ?? cpLabels?.placeholder ?? uiLabels.search ?? "Search commands...";
+  const resolvedEmpty = labels?.empty ?? cpLabels?.empty ?? uiLabels.noMatches ?? uiLabels.empty ?? "No matching commands";
+  const resolvedLoading = labels?.loading ?? cpLabels?.loading ?? uiLabels.loading ?? "Loading...";
+  const resolvedClose = labels?.close ?? cpLabels?.close ?? uiLabels.close ?? resolvedTitle;
+  const resolvedResultsLabel = labels?.resultsLabel ?? cpLabels?.resultsLabel ?? resolvedTitle;
+
   const footerContent = (
     <div className="ui-command-palette__footer">
-      {labels.footerHint ?? (
+      {labels?.footerHint ?? (
         <span className="ui-command-palette__hints" aria-hidden="true">
           <kbd className="ui-kbd">↑</kbd>
           <kbd className="ui-kbd">↓</kbd>
@@ -253,12 +262,12 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
     <Dialog
       className={cx("ui-command-palette", className)}
       classes={{ body: "ui-command-palette__body", footer: "ui-command-palette__dialog-footer" }}
-      closeLabel={labels.close ?? uiLabels.close ?? labels.title}
+      closeLabel={resolvedClose}
       footer={footerContent}
       initialFocus={false}
       onOpenChange={onOpenChange}
       open={open}
-      title={labels.title}
+      title={resolvedTitle}
       {...(restoreFocusTo ? { restoreFocusTo } : {})}
     >
       <div className="ui-command-palette__search">
@@ -270,13 +279,13 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
           aria-autocomplete="list"
           aria-controls={listId}
           aria-expanded={open}
-          aria-label={labels.placeholder}
+          aria-label={resolvedPlaceholder}
           autoComplete="off"
           autoFocus
           className="ui-command-palette__input"
           onChange={(event) => handleQueryChange(event.target.value)}
           onKeyDown={handleInputKeyDown}
-          placeholder={labels.placeholder}
+          placeholder={resolvedPlaceholder}
           ref={inputRef}
           role="combobox"
           spellCheck={false}
@@ -287,16 +296,16 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
 
       <div
         aria-busy={loading || undefined}
-        aria-label={labels.resultsLabel ?? labels.title}
+        aria-label={resolvedResultsLabel}
         className="ui-command-palette__list"
         id={listId}
         role="listbox"
       >
         {loading ? (
-          <div className="ui-command-palette__status" role="status">{labels.loading ?? uiLabels.loading ?? "…"}</div>
+          <div className="ui-command-palette__status" role="status">{resolvedLoading}</div>
         ) : orderedItems.length === 0 ? (
           <div className="ui-command-palette__empty">
-            <p className="ui-command-palette__empty-text">{labels.empty}</p>
+            <p className="ui-command-palette__empty-text">{resolvedEmpty}</p>
             {emptyAction ? <div className="ui-command-palette__empty-action">{emptyAction}</div> : null}
           </div>
         ) : (

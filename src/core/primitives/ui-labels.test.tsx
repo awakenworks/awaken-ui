@@ -1,8 +1,11 @@
+import { memo, useState } from "react";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import {
+  AwakenUiProvider,
   ChatDraftHandoffBanner,
   Combobox,
+  CommandPalette,
   ConfirmCard,
   ContextReturnBar,
   CopyButton,
@@ -16,6 +19,7 @@ import {
   SearchField,
   StreamConnectionPill,
   StructuredDiff,
+  SurfaceGate,
   UiLabelsProvider,
   VerifiedCitationBar,
   useUiLabels,
@@ -218,5 +222,60 @@ describe("UiLabelsProvider", () => {
     expect(screen.getByRole("region", { name: "上下文返回" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "引用记录" })).toBeInTheDocument();
     expect(screen.getByText("存在未发送草稿")).toBeInTheDocument();
+  });
+
+  it("composes AwakenUiProvider, stabilizes inline labels references, and wires CommandPalette & SurfaceGate", async () => {
+    const user = userEvent.setup();
+    let consumerRenders = 0;
+    const Probe = memo(function Probe() {
+      consumerRenders += 1;
+      const labels = useUiLabels();
+      return <span data-testid="stable-cancel">{labels.cancel}</span>;
+    });
+
+    function Harness() {
+      const [tick, setTick] = useState(0);
+      const [paletteOpen, setPaletteOpen] = useState(false);
+      return (
+        <AwakenUiProvider
+          labels={{
+            cancel: "取消",
+            loading: "载入中…",
+            retry: "重新加载",
+            commandPalette: {
+              title: "快捷命令",
+              placeholder: "输入关键字…",
+              empty: "暂无命令",
+            },
+          }}
+        >
+          <button type="button" onClick={() => setTick((n) => n + 1)}>
+            bump {tick}
+          </button>
+          <button type="button" onClick={() => setPaletteOpen(true)}>
+            open palette
+          </button>
+          <Probe />
+          <CommandPalette open={paletteOpen} items={[]} onOpenChange={setPaletteOpen} onSelect={() => {}} />
+          <SurfaceGate
+            query={{ isLoading: false, isError: true }}
+            error={{ title: "加载失败", body: "请稍后重试" }}
+          >
+            <div>ok</div>
+          </SurfaceGate>
+        </AwakenUiProvider>
+      );
+    }
+
+    render(<Harness />);
+    expect(consumerRenders).toBe(1);
+    expect(screen.getByRole("button", { name: "重新加载" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "bump 0" }));
+    expect(consumerRenders).toBe(1);
+
+    await user.click(screen.getByRole("button", { name: "open palette" }));
+    expect(screen.getByRole("combobox", { name: "输入关键字…" })).toBeInTheDocument();
+    expect(screen.getByText("暂无命令")).toBeInTheDocument();
   });
 });

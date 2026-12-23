@@ -83,9 +83,9 @@ export type GateQuery = { readonly isLoading: boolean; readonly isError: boolean
 export type SurfaceGateProps = {
   readonly query: GateQuery;
   readonly isEmpty?: boolean;
-  readonly loading: string;
+  readonly loading?: string | undefined;
   readonly loadingContent?: ReactNode;
-  readonly error: { readonly title: string; readonly body: string; readonly retry: string };
+  readonly error: { readonly title: string; readonly body: string; readonly retry?: string | undefined };
   readonly empty?: StateProps;
   readonly loadingIcon?: ReactNode;
   readonly errorIcon?: ReactNode;
@@ -105,12 +105,15 @@ export function SurfaceGate({
   emptyIcon,
   children,
 }: SurfaceGateProps): ReactNode {
-  if (query.isLoading) return <>{loadingContent ?? <LoadingState label={loading} icon={loadingIcon} />}</>;
+  const uiLabels = useUiLabels();
+  const resolvedLoading = loading ?? uiLabels.loading ?? "Loading...";
+  const resolvedRetry = error.retry ?? uiLabels.retry ?? "Retry";
+  if (query.isLoading) return <>{loadingContent ?? <LoadingState label={resolvedLoading} icon={loadingIcon} />}</>;
   if (query.isError) return <ErrorState
     title={error.title}
     body={error.body}
     icon={errorIcon}
-    action={{ label: error.retry, onClick: () => void query.refetch?.() }}
+    action={{ label: resolvedRetry, onClick: () => void query.refetch?.() }}
   />;
   if (isEmpty && empty) return <EmptyState {...empty} icon={empty.icon ?? emptyIcon} />;
   return <>{children}</>;

@@ -13,6 +13,12 @@ import { checkContrastPairs, type ContrastIssue, type ContrastPair } from "./con
 import { loadAllUiDistTokens, loadContractTokens } from "./index.js";
 
 const ROOT_IMPORT_RE = /\bfrom\s+["']@awaken\/ui["']/;
+const LAYER_STYLE_RULES = [
+  { stylesheet: "@awaken/ui/styles/glassbox.css", layerSubpath: "@awaken/ui/glassbox" },
+  { stylesheet: "@awaken/ui/styles/ai.css", layerSubpath: "@awaken/ui/ai" },
+  { stylesheet: "@awaken/ui/styles/chat.css", layerSubpath: "@awaken/ui/ai" },
+  { stylesheet: "@awaken/ui/styles/workbench.css", layerSubpath: "@awaken/ui/workbench" },
+] as const;
 const SOURCE_EXTS = new Set([".ts", ".tsx", ".mts", ".cts"]);
 const TOKEN_AUDIT_EXTS = new Set([".css", ".ts", ".tsx", ".mts", ".cts"]);
 
@@ -93,6 +99,12 @@ export interface DesignSystemAuditOptions {
   }> | undefined;
 }
 
+export interface UnusedStyleImportIssue {
+  readonly file: string;
+  readonly stylesheet: string;
+  readonly expectedLayer: string;
+}
+
 export interface DesignSystemAuditReport {
   readonly ok: boolean;
   readonly issuesCount: number;
@@ -101,12 +113,13 @@ export interface DesignSystemAuditReport {
   readonly tokenIssues: readonly TokenUsageIssue[];
   readonly fileLineIssues: readonly FileLineLimitIssue[];
   readonly rootImportFiles: readonly string[];
+  readonly unusedStyleImports: readonly UnusedStyleImportIssue[];
 }
 
 /**
  * High-level single-call design-system audit for consuming products.
- * Combines contrast, reduced-motion, token usage, file-line ratchet, and
- * deprecated root-import checks into one structured report.
+ * Combines contrast, reduced-motion, token usage, file-line ratchet,
+ * deprecated root-import, and unused layer stylesheet checks into one report.
  */
 export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignSystemAuditReport {
   const contrastIssues = options.contrastPairs ? checkContrastPairs(options.contrastPairs) : [];
@@ -115,10 +128,8 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
     ...(options.cssFiles ?? []),
     ...(options.stylesDir ? walkFiles(options.stylesDir, new Set([".css"])) : []),
   ];
-  const reducedMotionIssues: ReducedMotionIssue[] = [];
-  for (const cssFile of resolvedCssFiles) {
-    reducedMotionIssues.push(...checkReducedMotion({ cssFiles: [cssFile] }));
-  }
+  const reducedMotionIssues: readonly ReducedMotionIssue[] =
+    resolvedCssFiles.length > 0 ? checkReducedMotion({ cssFiles: resolvedCssFiles }) : [];
 
   let tokenIssues: readonly TokenUsageIssue[] = [];
   if (options.tokenUsage) {
@@ -177,11 +188,36 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
   }
 
   const rootImportFiles: string[] = [];
+  const unusedStyleImports: UnusedStyleImportIssue[] = [];
   if (options.srcDir) {
-    for (const file of walkFiles(options.srcDir, SOURCE_EXTS)) {
-      const content = readFileSync(file, "utf8");
+    const scannedFiles = walkFiles(options.srcDir, SOURCE_EXTS).map((file) => ({
+      file,
+      content: readFileSync(file, "utf8"),
+    }));
+    for (const { file, content } of scannedFiles) {
       if (ROOT_IMPORT_RE.test(content)) {
         rootImportFiles.push(file);
+      }
+    }
+    if (rootImportFiles.length === 0) {
+      for (const rule of LAYER_STYLE_RULES) {
+        const layerUsed = scannedFiles.some(
+          ({ content }) =>
+            content.includes(`"${rule.layerSubpath}"`) || content.includes(`'${rule.layerSubpath}'`),
+        );
+        if (layerUsed) continue;
+        for (const { file, content } of scannedFiles) {
+          if (
+            content.includes(`"${rule.stylesheet}"`)
+            || content.includes(`'${rule.stylesheet}'`)
+          ) {
+            unusedStyleImports.push({
+              file,
+              stylesheet: rule.stylesheet,
+              expectedLayer: rule.layerSubpath,
+            });
+          }
+        }
       }
     }
   }
@@ -191,7 +227,8 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
     + reducedMotionIssues.length
     + tokenIssues.length
     + fileLineIssues.length
-    + rootImportFiles.length;
+    + rootImportFiles.length
+    + unusedStyleImports.length;
 
   return {
     ok: issuesCount === 0,
@@ -201,5 +238,6 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
     tokenIssues,
     fileLineIssues,
     rootImportFiles,
+    unusedStyleImports,
   };
 }

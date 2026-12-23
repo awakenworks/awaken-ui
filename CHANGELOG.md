@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.33.0
+
+- **`DataGrid` explicit `sortable` support for server mode** (`src/core/data/grid.tsx`):
+  - Add `sortable?: boolean` on `DataGridColumn<Row>` and resolve `isSortable = column.sortable ?? Boolean(column.sortValue)` so `mode="server"` columns render accessible `<button>` sort triggers without requiring dummy client `sortValue` functions, and non-sortable columns no longer emit misleading `aria-sort="none"`.
+- **`runDesignSystemAudit` cross-file reduced-motion fix & unused style detection** (`src/testing/audit.ts`, `src/testing/index.ts`):
+  - Pass all resolved CSS files as a single set into `checkReducedMotion` so a shared `@media (prefers-reduced-motion: reduce)` guard covers animations in sibling stylesheets.
+  - Detect unused L3 layer stylesheets (`glassbox.css`, `ai.css`, `chat.css`, `workbench.css`) when `srcDir` is scanned and expose `unusedStyleImports` on `DesignSystemAuditReport`.
+- **`AwakenUiProvider` composite root & `UiLabelsProvider` completion** (`src/core/primitives/awaken-ui-provider.tsx`, `src/core/primitives/ui-labels.tsx`, `src/core/overlays/command-palette.tsx`, `src/core/feedback/state.tsx`):
+  - Export `AwakenUiProvider` from `@awaken/ui/core` composing `UiLabelsProvider`, `TooltipProvider`, `ToastProvider`, and `ConfirmProvider` in canonical order.
+  - Stabilize `UiLabelsProvider` context reference across re-renders when inline `labels` literals are structurally unchanged.
+  - Wire `CommandPalette` (optional `labels`, `UiLabelsProvider.commandPalette`) and `SurfaceGate` (optional `loading` and `error.retry`) to `UiLabelsProvider`.
+- **`CardHeader` semantic heading & `DataTable` scroll region** (`src/core/surfaces/card.tsx`, `src/core/data/table.tsx`, `src/styles/components-forms-data.css`):
+  - Add `headingAs?: "div" | "h2" | "h3" | "h4"` on `CardHeader` and normalize `.ui-card__title` heading margins.
+  - Add optional `scrollLabel`, `scrollClassName`, and `compact` props to `DataTable` for built-in keyboard-scrollable dense tables.
+- **Icon factory escape hatch & `awaken-ui-doctor` CLI** (`src/icons/index.ts`, `scripts/doctor.mjs`):
+  - Export `createIcon` and `type IconData` from `@awaken/ui/icons` for safe consumer icon extensions.
+  - Ship `awaken-ui-doctor` CLI for single-command root-import and unused-stylesheet diagnostics.
+
 ## 0.32.0
 
 - **`FilterBar` a11y & slot hardening** (`src/core/data/filter-bar.tsx`, `src/styles/components-forms-data.css`):

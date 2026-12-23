@@ -17,6 +17,8 @@ export interface DataGridColumn<Row> {
   readonly header: ReactNode;
   readonly cell: (row: Row) => ReactNode;
   readonly sortValue?: (row: Row) => string | number;
+  /** Explicitly control column sorting (required for `mode="server"` columns without client `sortValue`). */
+  readonly sortable?: boolean | undefined;
   readonly align?: DataGridColumnAlign;
   readonly width?: number | string;
   /** Prevent hiding this column in the column visibility menu. */
@@ -343,7 +345,7 @@ export function DataGrid<Row>({
               ) : null}
               {visibleColumns.map((column) => {
                 const align = logicalAlign(column.align);
-                const isSortable = Boolean(column.sortValue) || mode === "server";
+                const isSortable = column.sortable ?? Boolean(column.sortValue);
                 const isSorted = isSortable && state.sort === column.key;
                 const ariaSort = isSortable
                   ? isSorted
@@ -361,7 +363,7 @@ export function DataGrid<Row>({
                       width: column.width,
                     }}
                   >
-                    {column.sortValue ? (
+                    {isSortable ? (
                       <button
                         type="button"
                         className="ui-data-grid__sort"

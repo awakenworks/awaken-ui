@@ -7,14 +7,14 @@ import {
   type CommandPaletteLabels,
 } from "../../index.js";
 
-const LABELS: CommandPaletteLabels = {
+const LABELS = {
   title: "Command palette",
   placeholder: "Search commands…",
   empty: "No matching commands",
   loading: "Searching…",
   close: "Close palette",
   resultsLabel: "Command results",
-};
+} satisfies CommandPaletteLabels;
 
 const SAMPLE_ITEMS: readonly CommandPaletteItem[] = [
   { id: "quick", label: "Quick action", shortcut: "Q" },

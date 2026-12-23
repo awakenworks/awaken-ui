@@ -32,6 +32,7 @@ export {
   runDesignSystemAudit,
   type DesignSystemAuditOptions,
   type DesignSystemAuditReport,
+  type UnusedStyleImportIssue,
 } from "./audit.js";
 
 /**

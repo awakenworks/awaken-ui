@@ -144,7 +144,8 @@ import {
   Zap as ZapData,
 } from "./data.js";
 
-export type { IconProps, IconComponent } from "./render.js";
+export { createIcon, type IconProps, type IconComponent } from "./render.js";
+export type { IconData } from "./data.js";
 
 export const Activity = /* @__PURE__ */ createIcon("Activity", ActivityData);
 export const AlertTriangle = /* @__PURE__ */ createIcon("AlertTriangle", AlertTriangleData);

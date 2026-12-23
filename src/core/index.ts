@@ -12,10 +12,15 @@ export {
 } from "./primitives/button.js";
 export { CopyButton, type CopyButtonProps } from "./primitives/copy-button.js";
 export {
+  AwakenUiProvider,
+  type AwakenUiProviderProps,
+} from "./primitives/awaken-ui-provider.js";
+export {
   UiLabelsProvider,
   createUiLabels,
   useUiLabels,
   type BulkActionBarUiLabels,
+  type CommandPaletteUiLabels,
   type DataGridUiLabels,
   type DeadlineMeterUiLabels,
   type FilterBarUiLabels,
@@ -233,6 +238,7 @@ export {
   TableHead,
   TableHeaderCell,
   TableRow,
+  type DataTableProps,
 } from "./data/table.js";
 export {
   DataGrid,
@@ -397,6 +403,7 @@ export {
   CardBody,
   CardFooter,
   CardHeader,
+  type CardHeaderHeadingTag,
   type CardHeaderProps,
   type CardProps,
   type CardSectionProps,

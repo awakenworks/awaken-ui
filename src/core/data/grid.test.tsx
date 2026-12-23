@@ -190,4 +190,37 @@ describe("DataGrid", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
     expect(input).toHaveValue("");
   });
+
+  it("supports explicit sortable columns in server mode without client sortValue", () => {
+    const setSort = vi.fn();
+    render(
+      <DataGrid
+        mode="server"
+        totalRows={1}
+        rows={[{ id: "1", name: "Alpha", note: "N/A" }]}
+        rowKey={(r) => r.id}
+        columns={[
+          { key: "name", header: "Name", cell: (r) => r.name, sortable: true },
+          { key: "note", header: "Note", cell: (r) => r.note },
+        ]}
+        state={{
+          q: "",
+          sort: "name",
+          dir: "desc",
+          page: 1,
+          setPage: vi.fn(),
+          setQ: vi.fn(),
+          setSort,
+        }}
+      />,
+    );
+
+    const nameHeader = screen.getByRole("columnheader", { name: /Name/ });
+    const noteHeader = screen.getByRole("columnheader", { name: "Note" });
+    expect(nameHeader).toHaveAttribute("aria-sort", "descending");
+    expect(noteHeader).not.toHaveAttribute("aria-sort");
+
+    fireEvent.click(screen.getByRole("button", { name: "Name" }));
+    expect(setSort).toHaveBeenCalledWith("name");
+  });
 });

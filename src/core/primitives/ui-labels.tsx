@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useRef, type ReactNode } from "react";
 
 /**
  * Extension point for higher layers (e.g. `@awaken/ui/ai`, `@awaken/ui/workbench`)
@@ -87,6 +87,15 @@ export interface ProblemNoticeUiLabels {
   readonly copiedDiagnostic?: string | undefined;
 }
 
+export interface CommandPaletteUiLabels {
+  readonly title?: string | undefined;
+  readonly placeholder?: string | undefined;
+  readonly empty?: string | undefined;
+  readonly loading?: string | undefined;
+  readonly close?: string | undefined;
+  readonly resultsLabel?: string | undefined;
+}
+
 /**
  * Optional global default UI labels shared across `@awaken/ui` primitives.
  * Every component resolves copy in priority order:
@@ -125,6 +134,7 @@ export interface UiLabels extends UiLabelsExtension {
   readonly streamConnection?: StreamConnectionUiLabels | undefined;
   readonly deadlineMeter?: DeadlineMeterUiLabels | undefined;
   readonly problemNotice?: ProblemNoticeUiLabels | undefined;
+  readonly commandPalette?: CommandPaletteUiLabels | undefined;
 }
 
 export interface UiLabelsProviderProps {
@@ -166,28 +176,62 @@ function mergeGroup(
   return merged;
 }
 
+function areRecordsEqual(
+  a: Record<string, unknown>,
+  b: Record<string, unknown>,
+  depth = 0,
+): boolean {
+  if (a === b) return true;
+  const aKeys = Object.keys(a);
+  const bKeys = Object.keys(b);
+  if (aKeys.length !== bKeys.length) return false;
+  for (const key of aKeys) {
+    if (!Object.prototype.hasOwnProperty.call(b, key)) return false;
+    const av = a[key];
+    const bv = b[key];
+    if (Object.is(av, bv)) continue;
+    if (depth < 2 && isPlainRecord(av) && isPlainRecord(bv) && areRecordsEqual(av, bv, depth + 1)) {
+      continue;
+    }
+    return false;
+  }
+  return true;
+}
+
 /**
  * Provides default localized labels to descendant `@awaken/ui` components.
  * Nested providers merge partial overrides (including nested label groups)
- * with their nearest ancestor.
+ * with their nearest ancestor and preserve reference identity when values
+ * are structurally unchanged so inline `labels={{ ... }}` props do not trigger
+ * unnecessary subtree re-renders.
  */
 export function UiLabelsProvider({ labels, children }: UiLabelsProviderProps) {
   const parent = useContext(UiLabelsContext);
-  const merged = useMemo<UiLabels>(() => {
-    const next: Record<string, unknown> = { ...parent };
-    for (const [key, value] of Object.entries(labels)) {
-      if (value === undefined) continue;
-      if (isPlainRecord(value)) {
-        const parentVal = (parent as Record<string, unknown>)[key];
-        next[key] = mergeGroup(isPlainRecord(parentVal) ? parentVal : undefined, value);
-      } else {
-        next[key] = value;
-      }
-    }
-    return next as UiLabels;
-  }, [parent, labels]);
+  const previousRef = useRef<UiLabels | null>(null);
 
-  return <UiLabelsContext.Provider value={merged}>{children}</UiLabelsContext.Provider>;
+  const next: Record<string, unknown> = { ...parent };
+  for (const [key, value] of Object.entries(labels)) {
+    if (value === undefined) continue;
+    if (isPlainRecord(value)) {
+      const parentVal = (parent as Record<string, unknown>)[key];
+      next[key] = mergeGroup(isPlainRecord(parentVal) ? parentVal : undefined, value);
+    } else {
+      next[key] = value;
+    }
+  }
+
+  let stable: UiLabels;
+  if (
+    previousRef.current
+    && areRecordsEqual(previousRef.current as Record<string, unknown>, next)
+  ) {
+    stable = previousRef.current;
+  } else {
+    stable = next as UiLabels;
+    previousRef.current = stable;
+  }
+
+  return <UiLabelsContext.Provider value={stable}>{children}</UiLabelsContext.Provider>;
 }
 
 /** Returns the active `UiLabels` map from the nearest `UiLabelsProvider`, or `{}`. */
