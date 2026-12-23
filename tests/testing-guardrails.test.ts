@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { FAMILY_PALETTES } from "../src/brand/tokens.js";
 import {
   checkContrastPairs,
   checkFileLineLimits,
@@ -79,6 +80,21 @@ describe("@awaken/ui/testing — contrast guardrails", () => {
     for (const bad of ["", "rebeccapurple", "#12", "#12345g", "rgb(300, 0, 0)", "oklch(150% 0.1 200)"]) {
       expect(() => parseColor(bad)).toThrow();
     }
+  });
+
+  it("maintains WCAG AA >= 4.5:1 contrast across all 6 Awaken brand palettes in both light and dark schemes", () => {
+    const pairs: Array<{ name: string; fg: string; bg: string }> = [];
+    for (const [brand, schemes] of Object.entries(FAMILY_PALETTES)) {
+      for (const [scheme, palette] of Object.entries(schemes)) {
+        for (const key of ["text", "strong", "muted", "accent", "success", "warning", "danger", "decision", "info"] as const) {
+          pairs.push({ name: `${brand}.${scheme}.${key} on surface`, fg: palette[key], bg: palette.surface });
+        }
+        pairs.push({ name: `${brand}.${scheme}.onAccent on accent`, fg: palette.onAccent, bg: palette.accent });
+        pairs.push({ name: `${brand}.${scheme}.onDanger on danger`, fg: palette.onDanger, bg: palette.danger });
+      }
+    }
+    expect(pairs.length).toBe(132);
+    expect(checkContrastPairs(pairs)).toEqual([]);
   });
 });
 

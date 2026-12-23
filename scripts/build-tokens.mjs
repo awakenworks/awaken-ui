@@ -201,29 +201,204 @@ if (shouldGenerate) {
   }
 }
 
+export function renderFamilyCss({ FAMILY_PALETTES, FONT_STACKS, MOTION_TOKENS }) {
+  const wL = FAMILY_PALETTES.works.light;
+  const wD = FAMILY_PALETTES.works.dark;
+  const aL = FAMILY_PALETTES.agents.light;
+  const aD = FAMILY_PALETTES.agents.dark;
+  const wfL = FAMILY_PALETTES.workforce.light;
+  const wfD = FAMILY_PALETTES.workforce.dark;
+  const oL = FAMILY_PALETTES.objects.light;
+  const oD = FAMILY_PALETTES.objects.dark;
+  const dL = FAMILY_PALETTES.data.light;
+  const dD = FAMILY_PALETTES.data.dark;
+  const fL = FAMILY_PALETTES.field.light;
+  const fD = FAMILY_PALETTES.field.dark;
+  const [e1, e2, e3, e4] = MOTION_TOKENS.easeDetent;
+  return `@layer awaken.tokens, awaken.base, awaken.components;
+
+/* Optional Awaken family foundation. Components still consume only --ui-*.
+ * Generated from src/brand/tokens.ts (single source of truth).
+ * light-dark() follows color-scheme, including the OS before script startup. */
+@layer awaken.tokens {
+:root,
+[data-brand] {
+  color-scheme: light dark;
+  --aw-bg: light-dark(${wL.bg}, ${wD.bg});
+  --aw-canvas: light-dark(${wL.canvas}, ${wD.canvas});
+  --aw-surface: light-dark(${wL.surface}, ${wD.surface});
+  --aw-raised: light-dark(#ffffff, oklch(21% 0 0));
+  --aw-soft: light-dark(${wL.soft}, ${wD.soft});
+  --aw-hover: light-dark(oklch(94.5% 0.005 80), oklch(25% 0 0));
+  --aw-border: light-dark(${wL.border}, ${wD.border});
+  --aw-border-strong: light-dark(${wL.borderStrong}, ${wD.borderStrong});
+  --aw-text: light-dark(${wL.text}, ${wD.text});
+  --aw-strong: light-dark(${wL.strong}, ${wD.strong});
+  --aw-muted: light-dark(${wL.muted}, ${wD.muted});
+  --aw-faint: light-dark(${wL.faint}, ${wD.faint});
+  --aw-accent: light-dark(${wL.accent}, ${wD.accent});
+  --aw-accent-hover: light-dark(${wL.accentHover}, ${wD.accentHover});
+  --aw-on-accent: light-dark(${wL.onAccent}, ${wD.onAccent});
+  --aw-agents-accent: light-dark(${aL.accent}, ${aD.accent});
+  --aw-agents-hover: light-dark(${aL.accentHover}, ${aD.accentHover});
+  --aw-workforce-accent: light-dark(${wfL.accent}, ${wfD.accent});
+  --aw-workforce-hover: light-dark(${wfL.accentHover}, ${wfD.accentHover});
+  --aw-objects-accent: light-dark(${oL.accent}, ${oD.accent});
+  --aw-objects-hover: light-dark(${oL.accentHover}, ${oD.accentHover});
+  --aw-data-accent: light-dark(${dL.accent}, ${dD.accent});
+  --aw-data-hover: light-dark(${dL.accentHover}, ${dD.accentHover});
+  --aw-field-accent: light-dark(${fL.accent}, ${fD.accent});
+  --aw-field-hover: light-dark(${fL.accentHover}, ${fD.accentHover});
+  --aw-success: light-dark(${wL.success}, ${wD.success});
+  --aw-warning: light-dark(${wL.warning}, ${wD.warning});
+  --aw-danger: light-dark(${wL.danger}, ${wD.danger});
+  --aw-danger-hover: light-dark(${wL.dangerHover}, ${wD.dangerHover});
+  --aw-on-danger: light-dark(${wL.onDanger}, ${wD.onDanger});
+  --aw-info: light-dark(${wL.info}, ${wD.info});
+  --aw-decision: light-dark(${wL.decision}, ${wD.decision});
+  --aw-edge: light-dark(rgb(8 13 18 / 9%), rgb(255 255 255 / 9%));
+  --aw-overlay: light-dark(rgb(16 18 22 / 38%), rgb(0 0 0 / 64%));
+  --aw-shadow-surface: light-dark(0 1px 2px rgb(16 18 22 / 4%), none);
+  --aw-shadow-overlay: light-dark(0 12px 32px rgb(16 18 22 / 14%), 0 16px 40px rgb(0 0 0 / 55%));
+  --aw-font-body: ${FONT_STACKS.body};
+  --aw-font-mono: ${FONT_STACKS.mono};
+  --aw-radius-control: 6px;
+  --aw-radius-surface: 8px;
+  --aw-radius-overlay: 10px;
+  --aw-control-sm: 28px;
+  --aw-control-md: 34px;
+  --aw-control-lg: 40px;
+  --aw-ease-detent: cubic-bezier(${e1}, ${e2}, ${e3}, ${e4});
+  --aw-dur-micro: ${MOTION_TOKENS.durationMicroMs}ms;
+  --aw-dur-panel: ${MOTION_TOKENS.durationPanelMs}ms;
+  --aw-dur-reveal: ${MOTION_TOKENS.durationRevealMs}ms;
+
+  --ui-color-canvas: var(--aw-canvas);
+  --ui-color-surface: var(--aw-surface);
+  --ui-color-surface-muted: var(--aw-soft);
+  --ui-color-surface-raised: var(--aw-raised);
+  --ui-color-surface-hover: var(--aw-hover);
+  --ui-color-text: var(--aw-text);
+  --ui-color-text-muted: var(--aw-muted);
+  --ui-color-border: var(--aw-border);
+  --ui-color-border-strong: var(--aw-border-strong);
+  --ui-color-overlay: var(--aw-overlay);
+  --ui-color-focus: var(--aw-accent);
+  --ui-color-accent: var(--aw-accent);
+  --ui-color-accent-hover: var(--aw-accent-hover);
+  --ui-color-accent-soft: color-mix(in oklab, var(--aw-accent) 10%, var(--aw-surface));
+  --ui-color-danger-soft: color-mix(in oklab, var(--aw-danger) 10%, var(--aw-surface));
+  --ui-color-success-soft: color-mix(in oklab, var(--aw-success) 10%, var(--aw-surface));
+  --ui-color-warning-soft: color-mix(in oklab, var(--aw-warning) 10%, var(--aw-surface));
+  --ui-color-on-accent: var(--aw-on-accent);
+  --ui-color-warning: var(--aw-warning);
+  --ui-color-warning-text: var(--aw-warning);
+  --ui-color-danger: var(--aw-danger);
+  --ui-color-danger-hover: var(--aw-danger-hover);
+  --ui-color-on-danger: var(--aw-on-danger);
+  --ui-color-success: var(--aw-success);
+  --ui-color-decision: var(--aw-decision);
+  --ui-font-body: var(--aw-font-body);
+  --ui-font-mono: var(--aw-font-mono);
+  --ui-radius-control: var(--aw-radius-control);
+  --ui-radius-surface: var(--aw-radius-surface);
+  --ui-radius-overlay: var(--aw-radius-overlay);
+  --ui-control-height-sm: var(--aw-control-sm);
+  --ui-control-height-md: var(--aw-control-md);
+  --ui-control-height-lg: var(--aw-control-lg);
+  --ui-shadow-surface: var(--aw-shadow-surface);
+  --ui-shadow-overlay: var(--aw-shadow-overlay);
+  --ui-ease-detent: var(--aw-ease-detent);
+  --ui-duration-micro: var(--aw-dur-micro);
+  --ui-duration-panel: var(--aw-dur-panel);
+  --ui-duration-reveal: var(--aw-dur-reveal);
+}
+[data-brand="agents"] {
+  --aw-bg: light-dark(${aL.bg}, ${aD.bg});
+  --aw-canvas: light-dark(${aL.canvas}, ${aD.canvas});
+  --aw-surface: light-dark(${aL.surface}, ${aD.surface});
+  --aw-raised: light-dark(#ffffff, #18252b);
+  --aw-soft: light-dark(${aL.soft}, ${aD.soft});
+  --aw-hover: light-dark(#e7ecef, #22333b);
+  --aw-border: light-dark(${aL.border}, ${aD.border});
+  --aw-border-strong: light-dark(${aL.borderStrong}, ${aD.borderStrong});
+  --aw-text: light-dark(${aL.text}, ${aD.text});
+  --aw-strong: light-dark(${aL.strong}, ${aD.strong});
+  --aw-muted: light-dark(${aL.muted}, ${aD.muted});
+  --aw-faint: light-dark(${aL.faint}, ${aD.faint});
+  --aw-accent: var(--aw-agents-accent);
+  --aw-accent-hover: var(--aw-agents-hover);
+  --aw-on-accent: light-dark(${aL.onAccent}, ${aD.onAccent});
+}
+[data-brand="workforce"] {
+  --aw-accent: var(--aw-workforce-accent);
+  --aw-accent-hover: var(--aw-workforce-hover);
+  --aw-on-accent: light-dark(${wfL.onAccent}, ${wfD.onAccent});
+}
+[data-brand="objects"] {
+  --aw-accent: var(--aw-objects-accent);
+  --aw-accent-hover: var(--aw-objects-hover);
+  --aw-on-accent: light-dark(${oL.onAccent}, ${oD.onAccent});
+}
+[data-brand="data"] {
+  --aw-accent: var(--aw-data-accent);
+  --aw-accent-hover: var(--aw-data-hover);
+  --aw-on-accent: light-dark(${dL.onAccent}, ${dD.onAccent});
+}
+[data-brand="field"] {
+  --aw-accent: var(--aw-field-accent);
+  --aw-accent-hover: var(--aw-field-hover);
+  --aw-on-accent: light-dark(${fL.onAccent}, ${fD.onAccent});
+}
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+:root[data-density="compact"],
+[data-brand][data-density="compact"],
+[data-density="compact"] {
+  --aw-control-sm: 24px;
+  --aw-control-md: 28px;
+  --aw-control-lg: 36px;
+}
+
+/* Coarse-pointer controls use the same touch target across the family. */
+@media (pointer: coarse) {
+  :root, [data-brand] {
+    --aw-control-sm: 44px;
+    --aw-control-md: 44px;
+    --aw-control-lg: 48px;
+  }
+}
+}
+
+@layer awaken.components {
+.ui-input.aw-appearance-select,
+.aw-appearance-select {
+  width: auto;
+  max-width: 11rem;
+  min-height: var(--ui-control-height-sm);
+  font-family: var(--ui-font-body);
+}
+}
+`;
+}
+
 // Emit W3C DTCG family tokens directly from compiled dist/brand/tokens.js (single source of truth!)
 const { FAMILY_PALETTES, FONT_STACKS, MOTION_TOKENS } = await import(
   new URL("../dist/brand/tokens.js", import.meta.url)
 );
 
-// Verify family.css light-dark(...) values match FAMILY_PALETTES across all brands
-const familyCss = await readFile(familyCssPath, "utf8");
-const brandAccentChecks = [
-  ["--aw-accent", FAMILY_PALETTES.works.light.accent, FAMILY_PALETTES.works.dark.accent],
-  ["--aw-agents-accent", FAMILY_PALETTES.agents.light.accent, FAMILY_PALETTES.agents.dark.accent],
-  ["--aw-workforce-accent", FAMILY_PALETTES.workforce.light.accent, FAMILY_PALETTES.workforce.dark.accent],
-  ["--aw-objects-accent", FAMILY_PALETTES.objects.light.accent, FAMILY_PALETTES.objects.dark.accent],
-  ["--aw-data-accent", FAMILY_PALETTES.data.light.accent, FAMILY_PALETTES.data.dark.accent],
-  ["--aw-field-accent", FAMILY_PALETTES.field.light.accent, FAMILY_PALETTES.field.dark.accent],
-  ["--aw-success", FAMILY_PALETTES.works.light.success, FAMILY_PALETTES.works.dark.success],
-  ["--aw-warning", FAMILY_PALETTES.works.light.warning, FAMILY_PALETTES.works.dark.warning],
-  ["--aw-danger", FAMILY_PALETTES.works.light.danger, FAMILY_PALETTES.works.dark.danger],
-  ["--aw-decision", FAMILY_PALETTES.works.light.decision, FAMILY_PALETTES.works.dark.decision],
-];
-for (const [cssVar, lightVal, darkVal] of brandAccentChecks) {
-  const expected = `${cssVar}: light-dark(${lightVal}, ${darkVal});`;
-  if (!familyCss.includes(expected)) {
-    throw new Error(`Family token drift: expected "${expected}" in src/styles/family.css`);
+const expectedFamilyCss = renderFamilyCss({ FAMILY_PALETTES, FONT_STACKS, MOTION_TOKENS });
+if (shouldGenerate) {
+  await writeFile(familyCssPath, expectedFamilyCss, "utf8");
+  console.log("Generated src/styles/family.css from src/brand/tokens.ts.");
+} else {
+  const actualFamilyCss = await readFile(familyCssPath, "utf8");
+  if (actualFamilyCss.replace(/\r\n/g, "\n") !== expectedFamilyCss) {
+    throw new Error(
+      "Family token drift: src/styles/family.css is out of sync with src/brand/tokens.ts. "
+        + "Run `pnpm tokens:generate` to regenerate it.",
+    );
   }
 }
 

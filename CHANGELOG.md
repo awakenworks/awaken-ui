@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.35.0
+
+- **Full `family.css` SSoT generation & 6-brand WCAG AA contrast gate** (`scripts/build-tokens.mjs`, `src/styles/family.css`, `tests/testing-guardrails.test.ts`):
+  - Extend `pnpm tokens:generate` (`scripts/build-tokens.mjs --generate`) to generate both `src/styles/contract.css` (from `tokens/contract.tokens.json`) and `src/styles/family.css` (from `src/brand/tokens.ts`), enforcing 100% file parity on every build.
+  - Lock all 132 brand × scheme × semantic color pairs across `works`, `agents`, `workforce`, `objects`, `data`, and `field` to WCAG AA (`>= 4.5:1`) in unit tests.
+- **Real tree-shaken esbuild bundle budgets** (`scripts/check-size-budget.mjs`):
+  - Add minified gzipped bundle budgets for tree-shaken `Button`-only (<= 2 KB), console CRUD subset (<= 68 KB), and full `@awaken/ui/core` (<= 135 KB) alongside CSS/pure entrypoint budgets.
+
 ## 0.34.0
 
 - **Design Token Single Source of Truth (`tokens/contract.tokens.json` -> `src/styles/contract.css`)** (`scripts/build-tokens.mjs`, `tokens/contract.tokens.json`, `src/styles/contract.css`, `src/styles/family.css`):

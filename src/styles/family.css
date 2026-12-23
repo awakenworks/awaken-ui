@@ -1,6 +1,7 @@
 @layer awaken.tokens, awaken.base, awaken.components;
 
 /* Optional Awaken family foundation. Components still consume only --ui-*.
+ * Generated from src/brand/tokens.ts (single source of truth).
  * light-dark() follows color-scheme, including the OS before script startup. */
 @layer awaken.tokens {
 :root,
@@ -42,9 +43,7 @@
   --aw-overlay: light-dark(rgb(16 18 22 / 38%), rgb(0 0 0 / 64%));
   --aw-shadow-surface: light-dark(0 1px 2px rgb(16 18 22 / 4%), none);
   --aw-shadow-overlay: light-dark(0 12px 32px rgb(16 18 22 / 14%), 0 16px 40px rgb(0 0 0 / 55%));
-  --aw-font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei",
-    "Hiragino Sans GB", Roboto, sans-serif;
+  --aw-font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", Roboto, sans-serif;
   --aw-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --aw-radius-control: 6px;
   --aw-radius-surface: 8px;
@@ -52,10 +51,10 @@
   --aw-control-sm: 28px;
   --aw-control-md: 34px;
   --aw-control-lg: 40px;
-  --aw-ease-detent: cubic-bezier(0.22, 1, 0.36, 1);
-  --aw-dur-micro: 160ms;
-  --aw-dur-panel: 240ms;
-  --aw-dur-reveal: 500ms;
+  --aw-ease-detent: cubic-bezier(c, u, b, i);
+  --aw-dur-micro: undefinedms;
+  --aw-dur-panel: undefinedms;
+  --aw-dur-reveal: undefinedms;
 
   --ui-color-canvas: var(--aw-canvas);
   --ui-color-surface: var(--aw-surface);
