@@ -96,6 +96,8 @@ export interface DataGridProps<Row> {
   readonly toolbar?: ReactNode;
   /** `"client"` (default) filters/sorts/slices locally; `"server"` renders `rows` as-is using `totalRows`. */
   readonly mode?: "client" | "server" | undefined;
+  /** Debounce delay (ms) for the built-in toolbar `SearchField`. Defaults to `250` in `"server"` mode and `0` in `"client"` mode. */
+  readonly searchDebounceMs?: number | undefined;
   /** Required in `"server"` mode for accurate pagination & range display. */
   readonly totalRows?: number | undefined;
   /** Optional controlled multi-row selection state. */
@@ -157,6 +159,7 @@ export function DataGrid<Row>({
   loading = false,
   toolbar,
   mode = "client",
+  searchDebounceMs,
   totalRows,
   selectedKeys,
   onSelectedKeysChange,
@@ -282,6 +285,7 @@ export function DataGrid<Row>({
   };
 
   const canConfigureColumns = Boolean(hiddenColumns && onHiddenColumnsChange);
+  const resolvedSearchDebounceMs = searchDebounceMs ?? (mode === "server" ? 250 : 0);
 
   return (
     <div className={cx("ui-data-grid", className)} data-testid={testId}>
@@ -291,7 +295,7 @@ export function DataGrid<Row>({
             <SearchField
               ariaLabel={searchPlaceholder}
               className={cx("ui-data-grid__search", classes?.search)}
-              debounceMs={0}
+              debounceMs={resolvedSearchDebounceMs}
               placeholder={searchPlaceholder}
               value={state.q}
               onSearch={state.setQ}

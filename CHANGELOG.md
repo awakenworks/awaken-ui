@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.32.0
+
+- **`FilterBar` a11y & slot hardening** (`src/core/data/filter-bar.tsx`, `src/styles/components-forms-data.css`):
+  - Replace incomplete `role="tablist"`/`role="tab"` semantics with WAI-ARIA `role="group"` + `aria-pressed` toggle buttons, add `:focus-visible` and `forced-colors` rules, add inline `filters` slot, and inherit defaults from `UiLabelsProvider.filterBar`.
+- **`BulkActionBar` DX completion** (`src/core/data/bulk-action-bar.tsx`):
+  - Fix clear-button fallback order (`uiLabels.clear ?? uiLabels.reset ?? "Clear"`), add `sticky`, `totalCount`, and `onSelectAll` support, make `actions` optional, and inherit defaults from `UiLabelsProvider.bulkActionBar`.
+- **Complete `UiLabelsProvider` coverage across L2 & L3** (`src/core/primitives/ui-labels.tsx`, `src/glassbox/ui-labels.ts`, `src/workbench/ui-labels.ts`, `src/ai/ui-labels.ts`):
+  - Wire `ToastProvider` (with optional `dismissLabel`/`regionLabel`), `StreamConnectionPill`, `DeadlineMeter`, `ProblemNotice`, `FilterBar`, `BulkActionBar`, `ConfirmCard`, `GlassBoxPipelineRail`, `GlassBoxDependencyChain`, `GlassBoxProposalCard`, `StructuredDiff`, `EventReplayScrubber`, `ContextReturnBar`, `VerifiedCitationBar`, and `ChatDraftHandoffBanner` to `UiLabelsProvider`.
+- **`CardHeader` leading `icon` & `eyebrow` slots** (`src/core/surfaces/card.tsx`):
+  - Add `icon` and `eyebrow` structured slots alongside `title`, `subtitle`, and `actions`.
+- **`DataGrid` server debounce** (`src/core/data/grid.tsx`):
+  - Add `searchDebounceMs?: number` (defaults to `250` in `mode="server"` and `0` in `mode="client"`).
+- **Vite chunk classifier & Design System Audit DX** (`src/brand/vite.ts`, `src/testing/index.ts`, `src/testing/audit.ts`):
+  - Co-locate `marked` and `dompurify` in `vendor-awaken-ui` and add `ClassifyAwakenUiChunkOptions` (`reactPackages`, `uiPackages`, `chunkNames`) to `classifyAwakenUiChunk`.
+  - Export `loadAllUiDistTokens` from `@awaken/ui/testing` and support automatic directory walking (`dirs`/`srcDir`) plus full dist token loading in `runDesignSystemAudit`.
+
 ## 0.31.0
 
 - **`DataGrid` DX completion** (`src/core/data/grid.tsx`, `src/core/data/grid-mobile.tsx`):

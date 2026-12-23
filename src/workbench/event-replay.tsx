@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, CirclePause, Play, RotateCcw } from "../icons/index.js";
 import { Button } from "../core/primitives/button.js";
 import { useUiLabels } from "../core/primitives/ui-labels.js";
+import type {} from "./ui-labels.js";
 import { Badge } from "../core/data/badge.js";
 import { useReplayTimeline } from "../headless/event-replay.js";
 
@@ -54,16 +55,18 @@ export function EventReplayScrubber<Step extends ReplayTimelineStep = ReplayTime
     intervalMs,
   });
 
+  const erLabels = uiLabels.eventReplay;
   if (steps.length === 0) return null;
   const activeStep = steps[replay.index]!;
-  const counterText = labels?.stepCounter
-    ? labels.stepCounter(replay.index + 1, steps.length)
+  const stepCounter = labels?.stepCounter ?? erLabels?.stepCounter;
+  const counterText = stepCounter
+    ? stepCounter(replay.index + 1, steps.length)
     : `${replay.index + 1} / ${steps.length}`;
 
   return (
     <section
       className={className ? `ui-event-replay ${className}` : "ui-event-replay"}
-      aria-label={labels?.region ?? "Execution replay"}
+      aria-label={labels?.region ?? erLabels?.region ?? "Execution replay"}
     >
       <div className="ui-event-replay__bar">
         <div className="ui-event-replay__controls">
@@ -71,7 +74,7 @@ export function EventReplayScrubber<Step extends ReplayTimelineStep = ReplayTime
             type="button"
             size="sm"
             variant="ghost"
-            aria-label={labels?.previous ?? uiLabels.previous ?? "Previous step"}
+            aria-label={labels?.previous ?? erLabels?.previous ?? uiLabels.previous ?? "Previous step"}
             disabled={!replay.canStepBack}
             icon={<ArrowLeft aria-hidden="true" />}
             onClick={replay.stepBack}
@@ -82,22 +85,22 @@ export function EventReplayScrubber<Step extends ReplayTimelineStep = ReplayTime
             variant="secondary"
             aria-label={
               replay.playing
-                ? (labels?.pause ?? uiLabels.pause ?? "Pause replay")
-                : (labels?.play ?? uiLabels.play ?? "Play replay")
+                ? (labels?.pause ?? erLabels?.pause ?? uiLabels.pause ?? "Pause replay")
+                : (labels?.play ?? erLabels?.play ?? uiLabels.play ?? "Play replay")
             }
             disabled={steps.length <= 1}
             icon={replay.playing ? <CirclePause aria-hidden="true" /> : <Play aria-hidden="true" />}
             onClick={replay.togglePlay}
           >
             {replay.playing
-              ? (labels?.pause ?? uiLabels.pause ?? "Pause")
-              : (labels?.play ?? uiLabels.play ?? "Replay")}
+              ? (labels?.pause ?? erLabels?.pause ?? uiLabels.pause ?? "Pause")
+              : (labels?.play ?? erLabels?.play ?? uiLabels.play ?? "Replay")}
           </Button>
           <Button
             type="button"
             size="sm"
             variant="ghost"
-            aria-label={labels?.next ?? uiLabels.next ?? "Next step"}
+            aria-label={labels?.next ?? erLabels?.next ?? uiLabels.next ?? "Next step"}
             disabled={!replay.canStepForward}
             icon={<ArrowRight aria-hidden="true" />}
             onClick={replay.stepForward}
@@ -106,7 +109,7 @@ export function EventReplayScrubber<Step extends ReplayTimelineStep = ReplayTime
             type="button"
             size="sm"
             variant="ghost"
-            aria-label={labels?.reset ?? uiLabels.reset ?? "Restart replay"}
+            aria-label={labels?.reset ?? erLabels?.reset ?? uiLabels.reset ?? "Restart replay"}
             disabled={replay.index === 0 && !replay.playing}
             icon={<RotateCcw aria-hidden="true" />}
             onClick={replay.reset}
@@ -115,7 +118,7 @@ export function EventReplayScrubber<Step extends ReplayTimelineStep = ReplayTime
         <input
           type="range"
           className="ui-event-replay__slider"
-          aria-label={labels?.scrubber ?? "Timeline step"}
+          aria-label={labels?.scrubber ?? erLabels?.scrubber ?? "Timeline step"}
           min={0}
           max={Math.max(0, steps.length - 1)}
           value={replay.index}
@@ -127,7 +130,7 @@ export function EventReplayScrubber<Step extends ReplayTimelineStep = ReplayTime
         />
         <div className="ui-event-replay__meta">
           <span className="ui-event-replay__counter">{counterText}</span>
-          <Badge tone="neutral">{labels?.readOnly ?? uiLabels.readOnly ?? "Read-only"}</Badge>
+          <Badge tone="neutral">{labels?.readOnly ?? erLabels?.readOnly ?? uiLabels.readOnly ?? "Read-only"}</Badge>
         </div>
       </div>
 

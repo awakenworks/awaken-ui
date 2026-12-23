@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
 import { Button } from "../core/primitives/button.js";
 import { useUiLabels } from "../core/primitives/ui-labels.js";
+import type {} from "./ui-labels.js";
 import {
   StageStateIcon,
   toneForStageState,
@@ -95,13 +96,16 @@ export function GlassBoxPipelineRail({
     onExpandedChange?.(next);
   };
 
-  const stateLabels = { ...DEFAULT_STATE_LABELS, ...labels?.stateLabels };
-  const badgePrefix = labels?.badgePrefix ?? "Pipeline";
-  const expandLabel = labels?.expand ?? uiLabels.details ?? "Details";
-  const collapseLabel = labels?.collapse ?? uiLabels.collapse ?? "Hide";
-  const enginePrefix = labels?.enginePrefix ?? "Engine";
-  const summaryText = labels?.formatSummary
-    ? labels.formatSummary(doneCount, stages.length)
+  const plLabels = uiLabels.glassBoxPipeline;
+  const stateLabels = { ...DEFAULT_STATE_LABELS, ...plLabels?.stateLabels, ...labels?.stateLabels };
+  const badgePrefix = labels?.badgePrefix ?? plLabels?.badgePrefix ?? "Pipeline";
+  const expandLabel = labels?.expand ?? plLabels?.expand ?? uiLabels.details ?? "Details";
+  const collapseLabel = labels?.collapse ?? plLabels?.collapse ?? uiLabels.collapse ?? "Hide";
+  const enginePrefix = labels?.enginePrefix ?? plLabels?.enginePrefix ?? "Engine";
+  const formatSummary = labels?.formatSummary ?? plLabels?.formatSummary;
+  const formatEngine = labels?.formatEngine ?? plLabels?.formatEngine;
+  const summaryText = formatSummary
+    ? formatSummary(doneCount, stages.length)
     : `${badgePrefix} ${doneCount}/${stages.length}`;
 
   return (
@@ -170,10 +174,10 @@ export function GlassBoxPipelineRail({
                 <div className="ui-gb-rail__card-meta">
                   {stage.engineLabel !== undefined ? (
                     <span>
-                      {labels?.formatEngine
-                        ? labels.formatEngine(stage.engineLabel)
+                      {formatEngine
+                        ? formatEngine(stage.engineLabel)
                         : `${enginePrefix}: `}
-                      {labels?.formatEngine ? null : stage.engineLabel}
+                      {formatEngine ? null : stage.engineLabel}
                     </span>
                   ) : null}
                   {stage.engineLabel !== undefined && stage.metric !== undefined ? (

@@ -7,15 +7,22 @@ export interface BulkActionBarLabels {
   readonly regionLabel?: string | undefined;
   readonly clearSelection?: string | undefined;
   readonly formatSelected?: ((count: number) => ReactNode) | undefined;
+  readonly formatSelectAll?: ((total: number) => ReactNode) | undefined;
 }
 
 export interface BulkActionBarProps extends HTMLAttributes<HTMLDivElement> {
   /** Number of currently selected rows/items. Returns `null` when `<= 0`. */
   readonly selectedCount: number;
+  /** Optional total selectable count; paired with `onSelectAll` to show a select-all action. */
+  readonly totalCount?: number | undefined;
   /** Consumer bulk action controls (buttons, menus, inline confirm triggers). */
-  readonly actions: ReactNode;
+  readonly actions?: ReactNode | undefined;
+  /** Selects all remaining items when `totalCount > selectedCount`. */
+  readonly onSelectAll?: (() => void) | undefined;
   /** Clears the active multi-selection. */
   readonly onClear?: (() => void) | undefined;
+  /** Pin the bar to the bottom of the scroll container using `--ui-z-sticky`. */
+  readonly sticky?: boolean | undefined;
   readonly labels?: BulkActionBarLabels | undefined;
 }
 
@@ -25,8 +32,11 @@ export interface BulkActionBarProps extends HTMLAttributes<HTMLDivElement> {
  */
 export function BulkActionBar({
   selectedCount,
+  totalCount,
   actions,
+  onSelectAll,
   onClear,
+  sticky = false,
   labels,
   className,
   ...props
@@ -34,27 +44,47 @@ export function BulkActionBar({
   const uiLabels = useUiLabels();
   if (selectedCount <= 0) return null;
 
-  const regionLabel = labels?.regionLabel ?? "Bulk actions";
-  const clearLabel = labels?.clearSelection ?? uiLabels.reset ?? "Clear";
-  const formatSelected = labels?.formatSelected ?? ((count: number) => `${count} selected`);
+  const bbLabels = uiLabels.bulkActionBar;
+  const regionLabel = labels?.regionLabel ?? bbLabels?.regionLabel ?? "Bulk actions";
+  const clearLabel =
+    labels?.clearSelection
+    ?? bbLabels?.clearSelection
+    ?? uiLabels.clear
+    ?? uiLabels.reset
+    ?? "Clear";
+  const formatSelected =
+    labels?.formatSelected
+    ?? bbLabels?.formatSelected
+    ?? ((count: number) => `${count} selected`);
+  const formatSelectAll =
+    labels?.formatSelectAll
+    ?? bbLabels?.formatSelectAll
+    ?? ((total: number) => `Select all (${total})`);
+  const showSelectAll = Boolean(onSelectAll && totalCount !== undefined && selectedCount < totalCount);
 
   return (
     <div
       {...props}
       className={cx("ui-bulk-action-bar", className)}
+      data-sticky={sticky ? "true" : undefined}
       role="region"
       aria-label={regionLabel}
       aria-live="polite"
     >
       <div className="ui-bulk-action-bar__lead">
         <span className="ui-bulk-action-bar__count">{formatSelected(selectedCount)}</span>
+        {showSelectAll ? (
+          <Button type="button" size="sm" variant="ghost" onClick={onSelectAll}>
+            {formatSelectAll(totalCount!)}
+          </Button>
+        ) : null}
         {onClear ? (
           <Button type="button" size="sm" variant="ghost" onClick={onClear}>
             {clearLabel}
           </Button>
         ) : null}
       </div>
-      <div className="ui-bulk-action-bar__actions">{actions}</div>
+      {actions ? <div className="ui-bulk-action-bar__actions">{actions}</div> : null}
     </div>
   );
 }

@@ -2,6 +2,8 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { Badge } from "../core/data/badge.js";
 import { AlertTriangle, ExternalLink, ShieldCheck } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
+import { useUiLabels } from "../core/primitives/ui-labels.js";
+import type {} from "./ui-labels.js";
 import {
   useVerifiedCitations,
   type CitationPattern,
@@ -48,12 +50,14 @@ export function VerifiedCitationBar({
   className,
   ...props
 }: VerifiedCitationBarProps) {
+  const uiLabels = useUiLabels();
+  const vcLabels = uiLabels.verifiedCitation;
   const { citations } = useVerifiedCitations({ items, text, verifiedTokens, patterns });
   if (!citations.length) return null;
 
-  const regionLabel = labels?.regionLabel ?? "Referenced records";
-  const verifiedLabel = labels?.verifiedLabel ?? "Verified reference";
-  const unverifiedLabel = labels?.unverifiedLabel ?? "Unverified reference";
+  const regionLabel = labels?.regionLabel ?? vcLabels?.regionLabel ?? "Referenced records";
+  const verifiedLabel = labels?.verifiedLabel ?? vcLabels?.verifiedLabel ?? "Verified reference";
+  const unverifiedLabel = labels?.unverifiedLabel ?? vcLabels?.unverifiedLabel ?? "Unverified reference";
 
   return (
     <div

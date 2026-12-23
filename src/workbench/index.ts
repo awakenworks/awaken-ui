@@ -3,7 +3,13 @@
  * Product-neutral composite layouts for complex console authoring, context rails,
  * lossless drill-down returns, keep-alive local tabs, event replay, and structured diffing.
  */
-export type { ArtifactCanvasUiLabels, CanvasViewportUiLabels } from "./ui-labels.js";
+export type {
+  ArtifactCanvasUiLabels,
+  CanvasViewportUiLabels,
+  ContextReturnBarUiLabels,
+  EventReplayUiLabels,
+  StructuredDiffUiLabels,
+} from "./ui-labels.js";
 export {
   AuthoringGuide,
   AuthoringHeader,

@@ -7,7 +7,9 @@ export type {
   AiAssistUiLabels,
   AttachmentsUiLabels,
   CopilotDockUiLabels,
+  DraftHandoffUiLabels,
   InlineObjectUiLabels,
+  VerifiedCitationUiLabels,
 } from "./ui-labels.js";
 export {
   ChatComposer,

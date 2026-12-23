@@ -11,6 +11,10 @@ export type CardSectionProps = HTMLAttributes<HTMLDivElement> & {
 
 export type CardHeaderProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   readonly ref?: Ref<HTMLDivElement> | undefined;
+  /** Optional leading icon/mark slot rendered beside the title stack. */
+  readonly icon?: ReactNode | undefined;
+  /** Optional compact eyebrow label rendered above `title`. */
+  readonly eyebrow?: ReactNode | undefined;
   /** Optional structured title slot; composes cleanly with `subtitle` and `actions`. */
   readonly title?: ReactNode | undefined;
   /** Optional muted secondary line rendered beneath `title`. */
@@ -30,21 +34,32 @@ export function Card({ className, ref, ...props }: CardProps) {
 export function CardHeader({
   className,
   ref,
+  icon,
+  eyebrow,
   title,
   subtitle,
   actions,
   children,
   ...props
 }: CardHeaderProps) {
-  const hasSlots = title !== undefined || subtitle !== undefined || actions !== undefined;
+  const hasSlots =
+    icon !== undefined
+    || eyebrow !== undefined
+    || title !== undefined
+    || subtitle !== undefined
+    || actions !== undefined;
   return (
     <div {...props} ref={ref} className={cx("ui-card__header", className)}>
       {hasSlots ? (
         <>
-          <div className="ui-card__header-lead">
-            {title !== undefined ? <div className="ui-card__title">{title}</div> : null}
-            {subtitle !== undefined ? <div className="ui-card__subtitle">{subtitle}</div> : null}
-            {children}
+          <div className="ui-card__header-main">
+            {icon !== undefined ? <span className="ui-card__header-icon">{icon}</span> : null}
+            <div className="ui-card__header-lead">
+              {eyebrow !== undefined ? <div className="ui-card__eyebrow">{eyebrow}</div> : null}
+              {title !== undefined ? <div className="ui-card__title">{title}</div> : null}
+              {subtitle !== undefined ? <div className="ui-card__subtitle">{subtitle}</div> : null}
+              {children}
+            </div>
           </div>
           {actions !== undefined ? <div className="ui-card__actions">{actions}</div> : null}
         </>

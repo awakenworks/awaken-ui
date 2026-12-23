@@ -1,4 +1,5 @@
 import { X } from "../../icons/index.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 import {
   createContext,
   useCallback,
@@ -48,8 +49,8 @@ export type ToastProviderProps = {
   readonly children: ReactNode;
   readonly defaultDuration?: number;
   readonly errorDuration?: number;
-  readonly dismissLabel: string;
-  readonly regionLabel: string;
+  readonly dismissLabel?: string | undefined;
+  readonly regionLabel?: string | undefined;
   readonly renderIcon?: (tone: ToastTone) => ReactNode;
 };
 
@@ -61,6 +62,9 @@ export function ToastProvider({
   regionLabel,
   renderIcon,
 }: ToastProviderProps) {
+  const uiLabels = useUiLabels();
+  const resolvedDismissLabel = dismissLabel ?? uiLabels.toast?.dismiss ?? uiLabels.close ?? "Dismiss notification";
+  const resolvedRegionLabel = regionLabel ?? uiLabels.toast?.regionLabel ?? "Notifications";
   const sequence = useRef(0);
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const dismiss = useCallback((id: number) => {
@@ -77,12 +81,12 @@ export function ToastProvider({
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div aria-label={regionLabel} aria-live="polite" aria-atomic="false" className="ui-toast-region" role="region">
+      <div aria-label={resolvedRegionLabel} aria-live="polite" aria-atomic="false" className="ui-toast-region" role="region">
         {toasts.map((toast) => (
           <ToastItem
             key={toast.id}
             toast={toast}
-            dismissLabel={dismissLabel}
+            dismissLabel={resolvedDismissLabel}
             onDismiss={dismiss}
             icon={renderIcon?.(toast.tone ?? "info")}
           />

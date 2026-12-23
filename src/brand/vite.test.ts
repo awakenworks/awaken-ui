@@ -7,11 +7,18 @@ import {
 } from "./vite.js";
 
 describe("@awaken/ui/brand/vite chunk guard", () => {
-  it("classifies react, @awaken/ui, private headless runtime, and lucide packages into deterministic chunks", () => {
+  it("classifies react, @awaken/ui, private headless & markdown runtimes, lucide, and custom options", () => {
     expect(classifyAwakenUiChunk("/app/node_modules/react/index.js")).toBe("vendor-react");
     expect(classifyAwakenUiChunk("/app/node_modules/.pnpm/@awaken+ui@0.30.0/node_modules/@awaken/ui/dist/core/index.js")).toBe("vendor-awaken-ui");
     expect(classifyAwakenUiChunk(`/app/node_modules/${HEADLESS_CHUNK_PACKAGE_PREFIXES[0]}react/dialog/index.js`)).toBe("vendor-awaken-ui");
+    expect(classifyAwakenUiChunk("/app/node_modules/marked/lib/marked.esm.js")).toBe("vendor-awaken-ui");
+    expect(classifyAwakenUiChunk("/app/node_modules/dompurify/dist/purify.es.mjs")).toBe("vendor-awaken-ui");
     expect(classifyAwakenUiChunk("/app/node_modules/lucide/dist/esm/icons/x.js")).toBe("vendor-icons");
+    expect(
+      classifyAwakenUiChunk("/app/node_modules/.pnpm/acme-router@1.0.0/node_modules/acme-router/dist/index.mjs", {
+        reactPackages: ["acme-router"],
+      }),
+    ).toBe("vendor-react");
     expect(classifyAwakenUiChunk("/app/src/App.tsx")).toBeUndefined();
   });
 

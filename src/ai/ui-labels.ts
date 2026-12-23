@@ -59,11 +59,25 @@ export type AttachmentsUiLabels = {
   readonly audioLabel?: string | undefined;
 };
 
+export type VerifiedCitationUiLabels = {
+  readonly regionLabel?: string | undefined;
+  readonly verifiedLabel?: string | undefined;
+  readonly unverifiedLabel?: string | undefined;
+};
+
+export type DraftHandoffUiLabels = {
+  readonly conflictMessage?: string | undefined;
+  readonly replaceAction?: string | undefined;
+  readonly keepAction?: string | undefined;
+};
+
 declare module "../core/primitives/ui-labels.js" {
   interface UiLabelsExtension {
     readonly aiAssist?: AiAssistUiLabels | undefined;
     readonly inlineObject?: InlineObjectUiLabels | undefined;
     readonly copilotDock?: CopilotDockUiLabels | undefined;
     readonly attachments?: AttachmentsUiLabels | undefined;
+    readonly verifiedCitation?: VerifiedCitationUiLabels | undefined;
+    readonly draftHandoff?: DraftHandoffUiLabels | undefined;
   }
 }

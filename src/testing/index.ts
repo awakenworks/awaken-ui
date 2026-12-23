@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { extractCssCustomProperties } from "./boundaries.js";
 
@@ -42,4 +42,27 @@ export function loadContractTokens(): Set<string> {
   const here = dirname(fileURLToPath(import.meta.url));
   const contractPath = resolve(here, "../styles/contract.css");
   return extractCssCustomProperties(readFileSync(contractPath, "utf8"));
+}
+
+/**
+ * Load every CSS custom property declared across all published `@awaken/ui`
+ * stylesheets (`contract.css`, `family.css`, `motion.css`, `themes/*`, etc.).
+ */
+export function loadAllUiDistTokens(): Set<string> {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const stylesDir = resolve(here, "../styles");
+  const tokens = loadContractTokens();
+  const walkCss = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const abs = join(dir, entry.name);
+      if (entry.isDirectory()) walkCss(abs);
+      else if (entry.isFile() && entry.name.endsWith(".css")) {
+        for (const token of extractCssCustomProperties(readFileSync(abs, "utf8"))) {
+          tokens.add(token);
+        }
+      }
+    }
+  };
+  walkCss(stylesDir);
+  return tokens;
 }

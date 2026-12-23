@@ -4,6 +4,7 @@ import { AlertTriangle, CircleAlert, Info } from "../../icons/index.js";
 import { cx } from "../../internal/cx.js";
 import { Button, type ButtonVariant } from "../primitives/button.js";
 import { CopyButton } from "../primitives/copy-button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 
 export type ProblemNoticeSeverity = "info" | "warning" | "danger";
 
@@ -69,6 +70,8 @@ export function ProblemNotice({
   className,
   ...props
 }: ProblemNoticeProps) {
+  const uiLabels = useUiLabels();
+  const pnLabels = uiLabels.problemNotice;
   const renderAction = (action: ProblemNoticeAction, defaultVariant: ButtonVariant) => {
     const safeHref = sanitizeCitationHref(action.href);
     const variant = action.variant ?? defaultVariant;
@@ -131,14 +134,14 @@ export function ProblemNotice({
 
       {diagnosticId ? (
         <details className="ui-problem-notice__diagnostic">
-          <summary>{labels?.diagnosticToggle ?? "Diagnostic details"}</summary>
+          <summary>{labels?.diagnosticToggle ?? pnLabels?.diagnosticToggle ?? "Diagnostic details"}</summary>
           <div className="ui-problem-notice__diagnostic-body">
-            <span>{labels?.diagnosticCodeLabel ?? "Reference"}:</span>
+            <span>{labels?.diagnosticCodeLabel ?? pnLabels?.diagnosticCodeLabel ?? "Reference"}:</span>
             <code dir="ltr">{diagnosticId}</code>
             <CopyButton
               value={diagnosticId}
-              label={labels?.copyDiagnostic ?? "Copy reference"}
-              copiedLabel={labels?.copiedDiagnostic ?? "Copied"}
+              label={labels?.copyDiagnostic ?? pnLabels?.copyDiagnostic ?? uiLabels.copy ?? "Copy reference"}
+              copiedLabel={labels?.copiedDiagnostic ?? pnLabels?.copiedDiagnostic ?? uiLabels.copied ?? "Copied"}
             />
           </div>
         </details>

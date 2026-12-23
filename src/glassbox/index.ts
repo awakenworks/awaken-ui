@@ -3,6 +3,12 @@
  * Inline confirmation protocols, truthful status indicators, progressive term help,
  * pipeline/dependency/proposal transparency patterns. Built strictly atop L0–L2.
  */
+export type {
+  ConfirmCardUiLabels,
+  GlassBoxDependencyUiLabels,
+  GlassBoxPipelineUiLabels,
+  GlassBoxProposalUiLabels,
+} from "./ui-labels.js";
 export {
   ConfirmCard,
   type ConfirmCardLabels,

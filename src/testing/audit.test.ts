@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { runDesignSystemAudit } from "./audit.js";
+import { loadAllUiDistTokens, loadContractTokens } from "./index.js";
 
 describe("runDesignSystemAudit", () => {
-  it("passes when contrast, reduced-motion, token usage, and file line limits are clean", () => {
+  it("loads all UI dist tokens (superset of contract tokens) and passes clean audit", () => {
+    const contract = loadContractTokens();
+    const allUi = loadAllUiDistTokens();
+    expect(allUi.size).toBeGreaterThanOrEqual(contract.size);
+
     const report = runDesignSystemAudit({
       contrastPairs: [{ name: "ink-on-white", fg: "#0f172a", bg: "#ffffff", minRatio: 4.5 }],
       cssFiles: [

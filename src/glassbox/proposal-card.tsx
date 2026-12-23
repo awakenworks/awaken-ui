@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
 import { Button } from "../core/primitives/button.js";
 import { useUiLabels } from "../core/primitives/ui-labels.js";
+import type {} from "./ui-labels.js";
 import type { GlassBoxTone } from "./stage-indicator.js";
 
 export type { GlassBoxTone } from "./stage-indicator.js";
@@ -121,12 +122,14 @@ export function GlassBoxProposalCard({
     onExpandedChange?.(next);
   };
 
+  const prLabels = uiLabels.glassBoxProposal;
   const tone = toneForStatus(status, isException);
-  const expandLabel = labels?.expand ?? uiLabels.details ?? "Details";
-  const collapseLabel = labels?.collapse ?? uiLabels.collapse ?? "Collapse";
-  const recommendedBadge = labels?.recommendedBadge ?? "Recommended";
-  const impactPrefix = labels?.impactPrefix ?? "Impact";
-  const defaultBranchAction = labels?.defaultBranchAction ?? "Apply";
+  const expandLabel = labels?.expand ?? prLabels?.expand ?? uiLabels.details ?? "Details";
+  const collapseLabel = labels?.collapse ?? prLabels?.collapse ?? uiLabels.collapse ?? "Collapse";
+  const recommendedBadge = labels?.recommendedBadge ?? prLabels?.recommendedBadge ?? "Recommended";
+  const impactPrefix = labels?.impactPrefix ?? prLabels?.impactPrefix ?? "Impact";
+  const defaultBranchAction = labels?.defaultBranchAction ?? prLabels?.defaultBranchAction ?? "Apply";
+  const formatImpact = labels?.formatImpact ?? prLabels?.formatImpact;
 
   return (
     <div
@@ -209,8 +212,8 @@ export function GlassBoxProposalCard({
                     ) : null}
                     {branch.impact !== undefined ? (
                       <div className="ui-gb-branch__impact">
-                        {labels?.formatImpact ? (
-                          labels.formatImpact(branch.impact)
+                        {formatImpact ? (
+                          formatImpact(branch.impact)
                         ) : (
                           <>
                             {impactPrefix}: {branch.impact}

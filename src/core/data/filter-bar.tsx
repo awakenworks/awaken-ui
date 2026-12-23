@@ -13,6 +13,7 @@ export interface FilterBarOption<Value extends string = string> {
 }
 
 export interface FilterBarLabels {
+  readonly optionsAriaLabel?: string | undefined;
   readonly searchPlaceholder?: string | undefined;
   readonly searchAriaLabel?: string | undefined;
   readonly reset?: string | undefined;
@@ -21,7 +22,7 @@ export interface FilterBarLabels {
 
 export interface FilterBarProps<Value extends string = string>
   extends Omit<HTMLAttributes<HTMLDivElement>, "onChange"> {
-  /** Selectable filter options (tabs/chips). */
+  /** Selectable filter options (toggle chips in an accessible `role="group"`). */
   readonly options?: readonly FilterBarOption<Value>[] | undefined;
   /** Currently active option value when `options` are provided. */
   readonly value?: Value | undefined;
@@ -30,6 +31,8 @@ export interface FilterBarProps<Value extends string = string>
   readonly query?: string | undefined;
   readonly onQueryChange?: ((query: string) => void) | undefined;
   readonly debounceMs?: number | undefined;
+  /** Optional inline filter controls (e.g. `SelectField` dropdowns) rendered beside search. */
+  readonly filters?: ReactNode | undefined;
   /** Optional match counts for summary readout. */
   readonly filteredCount?: number | undefined;
   readonly totalCount?: number | undefined;
@@ -43,8 +46,9 @@ export interface FilterBarProps<Value extends string = string>
 }
 
 /**
- * Composable collection filter bar combining accessible filter chips/tabs,
- * IME-safe `SearchField`, live match count, and one-click reset.
+ * Composable collection filter bar combining accessible toggle filter chips
+ * (`role="group"` + `aria-pressed`), IME-safe `SearchField`, inline filter controls,
+ * live match count, and one-click reset.
  */
 export function FilterBar<Value extends string = string>({
   options,
@@ -53,6 +57,7 @@ export function FilterBar<Value extends string = string>({
   query,
   onQueryChange,
   debounceMs = 0,
+  filters,
   filteredCount,
   totalCount,
   hasActiveFilters,
@@ -64,10 +69,18 @@ export function FilterBar<Value extends string = string>({
   ...props
 }: FilterBarProps<Value>) {
   const uiLabels = useUiLabels();
-  const searchPlaceholder = labels?.searchPlaceholder ?? uiLabels.search ?? "Search...";
-  const resetLabel = labels?.reset ?? uiLabels.reset ?? "Reset";
+  const fbLabels = uiLabels.filterBar;
+  const resolvedOptionsAriaLabel =
+    optionsAriaLabel ?? labels?.optionsAriaLabel ?? fbLabels?.optionsAriaLabel ?? "Filters";
+  const searchPlaceholder =
+    labels?.searchPlaceholder ?? fbLabels?.searchPlaceholder ?? uiLabels.search ?? "Search...";
+  const searchAriaLabel =
+    labels?.searchAriaLabel ?? fbLabels?.searchAriaLabel ?? searchPlaceholder;
+  const resetLabel = labels?.reset ?? fbLabels?.reset ?? uiLabels.reset ?? "Reset";
   const formatMatchCount =
-    labels?.formatMatchCount ?? ((filtered: number, total: number) => `${filtered} / ${total}`);
+    labels?.formatMatchCount
+    ?? fbLabels?.formatMatchCount
+    ?? ((filtered: number, total: number) => `${filtered} / ${total}`);
   const showReset = Boolean(onReset && (hasActiveFilters ?? Boolean(query?.trim())));
 
   return (
@@ -75,8 +88,8 @@ export function FilterBar<Value extends string = string>({
       {options && options.length > 0 ? (
         <div
           className="ui-filter-bar__options"
-          role="tablist"
-          aria-label={optionsAriaLabel ?? "Filters"}
+          role="group"
+          aria-label={resolvedOptionsAriaLabel}
         >
           {options.map((option) => {
             const active = option.value === value;
@@ -84,8 +97,7 @@ export function FilterBar<Value extends string = string>({
               <button
                 key={option.value}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 disabled={option.disabled}
                 className="ui-filter-bar__option"
                 data-active={active ? "true" : undefined}
@@ -110,9 +122,10 @@ export function FilterBar<Value extends string = string>({
             onSearch={onQueryChange}
             debounceMs={debounceMs}
             placeholder={searchPlaceholder}
-            ariaLabel={labels?.searchAriaLabel ?? searchPlaceholder}
+            ariaLabel={searchAriaLabel}
           />
         ) : null}
+        {filters}
         {filteredCount !== undefined && totalCount !== undefined ? (
           <span className="ui-filter-bar__summary" aria-live="polite">
             {formatMatchCount(filteredCount, totalCount)}

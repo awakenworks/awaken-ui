@@ -34,29 +34,62 @@ export function brandAppearancePlugin(brand: string, options: AppearanceOptions 
   };
 }
 
+export interface ClassifyAwakenUiChunkOptions {
+  /** Additional packages to co-locate in the React chunk (e.g. a consumer router runtime). */
+  readonly reactPackages?: readonly string[] | undefined;
+  /** Additional packages to co-locate in the `@awaken/ui` chunk. */
+  readonly uiPackages?: readonly string[] | undefined;
+  /** Optional overrides for generated chunk names. */
+  readonly chunkNames?: Readonly<{
+    readonly react?: string | undefined;
+    readonly ui?: string | undefined;
+    readonly icons?: string | undefined;
+  }> | undefined;
+}
+
+const UI_RUNTIME_PACKAGES = ["marked", "dompurify"] as const;
+
+function matchesNodePackage(normalizedId: string, packageName: string): boolean {
+  const escaped = packageName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`/node_modules/(?:\\.pnpm/[^/]+/node_modules/)?${escaped}(?:/|$)`).test(
+    normalizedId,
+  );
+}
+
 /**
  * Deterministic Vite/Rollup `manualChunks` classifier for `@awaken/ui` consumers.
- * Keeps React runtime, `@awaken/ui` (plus its private headless runtime), and icon
- * sets in a strict DAG without `vendor-awaken-ui <-> vendor-react` circular cycles.
+ * Keeps React runtime, `@awaken/ui` (plus its private headless & markdown runtimes),
+ * and icon sets in a strict DAG without `vendor-awaken-ui <-> vendor-react` cycles.
  */
-export function classifyAwakenUiChunk(id: string): string | undefined {
+export function classifyAwakenUiChunk(
+  id: string,
+  options?: ClassifyAwakenUiChunkOptions,
+): string | undefined {
   const normalized = id.replaceAll("\\", "/");
   if (!normalized.includes("/node_modules/")) return undefined;
+
+  const reactChunk = options?.chunkNames?.react ?? "vendor-react";
+  const uiChunk = options?.chunkNames?.ui ?? "vendor-awaken-ui";
+  const iconsChunk = options?.chunkNames?.icons ?? "vendor-icons";
+
   if (
     /\/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?(?:react|react-dom|scheduler)(?:\/|$)/.test(
       normalized,
     )
+    || options?.reactPackages?.some((pkg) => matchesNodePackage(normalized, pkg))
   ) {
-    return "vendor-react";
+    return reactChunk;
   }
   if (
     normalized.includes("/@awaken/ui/")
     || HEADLESS_CHUNK_PACKAGE_PREFIXES.some((prefix) => normalized.includes(`/${prefix}`))
+    || UI_RUNTIME_PACKAGES.some((pkg) => matchesNodePackage(normalized, pkg))
+    || options?.uiPackages?.some((pkg) => matchesNodePackage(normalized, pkg))
   ) {
-    return "vendor-awaken-ui";
+    return uiChunk;
   }
   if (/\/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?lucide(?:-react)?(?:\/|$)/.test(normalized)) {
-    return "vendor-icons";
+    return iconsChunk;
   }
   return undefined;
 }

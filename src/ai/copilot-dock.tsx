@@ -48,7 +48,9 @@ export function ChatDraftHandoffBanner({
   className,
   ...props
 }: ChatDraftHandoffBannerProps) {
+  const uiLabels = useUiLabels();
   if (!conflict) return null;
+  const dhLabels = uiLabels.draftHandoff;
   return (
     <div
       {...props}
@@ -59,14 +61,15 @@ export function ChatDraftHandoffBanner({
         <div className="ui-chat-draft-handoff__body">
           <span>
             {labels?.conflictMessage
+              ?? dhLabels?.conflictMessage
               ?? "You already have an unsent draft. Replace it with the new prompt?"}
           </span>
           <div className="ui-chat-draft-handoff__actions">
             <Button type="button" size="sm" variant="primary" onClick={onReplace}>
-              {labels?.replaceAction ?? "Replace draft"}
+              {labels?.replaceAction ?? dhLabels?.replaceAction ?? "Replace draft"}
             </Button>
             <Button type="button" size="sm" variant="ghost" onClick={onKeep}>
-              {labels?.keepAction ?? "Keep current"}
+              {labels?.keepAction ?? dhLabels?.keepAction ?? "Keep current"}
             </Button>
           </div>
         </div>

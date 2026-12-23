@@ -1,16 +1,23 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import {
+  ChatDraftHandoffBanner,
   Combobox,
   ConfirmCard,
+  ContextReturnBar,
   CopyButton,
+  DeadlineMeter,
   Dialog,
   EventReplayScrubber,
+  GlassBoxDependencyChain,
   GlassBoxPipelineRail,
   JsonInspector,
+  ProblemNotice,
   SearchField,
+  StreamConnectionPill,
   StructuredDiff,
   UiLabelsProvider,
+  VerifiedCitationBar,
   useUiLabels,
 } from "../../index.js";
 
@@ -170,5 +177,46 @@ describe("UiLabelsProvider", () => {
     expect(screen.getByTestId("probe")).toHaveTextContent("关闭|放弃|确认");
     expect(screen.getByRole("button", { name: "立即执行" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "放弃" })).toBeInTheDocument();
+  });
+
+  it("localizes L2 & L3 group-level components via UiLabelsProvider", () => {
+    render(
+      <UiLabelsProvider
+        labels={{
+          streamConnection: { statuses: { offline: "已离线" }, reconnectAction: "重新连接" },
+          deadlineMeter: { states: { unknown: "未设截止时间" } },
+          problemNotice: { diagnosticToggle: "诊断信息", diagnosticCodeLabel: "编号" },
+          confirmCard: { states: { preview: "预览变更" }, confirmAction: "确认应用" },
+          glassBoxDependency: { prefix: "依赖链", expand: "查看依赖" },
+          contextReturnBar: { regionLabel: "上下文返回", backAction: "返回列表", clearAction: "清除筛选" },
+          verifiedCitation: { regionLabel: "引用记录", verifiedLabel: "已核验" },
+          draftHandoff: { conflictMessage: "存在未发送草稿", replaceAction: "覆盖草稿", keepAction: "保留当前" },
+        }}
+      >
+        <StreamConnectionPill status="offline" onReconnect={() => {}} />
+        <DeadlineMeter dueAtMs={null} />
+        <ProblemNotice title="Err" summary="Detail" diagnosticId="REQ-1" />
+        <ConfirmCard state="preview" headline="Update" summary="Check" onConfirm={() => {}} />
+        <GlassBoxDependencyChain nodes={[{ id: "a", label: "A", value: "1" }]} />
+        <ContextReturnBar returnHref="/list" focusValue="active" onClearFocus={() => {}} />
+        <VerifiedCitationBar items={[{ id: "c1", label: "ORD-1", verified: true, href: "/orders/1" }]} />
+        <ChatDraftHandoffBanner
+          conflict={{ id: "cmd-1", text: "New" }}
+          onReplace={() => {}}
+          onKeep={() => {}}
+        />
+      </UiLabelsProvider>,
+    );
+
+    expect(screen.getByText("已离线")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "重新连接" })).toBeInTheDocument();
+    expect(screen.getByText("未设截止时间")).toBeInTheDocument();
+    expect(screen.getByText("诊断信息")).toBeInTheDocument();
+    expect(screen.getByText("预览变更")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "确认应用" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "查看依赖" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "上下文返回" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "引用记录" })).toBeInTheDocument();
+    expect(screen.getByText("存在未发送草稿")).toBeInTheDocument();
   });
 });

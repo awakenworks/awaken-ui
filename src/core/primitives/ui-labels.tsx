@@ -40,6 +40,53 @@ export interface TaskTrayUiLabels {
   readonly dismissAction?: string | undefined;
 }
 
+export interface ToastUiLabels {
+  readonly regionLabel?: string | undefined;
+  readonly dismiss?: string | undefined;
+}
+
+export interface FilterBarUiLabels {
+  readonly optionsAriaLabel?: string | undefined;
+  readonly searchPlaceholder?: string | undefined;
+  readonly searchAriaLabel?: string | undefined;
+  readonly reset?: string | undefined;
+  readonly formatMatchCount?: ((filtered: number, total: number) => ReactNode) | undefined;
+}
+
+export interface BulkActionBarUiLabels {
+  readonly regionLabel?: string | undefined;
+  readonly clearSelection?: string | undefined;
+  readonly formatSelected?: ((count: number) => ReactNode) | undefined;
+  readonly formatSelectAll?: ((total: number) => ReactNode) | undefined;
+}
+
+export interface StreamConnectionUiLabels {
+  readonly statuses?: Readonly<
+    Partial<
+      Record<
+        "idle" | "connecting" | "live" | "reconnecting" | "degraded_polling" | "paused_hidden" | "offline" | "stopped",
+        string
+      >
+    >
+  > | undefined;
+  readonly reconnectAction?: string | undefined;
+  readonly formatAttempt?: ((attempt: number) => string) | undefined;
+}
+
+export interface DeadlineMeterUiLabels {
+  readonly states?: Readonly<Partial<Record<"unknown" | "ok" | "warning" | "overdue", string>>> | undefined;
+  readonly formatRemaining?: ((formattedDuration: string, remainingMs: number) => string) | undefined;
+  readonly formatOverdue?: ((formattedDuration: string, overdueMs: number) => string) | undefined;
+  readonly progressAriaLabel?: string | undefined;
+}
+
+export interface ProblemNoticeUiLabels {
+  readonly diagnosticToggle?: string | undefined;
+  readonly diagnosticCodeLabel?: string | undefined;
+  readonly copyDiagnostic?: string | undefined;
+  readonly copiedDiagnostic?: string | undefined;
+}
+
 /**
  * Optional global default UI labels shared across `@awaken/ui` primitives.
  * Every component resolves copy in priority order:
@@ -72,6 +119,12 @@ export interface UiLabels extends UiLabelsExtension {
   readonly formDrawer?: FormDrawerUiLabels | undefined;
   readonly dataGrid?: DataGridUiLabels | undefined;
   readonly taskTray?: TaskTrayUiLabels | undefined;
+  readonly toast?: ToastUiLabels | undefined;
+  readonly filterBar?: FilterBarUiLabels | undefined;
+  readonly bulkActionBar?: BulkActionBarUiLabels | undefined;
+  readonly streamConnection?: StreamConnectionUiLabels | undefined;
+  readonly deadlineMeter?: DeadlineMeterUiLabels | undefined;
+  readonly problemNotice?: ProblemNoticeUiLabels | undefined;
 }
 
 export interface UiLabelsProviderProps {

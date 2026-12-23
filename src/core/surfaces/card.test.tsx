@@ -4,10 +4,12 @@ import { Cluster, Stack } from "../layout/layout.js";
 import { Card, CardBody, CardHeader } from "./card.js";
 
 describe("CardHeader slots and Stack/Cluster spacing props", () => {
-  it("renders CardHeader title, subtitle, and trailing actions slots alongside legacy children", () => {
+  it("renders CardHeader icon, eyebrow, title, subtitle, and trailing actions slots", () => {
     render(
       <Card>
         <CardHeader
+          icon={<span data-testid="card-icon">★</span>}
+          eyebrow="Governance"
           title="Policy ledger"
           subtitle="Active access rules"
           actions={<button type="button">New rule</button>}
@@ -23,6 +25,8 @@ describe("CardHeader slots and Stack/Cluster spacing props", () => {
       </Card>,
     );
 
+    expect(screen.getByTestId("card-icon")).toBeVisible();
+    expect(screen.getByText("Governance")).toBeVisible();
     expect(screen.getByText("Policy ledger")).toBeVisible();
     expect(screen.getByText("Active access rules")).toBeVisible();
     expect(screen.getByRole("button", { name: "New rule" })).toBeVisible();

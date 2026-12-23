@@ -10,6 +10,7 @@ import {
 } from "../pure/structured-diff.js";
 import { SearchField } from "../core/forms/search-field.js";
 import { useUiLabels } from "../core/primitives/ui-labels.js";
+import type {} from "./ui-labels.js";
 
 export type StructuredDiffProvenance = "human" | "ai" | "system";
 
@@ -112,10 +113,11 @@ export function StructuredDiff({
     });
   }, [allChanges, labelForPath, query]);
 
+  const sdLabels = uiLabels.structuredDiff;
   if (allChanges.length === 0) {
     return (
       <p className={cx("ui-structured-diff__empty", className)} {...props}>
-        {labels?.empty ?? uiLabels.empty ?? "No differences"}
+        {labels?.empty ?? sdLabels?.empty ?? uiLabels.empty ?? "No differences"}
       </p>
     );
   }
@@ -127,25 +129,25 @@ export function StructuredDiff({
           value={query}
           onSearch={setQuery}
           debounceMs={150}
-          ariaLabel={labels?.filterAriaLabel ?? "Filter changed fields"}
-          placeholder={labels?.filterPlaceholder ?? "Filter changed fields…"}
+          ariaLabel={labels?.filterAriaLabel ?? sdLabels?.filterAriaLabel ?? "Filter changed fields"}
+          placeholder={labels?.filterPlaceholder ?? sdLabels?.filterPlaceholder ?? "Filter changed fields…"}
           labels={{
-            search: labels?.filterAriaLabel ?? "Filter changed fields",
-            clear: labels?.clearFilterLabel ?? uiLabels.clearSearch ?? "Clear search",
+            search: labels?.filterAriaLabel ?? sdLabels?.filterAriaLabel ?? "Filter changed fields",
+            clear: labels?.clearFilterLabel ?? sdLabels?.clearFilterLabel ?? uiLabels.clearSearch ?? "Clear search",
           }}
         />
       ) : null}
 
       {visibleChanges.length === 0 ? (
-        <p className="ui-structured-diff__empty">{labels?.noMatches ?? uiLabels.noMatches ?? "No matching changes"}</p>
+        <p className="ui-structured-diff__empty">{labels?.noMatches ?? sdLabels?.noMatches ?? uiLabels.noMatches ?? "No matching changes"}</p>
       ) : (
         <ul className="ui-structured-diff__list">
           {visibleChanges.map((change) => {
             const label = labelForPath ? labelForPath(change.path) : change.path;
-            const kindLabel = labels?.kinds?.[change.kind] ?? DEFAULT_KINDS[change.kind];
+            const kindLabel = labels?.kinds?.[change.kind] ?? sdLabels?.kinds?.[change.kind] ?? DEFAULT_KINDS[change.kind];
             const provenance = provenanceByPath?.[change.path];
             const provenanceLabel = provenance
-              ? (labels?.provenance?.[provenance] ?? DEFAULT_PROVENANCE[provenance])
+              ? (labels?.provenance?.[provenance] ?? sdLabels?.provenance?.[provenance] ?? DEFAULT_PROVENANCE[provenance])
               : undefined;
             const showInspector = isLongValue(change.before) || isLongValue(change.after);
             return (
@@ -174,9 +176,9 @@ export function StructuredDiff({
                     collapsed
                     value={{ path: change.path, kind: change.kind, before: change.before, after: change.after }}
                     labels={{
-                      summary: labels?.inspectFullValues ?? "Compare full values",
-                      copy: labels?.copy ?? uiLabels.copy ?? "Copy",
-                      copied: labels?.copied ?? uiLabels.copied ?? "Copied",
+                      summary: labels?.inspectFullValues ?? sdLabels?.inspectFullValues ?? "Compare full values",
+                      copy: labels?.copy ?? sdLabels?.copy ?? uiLabels.copy ?? "Copy",
+                      copied: labels?.copied ?? sdLabels?.copied ?? uiLabels.copied ?? "Copied",
                     }}
                   />
                 ) : null}

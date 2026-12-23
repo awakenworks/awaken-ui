@@ -3,6 +3,7 @@ import { StatusPill, type BadgeProps } from "../data/badge.js";
 import { RefreshCw } from "../../icons/index.js";
 import { cx } from "../../internal/cx.js";
 import { Button } from "../primitives/button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 
 export type StreamConnectionStatus =
   | "idle"
@@ -64,11 +65,14 @@ export function StreamConnectionPill({
   className,
   ...props
 }: StreamConnectionPillProps) {
+  const uiLabels = useUiLabels();
   if (hideWhenIdle && status === "idle") return null;
 
-  const baseLabel = labels?.statuses?.[status] ?? DEFAULT_STATUS_LABELS[status];
+  const scLabels = uiLabels.streamConnection;
+  const baseLabel = labels?.statuses?.[status] ?? scLabels?.statuses?.[status] ?? DEFAULT_STATUS_LABELS[status];
+  const formatAttempt = labels?.formatAttempt ?? scLabels?.formatAttempt;
   const attemptSuffix = status === "reconnecting" && attempt && attempt > 1
-    ? ` (${labels?.formatAttempt ? labels.formatAttempt(attempt) : `#${attempt}`})`
+    ? ` (${formatAttempt ? formatAttempt(attempt) : `#${attempt}`})`
     : "";
   const canReconnect = Boolean(
     onReconnect && (status === "reconnecting" || status === "degraded_polling" || status === "offline" || status === "stopped"),
@@ -91,7 +95,7 @@ export function StreamConnectionPill({
           icon={<RefreshCw aria-hidden="true" />}
           onClick={onReconnect}
         >
-          {labels?.reconnectAction ?? "Reconnect"}
+          {labels?.reconnectAction ?? scLabels?.reconnectAction ?? uiLabels.retry ?? "Reconnect"}
         </Button>
       ) : null}
     </div>

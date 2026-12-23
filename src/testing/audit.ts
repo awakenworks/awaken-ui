@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { extname, join } from "node:path";
+import { extname, join, relative } from "node:path";
 import {
   checkFileLineLimits,
   checkReducedMotion,
@@ -10,22 +10,53 @@ import {
   type TokenUsageIssue,
 } from "./boundaries.js";
 import { checkContrastPairs, type ContrastIssue, type ContrastPair } from "./contrast.js";
-import { loadContractTokens } from "./index.js";
+import { loadAllUiDistTokens, loadContractTokens } from "./index.js";
 
 const ROOT_IMPORT_RE = /\bfrom\s+["']@awaken\/ui["']/;
 const SOURCE_EXTS = new Set([".ts", ".tsx", ".mts", ".cts"]);
+const TOKEN_AUDIT_EXTS = new Set([".css", ".ts", ".tsx", ".mts", ".cts"]);
 
-function walkFiles(target: string, extensions: ReadonlySet<string>): string[] {
+function walkFiles(
+  target: string,
+  extensions: ReadonlySet<string>,
+  excludePatterns?: readonly RegExp[],
+): string[] {
   const info = statSync(target);
   if (info.isFile()) return extensions.has(extname(target)) ? [target] : [];
   const out: string[] = [];
   for (const entry of readdirSync(target, { withFileTypes: true })) {
     if (entry.name === "node_modules" || entry.name === "dist" || entry.name === ".git") continue;
     const abs = join(target, entry.name);
-    if (entry.isDirectory()) out.push(...walkFiles(abs, extensions));
-    else if (extensions.has(extname(entry.name))) out.push(abs);
+    if (entry.isDirectory()) out.push(...walkFiles(abs, extensions, excludePatterns));
+    else if (extensions.has(extname(entry.name))) {
+      const normalized = abs.replaceAll("\\", "/");
+      if (excludePatterns?.some((re) => re.test(normalized))) continue;
+      out.push(abs);
+    }
   }
-  return out;
+  return out.sort();
+}
+
+function loadDirInputs(
+  dirs: readonly string[],
+  extensions: ReadonlySet<string>,
+  baseDir?: string,
+  excludePatterns?: readonly RegExp[],
+): SourceFileInput[] {
+  const seen = new Set<string>();
+  const inputs: SourceFileInput[] = [];
+  for (const dir of dirs) {
+    const root = baseDir ?? dir;
+    for (const abs of walkFiles(dir, extensions, excludePatterns)) {
+      if (seen.has(abs)) continue;
+      seen.add(abs);
+      inputs.push({
+        path: relative(root, abs).replaceAll("\\", "/"),
+        content: readFileSync(abs, "utf8"),
+      });
+    }
+  }
+  return inputs;
 }
 
 export interface DesignSystemAuditOptions {
@@ -36,19 +67,29 @@ export interface DesignSystemAuditOptions {
   readonly cssFiles?: readonly SourceFileInput[] | undefined;
   /** Optional WCAG contrast pairs to verify. */
   readonly contrastPairs?: readonly ContrastPair[] | undefined;
-  /** Optional token-usage check options (auto-merged with `@awaken/ui` contract tokens). */
+  /** Optional token-usage check options (auto-merged with `@awaken/ui` tokens). */
   readonly tokenUsage?: Readonly<{
-    readonly files: readonly SourceFileInput[];
-    readonly extraTokens?: ReadonlySet<string> | readonly string[];
-    readonly allowedPrefixes?: readonly string[];
-    readonly disallowRawHexInExtensions?: readonly string[];
-    readonly allowedRawColorFiles?: readonly (string | RegExp)[];
+    readonly files?: readonly SourceFileInput[] | undefined;
+    /** Optional directories to walk automatically instead of pre-loading `files`. */
+    readonly dirs?: readonly string[] | undefined;
+    readonly baseDir?: string | undefined;
+    readonly excludePatterns?: readonly RegExp[] | undefined;
+    /** Include tokens from all `@awaken/ui` dist stylesheets (`family.css`, `motion.css`, etc.) in addition to `contract.css`. Defaults to `true`. */
+    readonly includeAllUiTokens?: boolean | undefined;
+    readonly extraTokens?: ReadonlySet<string> | readonly string[] | undefined;
+    readonly allowedPrefixes?: readonly string[] | undefined;
+    readonly disallowRawHexInExtensions?: readonly string[] | undefined;
+    readonly allowedRawColorFiles?: readonly (string | RegExp)[] | undefined;
   }> | undefined;
   /** Optional file line-limit ratchet check. */
   readonly fileLineLimits?: Readonly<{
-    readonly files: readonly SourceFileInput[];
+    readonly files?: readonly SourceFileInput[] | undefined;
+    /** Optional directories to walk automatically instead of pre-loading `files`. */
+    readonly dirs?: readonly string[] | undefined;
+    readonly baseDir?: string | undefined;
+    readonly excludePatterns?: readonly RegExp[] | undefined;
     readonly maxLines: number;
-    readonly exemptions?: Readonly<Record<string, number>>;
+    readonly exemptions?: Readonly<Record<string, number>> | undefined;
   }> | undefined;
 }
 
@@ -81,10 +122,23 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
 
   let tokenIssues: readonly TokenUsageIssue[] = [];
   if (options.tokenUsage) {
-    const definedTokens = loadContractTokens();
+    const definedTokens =
+      options.tokenUsage.includeAllUiTokens === false ? loadContractTokens() : loadAllUiDistTokens();
     for (const tok of options.tokenUsage.extraTokens ?? []) definedTokens.add(tok);
+    const tokenDirs = options.tokenUsage.dirs ?? (!options.tokenUsage.files && options.srcDir ? [options.srcDir] : []);
+    const tokenFiles: SourceFileInput[] = [
+      ...(options.tokenUsage.files ?? []),
+      ...(tokenDirs.length > 0
+        ? loadDirInputs(
+            tokenDirs,
+            TOKEN_AUDIT_EXTS,
+            options.tokenUsage.baseDir ?? options.srcDir,
+            options.tokenUsage.excludePatterns,
+          )
+        : []),
+    ];
     tokenIssues = checkTokenUsage({
-      files: options.tokenUsage.files,
+      files: tokenFiles,
       definedTokens,
       ...(options.tokenUsage.allowedPrefixes !== undefined
         ? { allowedPrefixes: options.tokenUsage.allowedPrefixes }
@@ -98,9 +152,29 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
     });
   }
 
-  const fileLineIssues = options.fileLineLimits
-    ? checkFileLineLimits(options.fileLineLimits)
-    : [];
+  let fileLineIssues: readonly FileLineLimitIssue[] = [];
+  if (options.fileLineLimits) {
+    const lineDirs =
+      options.fileLineLimits.dirs ?? (!options.fileLineLimits.files && options.srcDir ? [options.srcDir] : []);
+    const lineFiles: SourceFileInput[] = [
+      ...(options.fileLineLimits.files ?? []),
+      ...(lineDirs.length > 0
+        ? loadDirInputs(
+            lineDirs,
+            TOKEN_AUDIT_EXTS,
+            options.fileLineLimits.baseDir ?? options.srcDir,
+            options.fileLineLimits.excludePatterns,
+          )
+        : []),
+    ];
+    fileLineIssues = checkFileLineLimits({
+      files: lineFiles,
+      maxLines: options.fileLineLimits.maxLines,
+      ...(options.fileLineLimits.exemptions !== undefined
+        ? { exemptions: options.fileLineLimits.exemptions }
+        : {}),
+    });
+  }
 
   const rootImportFiles: string[] = [];
   if (options.srcDir) {

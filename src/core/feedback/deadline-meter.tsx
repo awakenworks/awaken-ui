@@ -1,6 +1,7 @@
 import { useEffect, useState, type HTMLAttributes } from "react";
 import { StatusPill, type BadgeProps } from "../data/badge.js";
 import { cx } from "../../internal/cx.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 import {
   computeDeadlineStatus,
   formatDeadlineDuration,
@@ -65,6 +66,7 @@ export function DeadlineMeter({
   className,
   ...props
 }: DeadlineMeterProps) {
+  const uiLabels = useUiLabels();
   const [clockMs, setClockMs] = useState<number>(() => nowMs ?? Date.now());
 
   useEffect(() => {
@@ -85,15 +87,18 @@ export function DeadlineMeter({
 
   if (hideWhenUnknown && status.state === "unknown") return null;
 
-  const stateText = labels?.states?.[status.state] ?? DEFAULT_STATE_LABELS[status.state];
+  const dmLabels = uiLabels.deadlineMeter;
+  const stateText = labels?.states?.[status.state] ?? dmLabels?.states?.[status.state] ?? DEFAULT_STATE_LABELS[status.state];
+  const formatOverdue = labels?.formatOverdue ?? dmLabels?.formatOverdue;
+  const formatRemaining = labels?.formatRemaining ?? dmLabels?.formatRemaining;
   const detailText =
     status.state === "overdue" && status.overdueMs !== null
-      ? (labels?.formatOverdue
-          ? labels.formatOverdue(formatDeadlineDuration(status.overdueMs), status.overdueMs)
+      ? (formatOverdue
+          ? formatOverdue(formatDeadlineDuration(status.overdueMs), status.overdueMs)
           : `${formatDeadlineDuration(status.overdueMs)} overdue`)
       : status.remainingMs !== null
-        ? (labels?.formatRemaining
-            ? labels.formatRemaining(formatDeadlineDuration(status.remainingMs), status.remainingMs)
+        ? (formatRemaining
+            ? formatRemaining(formatDeadlineDuration(status.remainingMs), status.remainingMs)
             : `${formatDeadlineDuration(status.remainingMs)} remaining`)
         : null;
 
@@ -114,7 +119,7 @@ export function DeadlineMeter({
           className="ui-deadline-meter__bar"
           max={100}
           value={status.progressPercent}
-          aria-label={labels?.progressAriaLabel ?? stateText}
+          aria-label={labels?.progressAriaLabel ?? dmLabels?.progressAriaLabel ?? stateText}
         />
       ) : null}
     </div>

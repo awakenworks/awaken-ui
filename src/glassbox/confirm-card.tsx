@@ -7,6 +7,7 @@ import { cx } from "../internal/cx.js";
 import { Button } from "../core/primitives/button.js";
 import { CopyButton } from "../core/primitives/copy-button.js";
 import { useUiLabels } from "../core/primitives/ui-labels.js";
+import type {} from "./ui-labels.js";
 import {
   useConfirmCard,
   type ConfirmCardState,
@@ -106,6 +107,7 @@ export function ConfirmCard({
   ...props
 }: ConfirmCardProps) {
   const uiLabels = useUiLabels();
+  const ccLabels = uiLabels.confirmCard;
   const controller = useConfirmCard({
     state,
     changes,
@@ -113,9 +115,10 @@ export function ConfirmCard({
     autoFocusOnSettlement,
   });
 
-  const stateLabel = labels?.states?.[state] ?? DEFAULT_STATE_LABELS[state];
+  const stateLabel = labels?.states?.[state] ?? ccLabels?.states?.[state] ?? DEFAULT_STATE_LABELS[state];
   const shareUrl =
     handoffUrl ?? (typeof window !== "undefined" ? window.location.href : "");
+  const formatFooter = labels?.formatFooter ?? ccLabels?.formatFooter;
 
   return (
     <section
@@ -132,7 +135,7 @@ export function ConfirmCard({
           {irreversible && state === "preview" ? (
             <Badge tone="warning">
               <AlertTriangle aria-hidden="true" />{" "}
-              {labels?.irreversibleBadge ?? "Irreversible once confirmed"}
+              {labels?.irreversibleBadge ?? ccLabels?.irreversibleBadge ?? "Irreversible once confirmed"}
             </Badge>
           ) : null}
           <strong className="ui-gb-confirm__headline">{headline}</strong>
@@ -149,11 +152,11 @@ export function ConfirmCard({
         <DataTable layout="auto" className="ui-gb-confirm__diff">
           <TableHead>
             <TableRow>
-              <TableHeaderCell>{labels?.fieldColumn ?? "Field"}</TableHeaderCell>
-              <TableHeaderCell>{labels?.beforeColumn ?? "Before"}</TableHeaderCell>
-              <TableHeaderCell>{labels?.afterColumn ?? "After"}</TableHeaderCell>
+              <TableHeaderCell>{labels?.fieldColumn ?? ccLabels?.fieldColumn ?? "Field"}</TableHeaderCell>
+              <TableHeaderCell>{labels?.beforeColumn ?? ccLabels?.beforeColumn ?? "Before"}</TableHeaderCell>
+              <TableHeaderCell>{labels?.afterColumn ?? ccLabels?.afterColumn ?? "After"}</TableHeaderCell>
               {controller.showSourceColumn ? (
-                <TableHeaderCell>{labels?.provenanceColumn ?? "Provenance"}</TableHeaderCell>
+                <TableHeaderCell>{labels?.provenanceColumn ?? ccLabels?.provenanceColumn ?? "Provenance"}</TableHeaderCell>
               ) : null}
               {controller.showEditColumn ? <TableHeaderCell /> : null}
             </TableRow>
@@ -171,7 +174,7 @@ export function ConfirmCard({
                   <TableCell>
                     {row.onEdit ? (
                       <Button type="button" size="sm" variant="ghost" onClick={row.onEdit}>
-                        {labels?.editAction ?? "Edit"}
+                        {labels?.editAction ?? ccLabels?.editAction ?? "Edit"}
                       </Button>
                     ) : null}
                   </TableCell>
@@ -185,25 +188,25 @@ export function ConfirmCard({
 
       {dirtyAfterPreview && state === "preview" ? (
         <InlineNotice tone="warning">
-          {labels?.dirtyNotice ?? "Re-preview required after editing."}
+          {labels?.dirtyNotice ?? ccLabels?.dirtyNotice ?? "Re-preview required after editing."}
         </InlineNotice>
       ) : null}
 
       {state === "stale" ? (
         <InlineNotice tone="warning">
-          {labels?.staleNotice ?? "The underlying record changed before confirmation. Refresh and review the latest diff."}
+          {labels?.staleNotice ?? ccLabels?.staleNotice ?? "The underlying record changed before confirmation. Refresh and review the latest diff."}
         </InlineNotice>
       ) : null}
 
       {state === "unknown" ? (
         <InlineNotice tone="warning">
-          {labels?.unknownNotice ?? "The response was lost. Retry using the original request rather than submitting a new change."}
+          {labels?.unknownNotice ?? ccLabels?.unknownNotice ?? "The response was lost. Retry using the original request rather than submitting a new change."}
         </InlineNotice>
       ) : null}
 
       {state === "forbidden" ? (
         <InlineNotice tone="danger">
-          {labels?.forbiddenNotice ?? "Your current role cannot execute this change. Share this link with an authorized operator."}
+          {labels?.forbiddenNotice ?? ccLabels?.forbiddenNotice ?? "Your current role cannot execute this change. Share this link with an authorized operator."}
         </InlineNotice>
       ) : null}
 
@@ -224,7 +227,7 @@ export function ConfirmCard({
             icon={<ShieldCheck aria-hidden="true" />}
             onClick={onConfirm}
           >
-            {confirmLabel ?? labels?.confirmAction ?? uiLabels.confirm ?? "Confirm and apply"}
+            {confirmLabel ?? labels?.confirmAction ?? ccLabels?.confirmAction ?? uiLabels.confirm ?? "Confirm and apply"}
           </Button>
         ) : null}
         {(state === "preview" || state === "confirming") && onCancel ? (
@@ -234,24 +237,24 @@ export function ConfirmCard({
             disabled={state === "confirming"}
             onClick={onCancel}
           >
-            {cancelLabel ?? labels?.cancelAction ?? uiLabels.cancel ?? "Cancel"}
+            {cancelLabel ?? labels?.cancelAction ?? ccLabels?.cancelAction ?? uiLabels.cancel ?? "Cancel"}
           </Button>
         ) : null}
         {state === "stale" && onRefresh ? (
           <Button type="button" variant="secondary" icon={<RefreshCw aria-hidden="true" />} onClick={onRefresh}>
-            {labels?.refreshAction ?? "Refresh latest state"}
+            {labels?.refreshAction ?? ccLabels?.refreshAction ?? "Refresh latest state"}
           </Button>
         ) : null}
         {state === "unknown" && onRetryOriginal ? (
           <Button type="button" variant="primary" icon={<RefreshCw aria-hidden="true" />} onClick={onRetryOriginal}>
-            {labels?.retryOriginalAction ?? uiLabels.retry ?? "Retry original request"}
+            {labels?.retryOriginalAction ?? ccLabels?.retryOriginalAction ?? uiLabels.retry ?? "Retry original request"}
           </Button>
         ) : null}
         {state === "forbidden" && shareUrl ? (
           <CopyButton
             value={shareUrl}
-            label={labels?.copyHandoffAction ?? "Copy link for authorized operator"}
-            copiedLabel={labels?.copiedHandoffAction ?? "Link copied"}
+            label={labels?.copyHandoffAction ?? ccLabels?.copyHandoffAction ?? "Copy link for authorized operator"}
+            copiedLabel={labels?.copiedHandoffAction ?? ccLabels?.copiedHandoffAction ?? "Link copied"}
           />
         ) : null}
       </div>
@@ -260,8 +263,8 @@ export function ConfirmCard({
         <footer className="ui-gb-confirm__footer">
           <LockKeyhole aria-hidden="true" />
           <span>
-            {labels?.formatFooter
-              ? labels.formatFooter(actorLabel ?? "Human", baselineRevision ?? "v1")
+            {formatFooter
+              ? formatFooter(actorLabel ?? "Human", baselineRevision ?? "v1")
               : `Acting as ${actorLabel ?? "Human"} · Baseline ${baselineRevision ?? "v1"} · Single-use`}
           </span>
         </footer>

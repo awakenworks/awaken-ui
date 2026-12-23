@@ -2,6 +2,8 @@ import { Fragment, useId, useState, type HTMLAttributes, type ReactNode } from "
 import { ArrowRight, ChevronDown, ChevronRight } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
 import { Button } from "../core/primitives/button.js";
+import { useUiLabels } from "../core/primitives/ui-labels.js";
+import type {} from "./ui-labels.js";
 import { StageStateIcon, type GlassBoxStageState } from "./stage-indicator.js";
 
 export type GlassBoxDependencyNode = {
@@ -60,6 +62,8 @@ export function GlassBoxDependencyChain({
   className,
   ...props
 }: GlassBoxDependencyChainProps) {
+  const uiLabels = useUiLabels();
+  const dcLabels = uiLabels.glassBoxDependency;
   const issueNode = nodes.find((n) => n.state === "blocked" || n.state === "warn");
   const hasIssue = Boolean(issueNode);
   const autoOpen = defaultExpanded || (autoExpandOnIssue && hasIssue);
@@ -85,10 +89,10 @@ export function GlassBoxDependencyChain({
     onExpandedChange?.(next);
   };
 
-  const stateLabels = { ...DEFAULT_STATE_LABELS, ...labels?.stateLabels };
-  const prefix = labels?.prefix ?? "Dependencies";
-  const expandLabel = labels?.expand ?? "Inspect chain";
-  const collapseLabel = labels?.collapse ?? "Hide chain";
+  const stateLabels = { ...DEFAULT_STATE_LABELS, ...dcLabels?.stateLabels, ...labels?.stateLabels };
+  const prefix = labels?.prefix ?? dcLabels?.prefix ?? "Dependencies";
+  const expandLabel = labels?.expand ?? dcLabels?.expand ?? uiLabels.details ?? "Inspect chain";
+  const collapseLabel = labels?.collapse ?? dcLabels?.collapse ?? uiLabels.collapse ?? "Hide chain";
 
   return (
     <div

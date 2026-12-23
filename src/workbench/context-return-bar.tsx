@@ -4,6 +4,8 @@ import { Badge } from "../core/data/badge.js";
 import { ArrowLeft, X } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
 import { Button } from "../core/primitives/button.js";
+import { useUiLabels } from "../core/primitives/ui-labels.js";
+import type {} from "./ui-labels.js";
 
 export interface ContextReturnLinkProps {
   readonly href: string;
@@ -46,16 +48,19 @@ export function ContextReturnBar({
   className,
   ...props
 }: ContextReturnBarProps) {
+  const uiLabels = useUiLabels();
+  const crLabels = uiLabels.contextReturnBar;
   const safeHref = sanitizeCitationHref(returnHref);
   const hasReturn = Boolean(safeHref || onReturn);
   const hasFocus = focusValue !== undefined && focusValue !== null && focusValue !== "";
 
   if (!hasReturn && !hasFocus) return null;
 
+  const backLabel = returnLabel ?? labels?.backAction ?? crLabels?.backAction ?? "Back";
   const returnContent = (
     <>
       <ArrowLeft aria-hidden="true" />
-      <span>{returnLabel ?? labels?.backAction ?? "Back"}</span>
+      <span>{backLabel}</span>
     </>
   );
 
@@ -63,7 +68,7 @@ export function ContextReturnBar({
     <div
       {...props}
       role="region"
-      aria-label={labels?.regionLabel ?? "Active context"}
+      aria-label={labels?.regionLabel ?? crLabels?.regionLabel ?? "Active context"}
       className={cx("ui-context-return-bar", className)}
     >
       {safeHref ? (
@@ -91,7 +96,7 @@ export function ContextReturnBar({
           icon={<ArrowLeft aria-hidden="true" />}
           onClick={onReturn}
         >
-          {returnLabel ?? labels?.backAction ?? "Back"}
+          {backLabel}
         </Button>
       ) : null}
 
@@ -107,7 +112,7 @@ export function ContextReturnBar({
               icon={<X aria-hidden="true" />}
               onClick={onClearFocus}
             >
-              {labels?.clearAction ?? "Clear filter"}
+              {labels?.clearAction ?? crLabels?.clearAction ?? uiLabels.clear ?? "Clear filter"}
             </Button>
           ) : null}
         </div>
