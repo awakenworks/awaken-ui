@@ -1,9 +1,9 @@
 import {
-  forwardRef,
   useId,
   useState,
   type HTMLAttributes,
   type ReactNode,
+  type Ref,
 } from "react";
 import { cx } from "../internal/cx.js";
 import { HeadlessPopover } from "../internal/headless/popover.js";
@@ -25,6 +25,7 @@ export type TermHelpProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & 
   readonly open?: boolean;
   readonly defaultOpen?: boolean;
   readonly onOpenChange?: (open: boolean) => void;
+  readonly ref?: Ref<HTMLButtonElement> | undefined;
 };
 
 /**
@@ -33,21 +34,19 @@ export type TermHelpProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & 
  * Delegates portal positioning, collision avoidance, Escape, and outside
  * dismissal to the private headless popover layer.
  */
-export const TermHelp = forwardRef<HTMLButtonElement, TermHelpProps>(function TermHelp(
-  {
-    purpose,
-    benefit,
-    term,
-    labels,
-    triggerText = "?",
-    open: controlledOpen,
-    defaultOpen = false,
-    onOpenChange,
-    className,
-    ...props
-  },
+export function TermHelp({
+  purpose,
+  benefit,
+  term,
+  labels,
+  triggerText = "?",
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
+  className,
   ref,
-) {
+  ...props
+}: TermHelpProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const open = controlledOpen ?? uncontrolledOpen;
   const popoverId = useId();
@@ -120,4 +119,4 @@ export const TermHelp = forwardRef<HTMLButtonElement, TermHelpProps>(function Te
       </HeadlessPopover.Root>
     </span>
   );
-});
+}

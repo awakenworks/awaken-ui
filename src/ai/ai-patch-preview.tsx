@@ -5,8 +5,8 @@ import {
   type FormEvent,
   type HTMLAttributes,
 } from "react";
-import { StatusPill } from "../data/badge.js";
-import { InlineNotice } from "../feedback/inline-notice.js";
+import { StatusPill } from "../core/data/badge.js";
+import { InlineNotice } from "../core/feedback/inline-notice.js";
 import {
   CornerUpRight,
   LoaderCircle,
@@ -14,15 +14,16 @@ import {
   Send,
 } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
-import { Button } from "../primitives/button.js";
-import { useUiLabels } from "../primitives/ui-labels.js";
+import { Button } from "../core/primitives/button.js";
+import { useUiLabels } from "../core/primitives/ui-labels.js";
+import type {} from "./ui-labels.js";
 import {
   computeInlineDiffSegments,
   isPatchBlocked,
   type AiFieldPatch,
   type AiPatchProposal,
-} from "./ai-patch-pure.js";
-import type { AiPatchSessionStatus } from "./ai-patch-headless.js";
+} from "../pure/ai-patch.js";
+import type { AiPatchSessionStatus } from "../headless/ai-patch.js";
 
 export type AiPatchPreviewLabels = {
   readonly title?: string | undefined;
@@ -97,6 +98,14 @@ function InlineDiffText({ before, after }: { readonly before: string; readonly a
  * - Automatically renders a compact inline diff when 1 patch is proposed.
  * - Renders a checkable multi-field changeset with select-all / clear-all when >1 patches exist.
  * - Includes an optional 1-line refine input and Apply / Retry / Dismiss / Continue in Copilot actions.
+ */
+/**
+ * Selectable AI field-patch preview with inline word diffs, guardrail badges,
+ * refinement prompt, and undo integration (`useAiPatchSession`).
+ *
+ * - **When to use**: AI proposing partial edits to an existing form/record that the user can selectively apply.
+ * - **Instead use `InlineObjectCard`** when AI proposes creating/editing a standalone structured object inside chat.
+ * - **Instead use `StructuredDiff`** (`@awaken/ui/workbench`) for read-only structured object diffing.
  */
 export function AiPatchPreview<TKey extends string = string>({
   status,

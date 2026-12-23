@@ -5,7 +5,7 @@ import {
   OctagonX,
   TriangleAlert,
 } from "../icons/index.js";
-import type { UiTone } from "../data/badge.js";
+import type { UiTone } from "../core/data/badge.js";
 
 export type GlassBoxStageState = "pending" | "running" | "done" | "warn" | "blocked";
 export type GlassBoxTone = Extract<UiTone, "neutral" | "info" | "success" | "warning" | "danger">;

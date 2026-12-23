@@ -300,20 +300,20 @@ and website home/standalone/browser checks. These are local source and browser
 checks; deployment and cross-origin account preference synchronization are not
 part of this integration.
 
-## Layered component catalog and selection matrix (0.24.1 → 0.26.0)
+## Layered component catalog and selection matrix (0.24.1 → 0.29.0)
 
 ### 1. Subpath layer map
 
 | Layer | Import path | Modules |
 |---|---|---|
-| **L0 Foundations** | `@awaken/ui/styles/contract.css`, `@awaken/ui/styles/{core,chat,glassbox,workbench,diff}.css`, `@awaken/ui/brand/*`, `@awaken/ui/icons`, `@awaken/ui/motion`, `@awaken/ui/i18n` | Semantic tokens, layered CSS entrypoints, appearance controller, brand marks, Lucide functional icons, reduced-motion craft helpers, BCP-47 i18n engine |
-| **L1 Headless** | `@awaken/ui/headless` | `useFrozenCommand`, `useHumanFieldProtection`, `useConfirmCard`, `useCopilotDock`, `useDraftHandoff`, `useAdaptiveDetailPanel`, `useMediaQuery`, `useTaskTrayController`, `useSearchField`, `useReplayTimeline`, `useDirtyOverlayGuard`, `useQueueKeys`, `useCommandPalette`, `useUnsavedChangesGuard`, `session-drafts`, `diffStructuredObjects`, `redactSensitive`, `sanitizeCitationHref`, `verifyCitationsInText`, `orderContextRows`, `summarizeContextPanel`, `computeDeadlineStatus` |
-| **L2 Core Primitives** | `@awaken/ui/core` (and `@awaken/ui`) | `Button`, `CopyButton`, `UiLabelsProvider`/`useUiLabels`, `Field`/`TextField`/`TextAreaField`/`SelectField`/`CheckboxField`/`Switch`/`SegmentedControl`/`CheckPicker`/`Combobox`/`SearchField`/`SecretField`/`SchemaForm`/`EditorForm`, `Dialog`/`DialogSurface`/`Drawer`/`FormDrawer`/`AlertDialog`/`ConfirmProvider`/`Popover`/`MenuPopover`/`CommandPalette`/`Tooltip`/`TooltipProvider`, `Breadcrumbs`/`Tabs`/`TabNav`, `Badge`/`Chip`/`StatusPill`/`StatusDot`/`StatCard`/`DescriptionList`/`EventList`/`DataTable`/`DataGrid`/`JsonInspector`/`DiffView`, `InlineNotice`/`ProblemNotice`/`DeadlineMeter`/`EmptyState`/`ErrorState`/`LoadingState`/`Skeleton`/`SurfaceGate`/`ToastProvider`/`TaskTrayProvider`/`StreamConnectionPill`, `Stack`/`Cluster`/`SplitPane`/`ToolbarRow`/`StickyActionBar`/`Card`/`Panel`/`SectionHeader`/`Toolbar`, `Avatar`/`Identity`/`IdentityCard` |
+| **L0 Foundations** | `@awaken/ui/styles/contract.css`, `@awaken/ui/styles/{core,chat,glassbox,workbench,diff}.css`, `@awaken/ui/tokens/{contract,family}.json`, `@awaken/ui/brand/*`, `@awaken/ui/icons`, `@awaken/ui/motion`, `@awaken/ui/i18n`, `@awaken/ui/pure` | Semantic tokens (including typography/elevation/soft-tints & `[data-density="compact"]`), W3C DTCG JSON exports, layered CSS entrypoints, pure framework-agnostic utilities (`calendar`, `tree-view`, `data-grid`, `canvas-viewport`, `diff`, `redaction`, `citations`, `deadline`, `context-rows`), appearance controller, brand marks, Lucide functional icons, reduced-motion craft helpers, BCP-47 i18n engine |
+| **L1 Headless** | `@awaken/ui/headless` | `useFrozenCommand`, `useHumanFieldProtection`, `useConfirmCard`, `useCopilotDock`, `useDraftHandoff`, `useAdaptiveDetailPanel`, `useMediaQuery`, `useTaskTrayController`, `useSearchField`, `useReplayTimeline`, `useDirtyOverlayGuard`, `useQueueKeys`, `useCommandPalette`, `useUnsavedChangesGuard`, `useCanvasViewport`, `session-drafts`, `diffStructuredObjects`, `redactSensitive`, `sanitizeCitationHref`, `verifyCitationsInText`, `orderContextRows`, `summarizeContextPanel`, `computeDeadlineStatus` |
+| **L2 Core Primitives** | `@awaken/ui/core` (and `@awaken/ui`) | `Button`, `CopyButton`, `UiLabelsProvider`/`useUiLabels`, `Field`/`TextField`/`TextAreaField`/`SelectField`/`CheckboxField`/`Switch`/`SegmentedControl`/`CheckPicker`/`Combobox`/`MultiCombobox`/`DatePicker`/`DateRangePicker`/`SearchField`/`SecretField`/`SchemaForm`/`EditorForm`, `Dialog`/`DialogSurface`/`Drawer`/`FormDrawer`/`AlertDialog`/`ConfirmProvider`/`Popover`/`MenuPopover`/`DropdownMenu*`/`ContextMenu*`/`CommandPalette`/`Tooltip`/`TooltipProvider`, `Breadcrumbs`/`Tabs`/`TabNav`, `Badge`/`Chip`/`StatusPill`/`StatusDot`/`StatCard`/`DescriptionList`/`EventList`/`DataTable`/`DataGrid` (with `mode="server"`, row selection, column visibility & virtualization)/`TreeView`/`JsonInspector`/`DiffView`, `InlineNotice`/`ProblemNotice`/`DeadlineMeter`/`EmptyState`/`ErrorState`/`LoadingState`/`Skeleton`/`SurfaceGate`/`ToastProvider`/`TaskTrayProvider`/`StreamConnectionPill`, `Stack`/`Cluster`/`SplitPane`/`ResizableSplitPane`/`Accordion*`/`ToolbarRow`/`StickyActionBar`/`Card`/`Panel`/`SectionHeader`/`Toolbar`, `Avatar`/`Identity`/`IdentityCard` |
 | **L3 AI Patterns** | `@awaken/ui/ai` | `ChatComposer`, `ChatMessageList`, `ChatMessage`, `ChatMarkdown`, `ToolCallCard`, `ToolCallGroup`, `ChatThinking`, `ReasoningBlock`, `ChatApproval`, `CopilotDock`, `ChatDraftHandoffBanner`, `VerifiedCitationBar` |
 | **L3 Glass-Box Patterns** | `@awaken/ui/glassbox` | `ConfirmCard`, `InlineConfirmButton`, `TermHelp`, `LiveActivityGlyph`, `TruthfulMetric`, `GlassBoxPipelineRail`, `GlassBoxProposalCard`, `GlassBoxDependencyChain` |
-| **L3 Workbench Patterns** | `@awaken/ui/workbench` | `DesignWorkbench`, `AuthoringGuide`, `AuthoringHeader`, `ContextPanel`, `ContextReturnBar`, `KeepAliveTabs`, `AdaptiveDetailPanel`, `EventReplayScrubber`, `StructuredDiff` |
+| **L3 Workbench Patterns** | `@awaken/ui/workbench` | `DesignWorkbench`, `AuthoringGuide`, `AuthoringHeader`, `ContextPanel`, `ContextReturnBar`, `KeepAliveTabs`, `AdaptiveDetailPanel`, `ArtifactCanvasDock`, `CanvasViewport`, `EventReplayScrubber`, `StructuredDiff` |
 | **L4 Suite Kits** | `@awaken/ui/suite` | `DelegationStamp`, `PersonalRuleCard`, `SuiteSwitcher` |
-| **Tooling & Guardrails** | `@awaken/ui/testing` | Node/Vitest WCAG contrast (`parseColor`, `contrastRatio`, `checkContrastPairs`), token/hex boundary audit (`loadContractTokens`, `checkTokenUsage`), reduced-motion audit (`checkReducedMotion`), file-line ratchet (`checkFileLineLimits`) |
+| **Tooling & Guardrails** | `@awaken/ui/testing`, `awaken-ui-codemod` CLI | Node/Vitest WCAG contrast (`parseColor`, `contrastRatio`, `checkContrastPairs`), token/hex boundary audit (`loadContractTokens`, `checkTokenUsage`), reduced-motion audit (`checkReducedMotion`), file-line ratchet (`checkFileLineLimits`); CLI codemod (`scripts/codemod-subpaths.mjs`) for subpath migration |
 
 ### 2. Developer & Designer pattern selection decision tree
 
@@ -329,14 +329,32 @@ primitive for each UX problem:
 | | Live SSE / polling / reconnect transport indicator | `StreamConnectionPill` | Never fake a static green "Live" dot during backoff |
 | | Real backend deadline / freshness urgency (`dueAtMs`) | `DeadlineMeter` | Never invent fake countdowns when `dueAtMs` is absent |
 | **Confirmation** | Low-risk accidental-click guard (two-step armed click) | `InlineConfirmButton` | Do not use for irreversible high-trust mutations |
-| | Destructive deletion without field-level diff | `AlertDialog` | Never use native `window.confirm` |
+| | Imperative one-shot yes/no confirmation from a click handler | `useConfirm` (`ConfirmProvider`) | Never use native `window.confirm` |
+| | Declarative destructive confirmation with `impacts` list or custom body | `AlertDialog` | Do not duplicate `AlertDialog` with `DialogSurface` |
+| | Lightweight approve/reject + note decision inside a chat transcript | `ChatApproval` | Do not put multi-branch proposals or field diffs into `ChatApproval` |
+| | Multi-branch proposal or exception-first queue with settled receipt collapse | `GlassBoxProposalCard` | Do not hand-roll collapsible proposal cards |
 | | High-trust mutation (Before→After diff, provenance, idempotent retry, role handoff) | `ConfirmCard` + `useFrozenCommand` | Do not regress back to plain confirmation dialogs |
+| **AI Editing** | Selectable AI field-patch edits to an existing form/record | `AiPatchPreview` + `useAiPatchSession` | Do not overwrite human-edited fields without opt-in |
+| | AI-generated standalone structured object inline inside chat | `InlineObjectCard` | Do not repurpose `AiPatchPreview` for object creation |
 | **Containers & Forms** | Short focused decision or input | `Dialog` | Do not nest multi-pane authoring workbenches inside Dialog |
 | | Searchable single-value selector (static or async options) | `Combobox` | Do not repurpose `CommandPalette` for inline form field selection |
-| | Side form with unsaved-change protection & sticky submit footer | `FormDrawer` + `useDirtyOverlayGuard` | Do not hand-roll dirty backdrop/Escape interception |
+| | Searchable multi-value selector with removable chips | `MultiCombobox` | Do not hand-roll tag inputs on top of raw `<input>` |
+| | Single date or date-range selection (zero external date libs, explicit BCP 47 `Intl`) | `DatePicker` / `DateRangePicker` | Do not import `dayjs`/`date-fns` for basic calendar picking |
+| | Action menu (toolbar overflow, row actions, right-click context menu, submenus) | `DropdownMenu*` / `ContextMenu*` | Do not misuse `Popover` for WAI-ARIA `role="menu"` action lists |
+| | Collapsible stacked disclosure panels (FAQ, settings groups, inspector sections) | `Accordion*` | Do not hand-roll focus/ARIA disclosure stacks |
+| | Draggable two-pane workbench splitter with keyboard & RTL support | `ResizableSplitPane` | Do not use `SplitPane` when users need pointer/keyboard resize |
+| | Side form with unsaved-change protection & sticky submit footer | `FormDrawer` + `useDirtyOverlayGuard` | Do not use deprecated `EditorForm` for new side forms |
 | | Responsive master-detail (inline split on wide screens, Drawer on narrow) | `AdaptiveDetailPanel` | Do not hide detail panels with `display: none` when a dock opens |
+| | Inline split-pane artifact canvas (graphs, multi-file editors, traces) | `ArtifactCanvasDock` | Use `confirmDiscardOnClose` when `dirty` edits must be guarded |
+| | Infinite 2D pan/zoom workbench surface (node graphs, diagrams, traces) | `CanvasViewport` + `useCanvasViewport` | Do not hand-roll wheel/pointer transform math per product |
 | | Persistent cross-route AI companion | `CopilotDock` + `ChatDraftHandoffBanner` | Never silently overwrite an unsent user draft |
 | | Sticky bottom submit/approval bar on mobile & long forms | `StickyActionBar` | Never overlap mobile bottom nav or `TaskTray` |
+| **Tables, Trees & Badges** | Compact static or custom-grid ARIA table (`<div role="table">`) | `DataTable` | Do not add search/sort/pagination state to `DataTable` |
+| | Full interactive native `<table>` with search, sorting, pagination, server mode, selection, column visibility, virtualization & mobile cards | `DataGrid` | Do not confuse `DataTable` as the base of `DataGrid` |
+| | Hierarchical file/org/namespace explorer with WAI-ARIA keyboard & RTL traversal | `TreeView` | Do not nest clickable `<div>` lists without treeitem keyboard nav |
+| | Compact numeric count or short tag | `Badge` | — |
+| | Semantic lifecycle/health status indicator | `StatusPill` | Use `CoreUiTone` (`neutral|info|success|warning|danger`) |
+| | Active filter token or tag with icon / `onRemove` button | `Chip` | Do not use `Chip` for static lifecycle statuses |
 | **View Switching** | Shareable / bookmarkable URL sub-views | `TabNav` + router `<Outlet />` | Never replace URL routes with client-only tabs |
 | | Local in-page panels (stateless) | `Tabs` | — |
 | | Local in-page panels that must retain form drafts/filters while pausing hidden effects | `KeepAliveTabs` (React 19 `<Activity>`) | Do not keep full routed pages mounted globally |
@@ -347,7 +365,20 @@ primitive for each UX problem:
 | | Missing or unreported numeric metrics | `TruthfulMetric` | Never coerce `null`/`undefined` to `0` |
 | | AI-generated record citations | `VerifiedCitationBar` | Never render unverified AI strings as clickable links |
 
-### 3. Shared responsive breakpoints & shell geometry contract
+### 3. Unified extension contracts & `1.0.0` deprecation list
+
+- **Router links**: new components accept `renderLink?: (props) => ReactNode` (matching `ProblemNotice`, `TaskTray`, `SuiteSwitcher`, `ContextPanel`, `ContextReturnBar`, `VerifiedCitationBar`, `ArtifactCanvasDock`).
+- **Styling customization**: new components expose `className`, `data-*` state hooks, and `--ui-*` semantic tokens; do not introduce new multi-slot `classes` dictionaries.
+- **Deprecated for `1.0.0` removal**:
+  - `FieldShell` → `Field`, `SelectFieldShell` → `SelectField`
+  - `DialogSurface` → `Dialog` / `Drawer` / `AlertDialog`
+  - `Toolbar` / `ToolbarLead` / `ToolbarSpacer` → `ToolbarRow` + `Cluster`
+  - `Panel` / `PanelHeader` / `PanelBody` → `Card` or `AdaptiveDetailPanel`
+  - `EditorForm` → `FormDrawer` or `Dialog` + native `<form>`
+  - `LegacyUiTone` (`"agent" | "status" | "priority"`) → `CoreUiTone` (`"neutral" | "info" | "success" | "warning" | "danger"`)
+  - Root L3/L4 re-exports in `@awaken/ui` → narrow subpaths (`@awaken/ui/ai`, `@awaken/ui/glassbox`, `@awaken/ui/workbench`, `@awaken/ui/suite`)
+
+### 4. Shared responsive breakpoints & shell geometry contract
 
 - **Narrow / Mobile (`< 48rem`)**: `>= 44×44px` coarse-pointer top chrome targets, optional 5-slot primary bottom navigation bar with single-line ellipsis labels, `StickyActionBar` / `TaskTray` / `Toast` elevated above `env(safe-area-inset-bottom)`.
 - **Medium-wide Desktop (`72rem–105rem`, e.g. `1280×800` / `1440×900`)**: `CopilotDock` docks inline (`26rem`); `AdaptiveDetailPanel` yields to `forcePresentation="overlay"` so neither pane is squeezed or clipped.

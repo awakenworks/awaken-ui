@@ -9,49 +9,46 @@ export {
   type ButtonProps,
   type ButtonSize,
   type ButtonVariant,
-} from "../primitives/button.js";
-export { CopyButton, type CopyButtonProps } from "../primitives/copy-button.js";
+} from "./primitives/button.js";
+export { CopyButton, type CopyButtonProps } from "./primitives/copy-button.js";
 export {
   UiLabelsProvider,
   useUiLabels,
-  type AiAssistUiLabels,
-  type ArtifactCanvasUiLabels,
-  type AttachmentsUiLabels,
-  type CopilotDockUiLabels,
-  type InlineObjectUiLabels,
   type UiLabels,
+  type UiLabelsExtension,
   type UiLabelsProviderProps,
-} from "../primitives/ui-labels.js";
+} from "./primitives/ui-labels.js";
 
 export {
   Dialog,
   type DialogClasses,
   type DialogProps,
   type OverlaySize,
-} from "../overlays/dialog.js";
+} from "./overlays/dialog.js";
+/** @deprecated Use `Dialog`, `Drawer`, or `AlertDialog` instead. Scheduled for removal in 1.0.0. */
 export {
   DialogSurface,
   type DialogSurfaceProps,
-} from "../overlays/dialog-surface.js";
+} from "./overlays/dialog-surface.js";
 export {
   Drawer,
   type DrawerClasses,
   type DrawerProps,
   type DrawerSide,
   type DrawerSize,
-} from "../overlays/drawer.js";
+} from "./overlays/drawer.js";
 export {
   AlertDialog,
   type AlertDialogClasses,
   type AlertDialogImpact,
   type AlertDialogProps,
-} from "../overlays/alert-dialog.js";
+} from "./overlays/alert-dialog.js";
 export {
   ConfirmProvider,
   useConfirm,
   type Confirm,
   type ConfirmRequest,
-} from "../overlays/confirm-provider.js";
+} from "./overlays/confirm-provider.js";
 export {
   MenuPopover,
   Popover,
@@ -59,14 +56,45 @@ export {
   type PopoverPlacement,
   type PopoverProps,
   type PopoverRole,
-} from "../overlays/popover.js";
+} from "./overlays/popover.js";
+export {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuTrigger,
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+  type ContextMenuProps,
+  type ContextMenuTriggerProps,
+  type DropdownMenuCheckboxItemProps,
+  type DropdownMenuContentProps,
+  type DropdownMenuItemProps,
+  type DropdownMenuProps,
+  type DropdownMenuRadioGroupProps,
+  type DropdownMenuRadioItemProps,
+  type DropdownMenuSubProps,
+  type DropdownMenuSubTriggerProps,
+  type DropdownMenuTriggerProps,
+  type MenuAlign,
+  type MenuSide,
+} from "./overlays/menu.js";
 export {
   CommandPalette,
   defaultFilterCommandPaletteItems,
   type CommandPaletteItem,
   type CommandPaletteLabels,
   type CommandPaletteProps,
-} from "../overlays/command-palette.js";
+} from "./overlays/command-palette.js";
 export {
   Tooltip,
   TooltipProvider,
@@ -74,7 +102,7 @@ export {
   type TooltipProps,
   type TooltipProviderProps,
   type TooltipSide,
-} from "../overlays/tooltip.js";
+} from "./overlays/tooltip.js";
 export {
   FormDrawer,
   useDirtyOverlayGuard,
@@ -82,38 +110,55 @@ export {
   type FormDrawerProps,
   type UseDirtyOverlayGuardOptions,
   type UseDirtyOverlayGuardResult,
-} from "../overlays/form-drawer.js";
+} from "./overlays/form-drawer.js";
 
 export {
   Field,
-  Field as FieldShell,
   CheckboxField,
   SelectField,
-  SelectField as SelectFieldShell,
   TextAreaField,
   TextField,
   type FieldContext,
   type FieldProps,
-} from "../forms/field.js";
+} from "./forms/field.js";
+/** @deprecated Use `Field` and `SelectField` directly. Scheduled for removal in 1.0.0. */
+export {
+  Field as FieldShell,
+  SelectField as SelectFieldShell,
+} from "./forms/field.js";
 export {
   CheckPicker,
   type CheckPickerClasses,
   type CheckPickerOption,
   type CheckPickerProps,
-} from "../forms/check-picker.js";
+} from "./forms/check-picker.js";
 export {
   Combobox,
   defaultFilterComboboxOption,
   type ComboboxLabels,
   type ComboboxOption,
   type ComboboxProps,
-} from "../forms/combobox.js";
+} from "./forms/combobox.js";
+export {
+  MultiCombobox,
+  type MultiComboboxLabels,
+  type MultiComboboxProps,
+} from "./forms/multi-combobox.js";
+export {
+  DatePicker,
+  DateRangePicker,
+  type DatePickerLabels,
+  type DatePickerProps,
+  type DateRangePickerProps,
+  type DateRangeValue,
+} from "./forms/date-picker.js";
+/** @deprecated Use `FormDrawer` or `Dialog` + native `<form>` instead. Scheduled for removal in 1.0.0. */
 export {
   EditorForm,
   type EditorFormClasses,
   type EditorFormProps,
-} from "../forms/editor-form.js";
-export { revealAndFocus } from "../forms/reveal-and-focus.js";
+} from "./forms/editor-form.js";
+export { revealAndFocus } from "./forms/reveal-and-focus.js";
 export {
   SchemaForm,
   stringControlForSchema,
@@ -121,7 +166,7 @@ export {
   type SchemaFormClasses,
   type SchemaFormLabels,
   type SchemaFormProps,
-} from "../forms/schema-form.js";
+} from "./forms/schema-form.js";
 export {
   SecretField,
   type SecretFieldClasses,
@@ -129,23 +174,23 @@ export {
   type SecretFieldProps,
   type SecretIntent,
   type SecretMode,
-} from "../forms/secret-field.js";
-export { Switch, type SwitchProps } from "../forms/switch.js";
+} from "./forms/secret-field.js";
+export { Switch, type SwitchProps } from "./forms/switch.js";
 export {
   SegmentedControl,
   type SegmentedControlOption,
   type SegmentedControlProps,
-} from "../forms/segmented-control.js";
+} from "./forms/segmented-control.js";
 export {
   SearchField,
   type SearchFieldLabels,
   type SearchFieldProps,
-} from "../forms/search-field.js";
+} from "./forms/search-field.js";
 export {
   useSearchField,
   type UseSearchFieldOptions,
   type UseSearchFieldResult,
-} from "../forms/search-field-headless.js";
+} from "../headless/search-field.js";
 
 export {
   Badge,
@@ -153,22 +198,24 @@ export {
   StatusPill,
   type BadgeProps,
   type ChipProps,
+  type CoreUiTone,
+  type LegacyUiTone,
   type UiTone,
-} from "../data/badge.js";
+} from "./data/badge.js";
 export {
   DescriptionList,
   DescriptionItem,
   DescriptionTerm,
   DescriptionDetails,
   type DescriptionListProps,
-} from "../data/description-list.js";
+} from "./data/description-list.js";
 export {
   EventList,
   EventItem,
   EventTime,
   type EventListProps,
   type EventItemProps,
-} from "../data/event-list.js";
+} from "./data/event-list.js";
 export {
   DataTable,
   TableBody,
@@ -176,21 +223,28 @@ export {
   TableHead,
   TableHeaderCell,
   TableRow,
-} from "../data/table.js";
+} from "./data/table.js";
 export {
   DataGrid,
   type DataGridClasses,
   type DataGridColumn,
+  type DataGridColumnAlign,
   type DataGridLabels,
   type DataGridProps,
   type DataGridState,
-} from "../data/grid.js";
+  type DataGridVirtualizeOptions,
+} from "./data/grid.js";
+export {
+  TreeView,
+  type TreeViewNode,
+  type TreeViewProps,
+} from "./data/tree-view.js";
 export {
   JsonInspector,
   type JsonInspectorClasses,
   type JsonInspectorLabels,
   type JsonInspectorProps,
-} from "../data/json-inspector.js";
+} from "./data/json-inspector.js";
 export {
   DiffView,
   computeLineDiff,
@@ -200,19 +254,19 @@ export {
   type DiffRow,
   type DiffViewLabels,
   type DiffViewProps,
-} from "../data/diff-view.js";
-export { StatusDot, type StatusDotProps } from "../data/status-dot.js";
+} from "./data/diff-view.js";
+export { StatusDot, type StatusDotProps } from "./data/status-dot.js";
 export {
   StatCard,
   StatGrid,
   type StatCardProps,
   type StatTone,
-} from "../data/stat-card.js";
+} from "./data/stat-card.js";
 export {
   isSensitiveKey,
   redactSensitive,
   type RedactionOptions,
-} from "../data/redact-sensitive.js";
+} from "../pure/redact-sensitive.js";
 
 export {
   ToastProvider,
@@ -222,7 +276,7 @@ export {
   type ToastProviderProps,
   type ToastRequest,
   type ToastTone,
-} from "../feedback/toast.js";
+} from "./feedback/toast.js";
 export {
   EmptyState,
   ErrorState,
@@ -235,12 +289,12 @@ export {
   type StateAction,
   type StateProps,
   type SurfaceGateProps,
-} from "../feedback/state.js";
+} from "./feedback/state.js";
 export {
   InlineNotice,
   type InlineNoticeProps,
   type InlineNoticeTone,
-} from "../feedback/inline-notice.js";
+} from "./feedback/inline-notice.js";
 export {
   TaskTray,
   TaskTrayProvider,
@@ -249,7 +303,7 @@ export {
   type TaskTrayLinkProps,
   type TaskTrayProps,
   type TaskTrayProviderProps,
-} from "../feedback/task-tray.js";
+} from "./feedback/task-tray.js";
 export {
   DEFAULT_TASK_TRAY_TIMINGS,
   selectVisibleTasks,
@@ -260,13 +314,13 @@ export {
   type TaskTrayStatus,
   type TaskTrayTimings,
   type TaskTrayVisibleEntry,
-} from "../feedback/task-tray-headless.js";
+} from "../headless/task-tray.js";
 export {
   StreamConnectionPill,
   type StreamConnectionLabels,
   type StreamConnectionPillProps,
   type StreamConnectionStatus,
-} from "../feedback/stream-connection-pill.js";
+} from "./feedback/stream-connection-pill.js";
 export {
   ProblemNotice,
   type ProblemNoticeAction,
@@ -274,7 +328,7 @@ export {
   type ProblemNoticeLinkProps,
   type ProblemNoticeProps,
   type ProblemNoticeSeverity,
-} from "../feedback/problem-notice.js";
+} from "./feedback/problem-notice.js";
 export {
   DeadlineMeter,
   computeDeadlineStatus,
@@ -284,40 +338,56 @@ export {
   type DeadlineMeterProps,
   type DeadlineState,
   type DeadlineStatus,
-} from "../feedback/deadline-meter.js";
+} from "./feedback/deadline-meter.js";
 
 export {
   Cluster,
   SplitPane,
   Stack,
   ToolbarRow,
-} from "../layout/layout.js";
+} from "./layout/layout.js";
 export {
   StickyActionBar,
   type StickyActionBarPlacement,
   type StickyActionBarProps,
-} from "../layout/sticky-action-bar.js";
+} from "./layout/sticky-action-bar.js";
+export {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+  type AccordionItemProps,
+  type AccordionPanelProps,
+  type AccordionProps,
+  type AccordionTriggerProps,
+} from "./layout/accordion.js";
+export {
+  ResizableSplitPane,
+  type ResizableSplitPaneProps,
+} from "./layout/resizable-split-pane.js";
 export {
   Card,
   CardBody,
   CardFooter,
   CardHeader,
-} from "../surfaces/card.js";
+} from "./surfaces/card.js";
+/** @deprecated Use `Card` or `AdaptiveDetailPanel` instead. Scheduled for removal in 1.0.0. */
 export {
   Panel,
   PanelBody,
   PanelHeader,
   type PanelProps,
-} from "../surfaces/panel.js";
+} from "./surfaces/panel.js";
 export {
   SectionHeader,
   type SectionHeaderProps,
-} from "../surfaces/section-header.js";
+} from "./surfaces/section-header.js";
+/** @deprecated Use `ToolbarRow` + `Cluster` instead. Scheduled for removal in 1.0.0. */
 export {
   Toolbar,
   ToolbarLead,
   ToolbarSpacer,
-} from "../surfaces/toolbar.js";
+} from "./surfaces/toolbar.js";
 
 export {
   Tabs,
@@ -329,19 +399,19 @@ export {
   type TabsOrientation,
   type TabProps,
   type TabPanelProps,
-} from "../navigation/tabs.js";
+} from "./navigation/tabs.js";
 export {
   TabNav,
   TabNavItem,
   type TabNavProps,
   type TabNavItemProps,
-} from "../navigation/tab-nav.js";
+} from "./navigation/tab-nav.js";
 export {
   Breadcrumbs,
   BreadcrumbItem,
   type BreadcrumbsProps,
   type BreadcrumbItemProps,
-} from "../navigation/breadcrumbs.js";
+} from "./navigation/breadcrumbs.js";
 
 export {
   Avatar,
@@ -351,29 +421,29 @@ export {
   type AvatarGroupProps,
   type AvatarProps,
   type AvatarSize,
-} from "../identity/avatar.js";
+} from "./identity/avatar.js";
 export {
   Identity,
   IdentityCard,
   type IdentityCardProps,
   type IdentityProps,
-} from "../identity/identity.js";
+} from "./identity/identity.js";
 
 export {
   useUnsavedChangesGuard,
   type GuardedAction,
-} from "../hooks/use-unsaved-changes-guard.js";
+} from "../headless/use-unsaved-changes-guard.js";
 export {
   useCommandPalette,
   useCommandPaletteShortcut,
   type CommandPaletteState,
   type UseCommandPaletteOptions,
   type UseCommandPaletteShortcutOptions,
-} from "../hooks/use-command-palette.js";
+} from "../headless/use-command-palette.js";
 export {
   useQueueKeys,
   type UseQueueKeysOptions,
-} from "../hooks/use-queue-keys.js";
+} from "../headless/use-queue-keys.js";
 export {
   clearSessionDraft,
   DEFAULT_SESSION_DRAFT_TTL_MS,
@@ -381,4 +451,4 @@ export {
   saveSessionDraft,
   takeSessionDraft,
   type SessionDraftOptions,
-} from "../hooks/session-drafts.js";
+} from "../pure/session-drafts.js";

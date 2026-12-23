@@ -10,17 +10,17 @@ export {
   type DelegationStampLabels,
   type DelegationStampProps,
   type DelegationStampStateCopy,
-} from "../glassbox/delegation-stamp.js";
+} from "./delegation-stamp.js";
 export {
   PersonalRuleCard,
   type PersonalRuleCardLabels,
   type PersonalRuleCardProps,
   type PersonalRuleMode,
-} from "../glassbox/personal-rule-card.js";
+} from "./personal-rule-card.js";
 export {
   SuiteSwitcher,
   type SuiteSwitcherDestination,
   type SuiteSwitcherLinkProps,
   type SuiteSwitcherProduct,
   type SuiteSwitcherProps,
-} from "../navigation/suite-switcher.js";
+} from "./suite-switcher.js";

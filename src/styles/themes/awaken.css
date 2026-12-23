@@ -21,6 +21,9 @@
   --ui-color-accent: var(--accent);
   --ui-color-accent-hover: var(--accent-hover);
   --ui-color-accent-soft: var(--accent-soft, color-mix(in srgb, var(--accent) 12%, var(--surface)));
+  --ui-color-danger-soft: var(--danger-soft, color-mix(in srgb, var(--danger) 10%, var(--surface)));
+  --ui-color-success-soft: var(--ok-soft, color-mix(in srgb, var(--ok) 10%, var(--surface)));
+  --ui-color-warning-soft: var(--warn-soft, color-mix(in srgb, var(--warn) 10%, var(--surface)));
   --ui-color-on-accent: var(--accent-fg);
   --ui-color-danger: var(--danger);
   --ui-color-danger-hover: var(--danger);

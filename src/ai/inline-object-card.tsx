@@ -1,6 +1,6 @@
 import { useId, useState, type HTMLAttributes, type ReactNode } from "react";
-import { StatusPill, type UiTone } from "../data/badge.js";
-import { InlineNotice } from "../feedback/inline-notice.js";
+import { StatusPill, type UiTone } from "../core/data/badge.js";
+import { InlineNotice } from "../core/feedback/inline-notice.js";
 import {
   ChevronDown,
   ChevronRight,
@@ -9,8 +9,9 @@ import {
   RefreshCw,
 } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
-import { Button } from "../primitives/button.js";
-import { useUiLabels } from "../primitives/ui-labels.js";
+import { Button } from "../core/primitives/button.js";
+import { useUiLabels } from "../core/primitives/ui-labels.js";
+import type {} from "./ui-labels.js";
 
 export type InlineObjectCardStatus =
   | "streaming"
@@ -96,6 +97,14 @@ function isSafeOpenHref(href: string | undefined): string | undefined {
  * - Expands automatically during `streaming`, `editing`, `submitting`, and `error`.
  * - Auto-collapses to a compact 1-line receipt on `committed` (or `dismissed`)
  *   while preserving expandable details so long threads stay clean.
+ */
+/**
+ * Inline structured object card rendered inside a chat transcript for reviewing,
+ * editing, and committing a newly generated or referenced entity.
+ *
+ * - **When to use**: AI generating a complete structured object inline in chat with submit/retry/open lifecycle.
+ * - **Instead use `AiPatchPreview`** for applying selective field patches to an existing form.
+ * - **Instead use `ChatApproval`** for simple approve/reject tool-call gates.
  */
 export function InlineObjectCard({
   status,

@@ -14,7 +14,7 @@ for (const direction of ["ltr","rtl"] as const) test(`generated tasks are named 
     section.tabIndex=0;section.setAttribute("aria-label","Generated task output");
     section.innerHTML=renderSafeMarkdown('- [ ] Confirm **delivery**\n  - [x] Read `notes`');
     document.body.append(section);
-  },{dir:direction,moduleURL:"/@fs"+fileURLToPath(new URL("../../src/chat/markdown.tsx",import.meta.url)).replaceAll("\\","/")});
+  },{dir:direction,moduleURL:"/@fs"+fileURLToPath(new URL("../../src/ai/markdown.tsx",import.meta.url)).replaceAll("\\","/")});
   const proof=page.locator("#task-status-proof");
   await expect(proof.getByRole("checkbox",{name:"Confirm delivery",exact:true})).toBeDisabled();
   await expect(proof.getByRole("checkbox",{name:"Confirm delivery",exact:true})).not.toBeChecked();

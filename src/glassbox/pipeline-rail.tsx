@@ -1,9 +1,9 @@
 import { useId, useState, type HTMLAttributes, type ReactNode } from "react";
-import { StatusPill } from "../data/badge.js";
+import { StatusPill } from "../core/data/badge.js";
 import { ChevronDown, ChevronRight } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
-import { Button } from "../primitives/button.js";
-import { useUiLabels } from "../primitives/ui-labels.js";
+import { Button } from "../core/primitives/button.js";
+import { useUiLabels } from "../core/primitives/ui-labels.js";
 import {
   StageStateIcon,
   toneForStageState,

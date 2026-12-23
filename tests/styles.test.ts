@@ -42,14 +42,18 @@ describe("shared browser styling", () => {
       '@import "./icons.css";',
       '@import "./components-core.css";',
       '@import "./components-overlays.css";',
+      '@import "./components-menu.css";',
       '@import "./components-feedback-identity.css";',
       '@import "./components-chat.css";',
       '@import "./components-forms-data.css";',
       '@import "./components-combobox.css";',
+      '@import "./components-pickers.css";',
       '@import "./components-layout-navigation.css";',
       '@import "./components-workbench.css";',
+      '@import "./components-canvas.css";',
       '@import "./components-glassbox.css";',
       '@import "./components-diff.css";',
+      '@import "./components-suite.css";',
     ]);
   });
 

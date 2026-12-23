@@ -101,6 +101,7 @@ for (const theme of ["light", "dark"] as const) {
 
     const tooltip = page.getByRole("tooltip");
     await expect(tooltip).toBeVisible();
+    await expect(tooltip).toHaveCSS("opacity", "1");
     const tooltipId = await tooltip.getAttribute("id");
     expect(tooltipId).toBeTruthy();
 

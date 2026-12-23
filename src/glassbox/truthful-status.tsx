@@ -1,4 +1,4 @@
-import { Badge } from "../data/badge.js";
+import { Badge } from "../core/data/badge.js";
 import { AlertTriangle, CircleAlert } from "../icons/index.js";
 
 export interface LiveActivityGlyphLabels {

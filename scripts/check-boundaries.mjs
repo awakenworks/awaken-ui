@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 // first avoids `resolve` incorrectly producing `C:\C:\...`.
 const pkgRoot = fileURLToPath(new URL("../", import.meta.url));
 const root = fileURLToPath(new URL("../src/", import.meta.url));
+
 const forbiddenImports = [
   "@tanstack/",
   "react-router",
@@ -14,6 +15,7 @@ const forbiddenImports = [
   "/components/issue",
   "/components/agent",
 ];
+
 const productTokens = [
   "--accent",
   "--brand-color-",
@@ -25,60 +27,43 @@ const productTokens = [
   "--r-md",
 ];
 
-// L2 domain-neutral core directories must never import L4 suite-specific modules
-// or L3 visual components (pure `*-headless.js` utilities are allowed).
-const L2_CORE_DIRS = new Set([
-  "primitives",
-  "forms",
-  "layout",
-  "overlays",
-  "navigation",
-  "data",
-  "feedback",
-  "surfaces",
-  "identity",
-]);
-const L4_SUITE_MODULES = [
-  "/suite/",
-  "delegation-stamp",
-  "personal-rule-card",
-];
-const L3_VISUAL_PREFIXES = [
-  "../ai/",
-  "../glassbox/",
-  "../workbench/",
-  "../chat/",
-];
-const VISUAL_UI_DIR_REGEX = /\.\.\/(?:primitives|forms|overlays|surfaces|layout|feedback|navigation|identity|styles)\//;
-const CORE_FORBIDDEN_PATTERNS = [
-  /(?:^|\/)(?:ai|glassbox|workbench|chat|suite|brand|testing)(?:\/|$)/,
-  /\/authoring(?:\.js)?$/,
-  /\/context-panel(?:\.js)?$/,
-  /\/context-return-bar(?:\.js)?$/,
-  /\/keep-alive-tabs(?:\.js)?$/,
-  /\/adaptive-detail-panel(?:\.js)?$/,
-  /\/event-replay(?:\.js)?$/,
-  /\/structured-diff(?:\.js)?$/,
-  /\/suite-switcher(?:\.js)?$/,
-];
+// Physical directory DAG aligned 1-to-1 with L0-L4 architecture.
+// Dependencies may only point to self or strictly lower/foundation layers.
+const ALLOWED_LAYER_DEPS = {
+  pure: new Set(["pure"]),
+  headless: new Set(["headless", "pure"]),
+  core: new Set(["core", "headless", "pure", "internal", "icons"]),
+  ai: new Set(["ai", "core", "headless", "pure", "internal", "icons"]),
+  glassbox: new Set(["glassbox", "core", "headless", "pure", "internal", "icons"]),
+  workbench: new Set(["workbench", "core", "headless", "pure", "internal", "icons"]),
+  suite: new Set(["suite", "core", "glassbox", "headless", "pure", "internal", "icons"]),
+  brand: new Set(["brand", "motion", "internal"]),
+  icons: new Set(["icons"]),
+  i18n: new Set(["i18n", "core"]),
+  motion: new Set(["motion"]),
+  internal: new Set(["internal"]),
+  testing: new Set(["testing"]),
+};
+
 const IMPORT_RE = /(?:import|export)\s+(?:type\s+)?[\s\S]*?from\s+["']([^"']+)["']/g;
 const RUNTIME_IMPORT_RE = /(?:import|export)\s+(?!type\b)(?:[\s\S]*?)from\s+["']([^"']+)["']/g;
 const SIDE_EFFECT_IMPORT_RE = /(?:^|\n)\s*import\s+["']([^"']+)["']/g;
 
 // Files intentionally referencing CJK patterns (e.g., MT-artifact detection regexes).
-const ZERO_CJK_EMOJI_ALLOWLIST = new Set([
-  "i18n/catalog-structure.ts",
-]);
+const ZERO_CJK_EMOJI_ALLOWLIST = new Set(["i18n/catalog-structure.ts"]);
 const FORBIDDEN_CJK_RE = /[\u3400-\u4DBF\u4E00-\u9FFF]/u;
 const FORBIDDEN_EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u23E9-\u23FA]/u;
-const REGEX_PREFIX_CHARS = new Set(["=", "(", "[", "{", ",", ":", ";", "!", "&", "|", "?", "+", "-", "%", "*", "~", "^"]);
-const REGEX_PREFIX_KEYWORDS = new Set(["return", "case", "throw", "typeof", "void", "in", "of", "delete", "new", "yield", "await"]);
+const REGEX_PREFIX_CHARS = new Set([
+  "=", "(", "[", "{", ",", ":", ";", "!", "&", "|", "?", "+", "-", "%", "*", "~", "^",
+]);
+const REGEX_PREFIX_KEYWORDS = new Set([
+  "return", "case", "throw", "typeof", "void", "in", "of", "delete", "new", "yield", "await",
+]);
 
 function stripCommentsPreservingLines(source) {
   let out = "";
   let i = 0;
   const len = source.length;
-  // Stack tracks `{` depth inside active `${...}` template expressions.
   const templateBraceStack = [];
   let lastNonWsChar = "";
   let lastWord = "";
@@ -93,14 +78,12 @@ function stripCommentsPreservingLines(source) {
     const ch = source[i];
     const next = source[i + 1];
 
-    // Line comment
     if (ch === "/" && next === "/") {
       i += 2;
       while (i < len && source[i] !== "\n") i += 1;
       continue;
     }
 
-    // Block comment (preserve newlines for exact line numbers)
     if (ch === "/" && next === "*") {
       i += 2;
       while (i < len && !(source[i] === "*" && source[i + 1] === "/")) {
@@ -111,7 +94,6 @@ function stripCommentsPreservingLines(source) {
       continue;
     }
 
-    // String literals ('...' or "...")
     if (ch === "'" || ch === "\"") {
       const quote = ch;
       out += ch;
@@ -132,7 +114,6 @@ function stripCommentsPreservingLines(source) {
       continue;
     }
 
-    // Template literal (`...`)
     if (ch === "`") {
       out += ch;
       i += 1;
@@ -162,7 +143,6 @@ function stripCommentsPreservingLines(source) {
       continue;
     }
 
-    // Resume template literal when closing `${...}`
     if (ch === "}" && templateBraceStack.length > 0) {
       const depth = templateBraceStack[templateBraceStack.length - 1];
       if (depth === 0) {
@@ -199,7 +179,6 @@ function stripCommentsPreservingLines(source) {
       templateBraceStack[templateBraceStack.length - 1] += 1;
     }
 
-    // Regex literal
     if (ch === "/" && next !== "/" && next !== "*" && canStartRegex()) {
       out += ch;
       i += 1;
@@ -246,7 +225,9 @@ function checkZeroCjkAndEmoji(displayPath, content) {
     const hasCjk = FORBIDDEN_CJK_RE.test(line);
     const hasEmoji = FORBIDDEN_EMOJI_RE.test(line);
     if (!hasCjk && !hasEmoji) continue;
-    const kinds = [hasCjk ? "CJK" : null, hasEmoji ? "emoji/symbol" : null].filter(Boolean).join(" & ");
+    const kinds = [hasCjk ? "CJK" : null, hasEmoji ? "emoji/symbol" : null]
+      .filter(Boolean)
+      .join(" & ");
     violations.push(
       `${displayPath}:${idx + 1}: runtime UI source must stay neutral English without hardcoded ${kinds} (use labels/UiLabelsProvider or @awaken/ui/icons)`,
     );
@@ -255,20 +236,15 @@ function checkZeroCjkAndEmoji(displayPath, content) {
 
 function extractImportSpecifiers(content) {
   const specs = [];
-  for (const match of content.matchAll(IMPORT_RE)) {
-    specs.push(match[1]);
-  }
+  for (const match of content.matchAll(IMPORT_RE)) specs.push(match[1]);
+  for (const match of content.matchAll(SIDE_EFFECT_IMPORT_RE)) specs.push(match[1]);
   return specs;
 }
 
 function extractRuntimeImportSpecifiers(content) {
   const specs = [];
-  for (const match of content.matchAll(RUNTIME_IMPORT_RE)) {
-    specs.push(match[1]);
-  }
-  for (const match of content.matchAll(SIDE_EFFECT_IMPORT_RE)) {
-    specs.push(match[1]);
-  }
+  for (const match of content.matchAll(RUNTIME_IMPORT_RE)) specs.push(match[1]);
+  for (const match of content.matchAll(SIDE_EFFECT_IMPORT_RE)) specs.push(match[1]);
   return specs;
 }
 
@@ -323,14 +299,8 @@ async function verifyPureRuntimeGraph(entryFile) {
         continue;
       }
       const nextRel = relative(root, next).replaceAll("\\", "/");
-      const nextTop = nextRel.split("/")[0];
-      const allowedPureNonLeaf =
-        nextRel.endsWith("-pure.ts")
-        || nextRel.endsWith("-headless.ts")
-        || nextRel === "hooks/session-drafts.ts"
-        || nextRel === "data/redact-sensitive.ts";
-      if (L2_CORE_DIRS.has(nextTop) && !allowedPureNonLeaf) {
-        violations.push(`${displayPath}: pure runtime graph must not import visual component (${spec})`);
+      if (!nextRel.startsWith("pure/")) {
+        violations.push(`${displayPath}: pure runtime graph must stay inside src/pure/ (${spec})`);
         continue;
       }
       queue.push(next);
@@ -380,7 +350,7 @@ async function visit(directory) {
 
     checkZeroCjkAndEmoji(displayPath, content);
 
-    const topDir = displayPath.split("/")[0];
+    const topDir = displayPath.includes("/") ? displayPath.split("/")[0] : null;
     const specifiers = extractImportSpecifiers(content);
 
     // Node/Vitest testing guardrails and Node built-ins (`node:*`) must never leak into browser runtime layers.
@@ -395,49 +365,30 @@ async function visit(directory) {
       }
     }
 
-    // Layer 2 explicit business-agnostic entrypoint (`src/core/index.ts`)
-    if (displayPath === "core/index.ts") {
+    // Strict L0-L4 physical directory DAG enforcement
+    if (topDir && ALLOWED_LAYER_DEPS[topDir]) {
+      const allowedTargets = ALLOWED_LAYER_DEPS[topDir];
       for (const spec of specifiers) {
-        if (CORE_FORBIDDEN_PATTERNS.some((pattern) => pattern.test(spec))) {
-          violations.push(`${displayPath}: @awaken/ui/core must not import L3/L4/brand/testing module (${spec})`);
+        if ((topDir === "pure" || topDir === "headless") && spec.endsWith(".css")) {
+          violations.push(`${displayPath}: ${topDir} layer must not import CSS (${spec})`);
+          continue;
+        }
+        if (!spec.startsWith(".")) continue;
+        const resolved = await resolveRelativeTsPath(path, spec);
+        if (!resolved) continue;
+        const targetRel = relative(root, resolved).replaceAll("\\", "/");
+        const targetTop = targetRel.includes("/") ? targetRel.split("/")[0] : null;
+        if (targetTop && !allowedTargets.has(targetTop)) {
+          violations.push(
+            `${displayPath}: layer "${topDir}" must not depend on "${targetTop}" (${spec})`,
+          );
         }
       }
     }
 
-    // Layer 1 Headless purity: headless modules must never import visual UI components or CSS.
-    if (displayPath.startsWith("headless/") || entry.name.endsWith("-headless.ts") || entry.name.endsWith("-pure.ts")) {
-      for (const spec of specifiers) {
-        if (spec.endsWith(".css")) {
-          violations.push(`${displayPath}: headless module must not import CSS (${spec})`);
-        }
-        if (VISUAL_UI_DIR_REGEX.test(spec) && !spec.endsWith("-headless.js") && !spec.includes("redact-sensitive")) {
-          violations.push(`${displayPath}: headless module must not import visual UI component (${spec})`);
-        }
-      }
-    }
-
-    // Layer 2 Core neutrality: core primitives must never depend on L4 suite modules or L3 visual components.
-    if (L2_CORE_DIRS.has(topDir) && entry.name !== "suite-switcher.tsx") {
-      for (const spec of specifiers) {
-        if (L4_SUITE_MODULES.some((mod) => spec.includes(mod))) {
-          violations.push(`${displayPath}: L2 core primitive must not depend on L4 suite module (${spec})`);
-        }
-        if (
-          L3_VISUAL_PREFIXES.some((prefix) => spec.startsWith(prefix))
-          && !spec.endsWith("-headless.js")
-        ) {
-          violations.push(`${displayPath}: L2 core primitive must not depend on L3 visual pattern (${spec})`);
-        }
-      }
-    }
-
-    // Layer 3 Patterns must never depend on L4 suite-domain modules.
-    if (["ai", "glassbox", "workbench"].includes(topDir)) {
-      for (const spec of specifiers) {
-        if (spec.includes("/suite/") || (topDir !== "glassbox" && (spec.includes("delegation-stamp") || spec.includes("personal-rule-card")))) {
-          violations.push(`${displayPath}: L3 pattern must not depend on L4 suite module (${spec})`);
-        }
-      }
+    // Pure and headless layers must never contain JSX files
+    if ((topDir === "pure" || topDir === "headless") && extname(entry.name) === ".tsx") {
+      violations.push(`${displayPath}: ${topDir} layer must remain JSX-free (.ts only)`);
     }
   }
 }
@@ -479,5 +430,5 @@ if (violations.length > 0) {
   console.error(violations.join("\n"));
   process.exitCode = 1;
 } else {
-  console.log("UI dependency, token, and L0-L4 layer boundaries are valid.");
+  console.log("UI dependency, token, and L0-L4 physical layer DAG boundaries are valid.");
 }

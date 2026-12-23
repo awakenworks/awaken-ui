@@ -10,7 +10,7 @@ import {
   Fragment,
   type ReactNode,
 } from "react";
-import { SelectField } from "../forms/field.js";
+import { SelectField } from "../core/forms/field.js";
 
 import {
   directionOf,
@@ -101,7 +101,7 @@ export function createI18n<Locale extends string, Key extends string>(
   function updateLocale(next: Locale) {
     if (next === currentLocale) return;
     currentLocale = next;
-    listeners.forEach((listener) => listener());
+    for (const listener of listeners) listener();
   }
   async function setLocale(next: Locale, persist = true): Promise<boolean> {
     const admitted = resolveLocale(next, config.locales, config.defaultLocale);

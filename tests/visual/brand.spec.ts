@@ -9,7 +9,7 @@ import { expect, test } from "@playwright/test";
 test("brand family shares geometry across surfaces and optical sizes", async ({ page }) => {
   await page.goto("/");
   const family = page.getByRole("region", { name: "Awaken brand family" });
-  await expect(family.locator("svg")).toHaveCount(24);
+  await expect(family.locator("svg")).toHaveCount(36);
   await expect(family).toHaveScreenshot("brand-family.png");
   const mark = family.locator('[data-theme="light"] [data-brand-mark="agents"]').first();
   const fill = () => mark.locator("path").evaluate((node) => getComputedStyle(node).fill);

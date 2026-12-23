@@ -1,9 +1,9 @@
 import { useId, useState, type HTMLAttributes, type ReactNode } from "react";
-import { StatusPill } from "../data/badge.js";
+import { StatusPill } from "../core/data/badge.js";
 import { ChevronDown, ChevronRight } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
-import { Button } from "../primitives/button.js";
-import { useUiLabels } from "../primitives/ui-labels.js";
+import { Button } from "../core/primitives/button.js";
+import { useUiLabels } from "../core/primitives/ui-labels.js";
 import type { GlassBoxTone } from "./stage-indicator.js";
 
 export type { GlassBoxTone } from "./stage-indicator.js";
@@ -63,6 +63,10 @@ export type GlassBoxProposalCardProps = Omit<HTMLAttributes<HTMLDivElement>, "ti
  * - Compresses into a compact 1-line settled receipt strip when `approved`,
  *   `completed`, or `rejected`, and re-syncs automatically if the decision
  *   state changes without requiring a React `key` reset.
+ *
+ * - **When to use**: multi-branch proposals or exception-first review queues.
+ * - **Instead use `ConfirmCard`** for single high-trust mutations with Before→After diff and idempotent command replay.
+ * - **Instead use `ChatApproval`** for simple approve/reject+note decisions inside a chat transcript.
  */
 export function GlassBoxProposalCard({
   status,

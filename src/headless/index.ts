@@ -10,14 +10,14 @@ export {
   type FrozenCommandStatus,
   type UseFrozenCommandOptions,
   type UseFrozenCommandResult,
-} from "../hooks/use-frozen-command.js";
+} from "./use-frozen-command.js";
 export {
   canOverwriteField,
   filterProtectedAiPatch,
   useHumanFieldProtection,
   type HumanFieldPatchResult,
   type HumanFieldProtectionEntry,
-} from "../hooks/use-human-field-protection.js";
+} from "./use-human-field-protection.js";
 export {
   deriveConfirmCardState,
   filterEffectiveDiffRows,
@@ -28,7 +28,7 @@ export {
   type ConfirmDiffRow,
   type UseConfirmCardOptions,
   type UseConfirmCardResult,
-} from "../glassbox/confirm-card-headless.js";
+} from "./confirm-card.js";
 export {
   collectCitationTokens,
   sanitizeCitationHref,
@@ -36,14 +36,14 @@ export {
   verifyCitationsInText,
   type CitationPattern,
   type VerifiedCitationItem,
-} from "../chat/verified-citations-headless.js";
+} from "./verified-citations.js";
 export {
   useAdaptiveDetailPanel,
   useMediaQuery,
   type AdaptivePresentation,
   type UseAdaptiveDetailPanelOptions,
   type UseAdaptiveDetailPanelResult,
-} from "../overlays/adaptive-detail-panel-headless.js";
+} from "./adaptive-detail-panel.js";
 export {
   useCopilotDock,
   useDraftHandoff,
@@ -52,7 +52,7 @@ export {
   type UseCopilotDockResult,
   type UseDraftHandoffOptions,
   type UseDraftHandoffResult,
-} from "../chat/copilot-dock-headless.js";
+} from "./copilot-dock.js";
 export {
   clampTaskProgressPct,
   DEFAULT_TASK_TRAY_TIMINGS,
@@ -65,29 +65,29 @@ export {
   type TaskTrayTimings,
   type TaskTrayVisibleEntry,
   type UpdateTaskInput,
-} from "../feedback/task-tray-headless.js";
+} from "./task-tray.js";
 export {
   useCommandPalette,
   useCommandPaletteShortcut,
   type CommandPaletteState,
   type UseCommandPaletteOptions,
   type UseCommandPaletteShortcutOptions,
-} from "../hooks/use-command-palette.js";
+} from "./use-command-palette.js";
 export {
   useUnsavedChangesGuard,
   type GuardedAction,
-} from "../hooks/use-unsaved-changes-guard.js";
-export { useChatDraft } from "../chat/draft.js";
-export { isSensitiveKey, redactSensitive, type RedactionOptions } from "../data/redact-sensitive.js";
+} from "./use-unsaved-changes-guard.js";
+export { useChatDraft } from "./chat-draft.js";
+export { isSensitiveKey, redactSensitive, type RedactionOptions } from "../pure/redact-sensitive.js";
 export {
   useSearchField,
   type UseSearchFieldOptions,
   type UseSearchFieldResult,
-} from "../forms/search-field-headless.js";
+} from "./search-field.js";
 export {
   useQueueKeys,
   type UseQueueKeysOptions,
-} from "../hooks/use-queue-keys.js";
+} from "./use-queue-keys.js";
 export {
   clearSessionDraft,
   DEFAULT_SESSION_DRAFT_TTL_MS,
@@ -95,18 +95,18 @@ export {
   saveSessionDraft,
   takeSessionDraft,
   type SessionDraftOptions,
-} from "../hooks/session-drafts.js";
+} from "../pure/session-drafts.js";
 export {
   useReplayTimeline,
   type UseReplayTimelineOptions,
   type UseReplayTimelineResult,
-} from "../data/event-replay-headless.js";
+} from "./event-replay.js";
 export {
   diffStructuredObjects,
   type DiffStructuredOptions,
   type StructuredChange,
   type StructuredChangeKind,
-} from "../data/structured-diff-headless.js";
+} from "../pure/structured-diff.js";
 export {
   orderContextRows,
   summarizeContextPanel,
@@ -117,19 +117,19 @@ export {
   type ContextPanelRow,
   type ContextPanelSummary,
   type ContextRowStatus,
-} from "../surfaces/context-panel-headless.js";
+} from "../pure/context-panel.js";
 export {
   computeDeadlineStatus,
   formatDeadlineDuration,
   type ComputeDeadlineOptions,
   type DeadlineState,
   type DeadlineStatus,
-} from "../feedback/deadline-meter-headless.js";
+} from "../pure/deadline-meter.js";
 export {
   useDirtyOverlayGuard,
   type UseDirtyOverlayGuardOptions,
   type UseDirtyOverlayGuardResult,
-} from "../overlays/form-drawer-headless.js";
+} from "./form-drawer.js";
 export {
   buildPatchUndoSnapshot,
   computeInlineDiffSegments,
@@ -148,7 +148,7 @@ export {
   type InlineDiffSegmentKind,
   type UseAiPatchSessionOptions,
   type UseAiPatchSessionResult,
-} from "../ai/ai-patch-headless.js";
+} from "./ai-patch.js";
 export {
   useVoiceRecorder,
   type UseVoiceRecorderOptions,
@@ -157,10 +157,17 @@ export {
   type VoiceRecorderErrorCode,
   type VoiceRecorderStatus,
   type VoiceRecordingResult,
-} from "../chat/voice-recorder-headless.js";
+} from "./voice-recorder.js";
 export {
   useCopilotConversations,
   type CopilotConversationSummary,
   type UseCopilotConversationsOptions,
   type UseCopilotConversationsResult,
-} from "../chat/copilot-conversations-headless.js";
+} from "./copilot-conversations.js";
+export {
+  useCanvasViewport,
+  type CanvasBounds,
+  type CanvasTransform,
+  type UseCanvasViewportOptions,
+  type UseCanvasViewportResult,
+} from "./canvas-viewport.js";

@@ -3,6 +3,7 @@
  * Product-neutral composite layouts for complex console authoring, context rails,
  * lossless drill-down returns, keep-alive local tabs, event replay, and structured diffing.
  */
+export type { ArtifactCanvasUiLabels } from "./ui-labels.js";
 export {
   AuthoringGuide,
   AuthoringHeader,
@@ -13,7 +14,7 @@ export {
   type DesignWorkbenchLabels,
   type DesignWorkbenchMode,
   type DesignWorkbenchProps,
-} from "../surfaces/authoring.js";
+} from "./authoring.js";
 export {
   ContextPanel,
   orderContextRows,
@@ -28,36 +29,44 @@ export {
   type ContextPanelRow,
   type ContextPanelSummary,
   type ContextRowStatus,
-} from "../surfaces/context-panel.js";
+} from "./context-panel.js";
 export {
   ContextReturnBar,
   type ContextReturnBarLabels,
   type ContextReturnBarProps,
   type ContextReturnLinkProps,
-} from "../navigation/context-return-bar.js";
+} from "./context-return-bar.js";
 export {
   KeepAliveTabs,
   type KeepAliveTabItem,
   type KeepAliveTabsProps,
-} from "../navigation/keep-alive-tabs.js";
+} from "./keep-alive-tabs.js";
 export {
   AdaptiveDetailPanel,
   type AdaptiveDetailPanelProps,
-} from "../overlays/adaptive-detail-panel.js";
+} from "./adaptive-detail-panel.js";
 export {
   EventReplayScrubber,
   type EventReplayLabels,
   type EventReplayScrubberProps,
   type ReplayTimelineStep,
-} from "../data/event-replay.js";
+} from "./event-replay.js";
 export {
   StructuredDiff,
   type StructuredDiffLabels,
   type StructuredDiffProps,
   type StructuredDiffProvenance,
-} from "../data/structured-diff.js";
+} from "./structured-diff.js";
 export {
   ArtifactCanvasDock,
   type ArtifactCanvasDockLabels,
+  type ArtifactCanvasDockLinkProps,
   type ArtifactCanvasDockProps,
 } from "./artifact-canvas-dock.js";
+export {
+  CanvasViewport,
+  type CanvasBounds,
+  type CanvasTransform,
+  type CanvasViewportLabels,
+  type CanvasViewportProps,
+} from "./canvas-viewport.js";

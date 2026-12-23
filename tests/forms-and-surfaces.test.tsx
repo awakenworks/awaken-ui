@@ -1,11 +1,14 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import {
+  Badge,
   Card,
   CardBody,
   CardHeader,
+  Chip,
   EmptyState,
   SectionHeader,
+  StatusPill,
   Tab,
   TabList,
   TabPanel,
@@ -80,5 +83,23 @@ describe("forms and surfaces", () => {
     expect(screen.getByRole("heading", { name: /Agents\s*3/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
     expect(action).toHaveBeenCalledOnce();
+  });
+
+  it("distinguishes Badge, StatusPill, and removable Chip semantics", () => {
+    const onRemove = vi.fn();
+    render(
+      <>
+        <Badge tone="neutral">42</Badge>
+        <StatusPill tone="success">Healthy</StatusPill>
+        <Chip tone="info" onRemove={onRemove} removeLabel="Remove region filter">
+          region:us-east
+        </Chip>
+      </>,
+    );
+    expect(screen.getByText("42")).toHaveClass("ui-badge");
+    expect(screen.getByText("Healthy")).toHaveClass("ui-status-pill");
+    const removeButton = screen.getByRole("button", { name: "Remove region filter" });
+    fireEvent.click(removeButton);
+    expect(onRemove).toHaveBeenCalledOnce();
   });
 });

@@ -63,6 +63,7 @@ for (const theme of ["light", "dark"] as const) {
     await input.fill("openai");
     await expect(page.getByRole("option")).toHaveCount(1);
     await expect(page.getByRole("option").first()).toContainText("GPT Mini");
+    await expect(page.locator(".ui-combobox__popup")).toHaveCSS("opacity", "1");
 
     const openPopupAxe = await new AxeBuilder({ page })
       .include('[aria-label="Standalone combobox fixture"]')
@@ -148,6 +149,7 @@ for (const theme of ["light", "dark"] as const) {
       await trigger.hover();
       const tooltip = page.getByRole("tooltip", { name: tip });
       await expect(tooltip).toBeVisible();
+      await expect(tooltip).toHaveCSS("opacity", "1");
       const tooltipId = await tooltip.getAttribute("id");
       expect(tooltipId).toBeTruthy();
       await expect(trigger).toHaveAttribute("aria-describedby", tooltipId!);

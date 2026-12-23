@@ -134,6 +134,14 @@
 [data-theme="light"] { color-scheme: light; }
 [data-theme="dark"] { color-scheme: dark; }
 
+:root[data-density="compact"],
+[data-brand][data-density="compact"],
+[data-density="compact"] {
+  --aw-control-sm: 24px;
+  --aw-control-md: 28px;
+  --aw-control-lg: 36px;
+}
+
 /* Coarse-pointer controls use the same touch target across the family. */
 @media (pointer: coarse) {
   :root, [data-brand] {

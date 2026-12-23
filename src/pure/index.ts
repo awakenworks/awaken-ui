@@ -10,25 +10,25 @@ export {
   saveSessionDraft,
   takeSessionDraft,
   type SessionDraftOptions,
-} from "../hooks/session-drafts.js";
+} from "./session-drafts.js";
 export {
   isSensitiveKey,
   redactSensitive,
   type RedactionOptions,
-} from "../data/redact-sensitive.js";
+} from "./redact-sensitive.js";
 export {
   diffStructuredObjects,
   type DiffStructuredOptions,
   type StructuredChange,
   type StructuredChangeKind,
-} from "../data/structured-diff-headless.js";
+} from "./structured-diff.js";
 export {
   computeDeadlineStatus,
   formatDeadlineDuration,
   type ComputeDeadlineOptions,
   type DeadlineState,
   type DeadlineStatus,
-} from "../feedback/deadline-meter-headless.js";
+} from "./deadline-meter.js";
 export {
   orderContextRows,
   summarizeContextPanel,
@@ -39,20 +39,20 @@ export {
   type ContextPanelRow,
   type ContextPanelSummary,
   type ContextRowStatus,
-} from "../surfaces/context-panel-headless.js";
+} from "./context-panel.js";
 export {
   collectCitationTokens,
   sanitizeCitationHref,
   verifyCitationsInText,
   type CitationPattern,
   type VerifiedCitationItem,
-} from "../chat/verified-citations-pure.js";
+} from "./verified-citations.js";
 export {
   canOverwriteField,
   filterProtectedAiPatch,
   type HumanFieldPatchResult,
   type HumanFieldProtectionEntry,
-} from "../hooks/human-field-protection-pure.js";
+} from "./human-field-protection.js";
 export {
   deriveConfirmCardState,
   filterEffectiveDiffRows,
@@ -60,7 +60,7 @@ export {
   type ConfirmCardState,
   type ConfirmCardTone,
   type ConfirmDiffRow,
-} from "../glassbox/confirm-card-pure.js";
+} from "./confirm-card.js";
 export {
   clampTaskProgressPct,
   DEFAULT_TASK_TRAY_TIMINGS,
@@ -72,7 +72,7 @@ export {
   type TaskTrayTimings,
   type TaskTrayVisibleEntry,
   type UpdateTaskInput,
-} from "../feedback/task-tray-pure.js";
+} from "./task-tray.js";
 export {
   buildPatchUndoSnapshot,
   computeInlineDiffSegments,
@@ -86,4 +86,40 @@ export {
   type AiPatchProposal,
   type InlineDiffSegment,
   type InlineDiffSegmentKind,
-} from "../ai/ai-patch-pure.js";
+} from "./ai-patch.js";
+export {
+  collectExpandableTreeIds,
+  flattenVisibleTree,
+  type FlattenedTreeNode,
+  type TreeNodeData,
+} from "./tree-view.js";
+export {
+  addDaysIso,
+  addMonthsYearMonth,
+  buildMonthGrid,
+  formatDisplayDate,
+  formatIsoDate,
+  formatMonthHeading,
+  getWeekdayLabels,
+  isDateInRange,
+  isDateOutOfBounds,
+  parseIsoDate,
+  type CalendarDayCell,
+  type DateRangeValue,
+} from "./calendar.js";
+export {
+  computeVirtualWindow,
+  toggleAllSelectionKeys,
+  toggleSelectionKey,
+  type VirtualWindow,
+  type VirtualWindowInput,
+} from "./data-grid.js";
+export {
+  clampCanvasZoom,
+  DEFAULT_CANVAS_TRANSFORM,
+  fitCanvasBounds,
+  panCanvasTransform,
+  zoomCanvasAroundPoint,
+  type CanvasBounds,
+  type CanvasTransform,
+} from "./canvas-viewport.js";

@@ -1,11 +1,14 @@
-import { createElement, forwardRef, type SVGProps, type ForwardRefExoticComponent, type RefAttributes } from "react";
+import { createElement, type ReactElement, type Ref, type SVGProps } from "react";
 import { iconAttributes, type IconData } from "./data.js";
 
 export type IconProps = Omit<SVGProps<SVGSVGElement>, "children" | "dangerouslySetInnerHTML"> & {
   readonly size?: number | string;
   readonly label?: string;
+  readonly ref?: Ref<SVGSVGElement> | undefined;
 };
-export type IconComponent = ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>>;
+export type IconComponent = ((props: IconProps) => ReactElement) & {
+  displayName?: string;
+};
 
 function reactAttributes(attributes: Readonly<Record<string, string | number>>) {
   return Object.fromEntries(Object.entries(attributes).map(([name, value]) => [
@@ -18,7 +21,7 @@ export function createIcon(name: string, data: IconData): IconComponent {
   const children = data[2]?.map(([tag, attributes], index) =>
     createElement(tag, { ...reactAttributes(attributes), key: index }));
   const defaults = reactAttributes(iconAttributes);
-  const Icon = forwardRef<SVGSVGElement, IconProps>(function Icon({ size = 16, label, className, ...props }, ref) {
+  const Icon: IconComponent = function Icon({ size = 16, label, className, ref, ...props }) {
     const accessibleName = label ?? props["aria-label"];
     const named = Boolean(accessibleName || props["aria-labelledby"]);
     return <svg {...defaults} width={size} height={size} {...props}
@@ -30,7 +33,7 @@ export function createIcon(name: string, data: IconData): IconComponent {
       aria-hidden={named ? undefined : true}
       focusable="false"
     >{children}</svg>;
-  });
+  };
   Icon.displayName = name;
   return Icon;
 }

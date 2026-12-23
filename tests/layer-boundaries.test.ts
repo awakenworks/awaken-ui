@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import * as root from "../src/index.js";
 import * as core from "../src/core/index.js";
@@ -144,6 +147,21 @@ describe("L0-L4 layered subpath exports", () => {
       "useCommandPalette",
     ]) {
       expect(reactOrUiSymbol in pure, `@awaken/ui/pure must not export ${reactOrUiSymbol}`).toBe(false);
+    }
+  });
+
+  it("LC-6: keeps L2 UiLabels free of L3 AI/Workbench label group definitions", () => {
+    const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+    const coreLabelsSource = readFileSync(resolve(pkgRoot, "src/core/primitives/ui-labels.tsx"), "utf8");
+    for (const l3Group of ["aiAssist", "inlineObject", "artifactCanvas", "copilotDock", "attachments"]) {
+      expect(coreLabelsSource).not.toContain(l3Group);
+    }
+    const distCoreLabelsDts = resolve(pkgRoot, "dist/core/primitives/ui-labels.d.ts");
+    if (existsSync(distCoreLabelsDts)) {
+      const dts = readFileSync(distCoreLabelsDts, "utf8");
+      for (const l3Group of ["aiAssist", "inlineObject", "artifactCanvas", "copilotDock", "attachments"]) {
+        expect(dts).not.toContain(l3Group);
+      }
     }
   });
 });

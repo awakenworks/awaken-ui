@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  check-js:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -23,12 +23,30 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm check:js
+
+  check-artifact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.6.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
       - run: rustup toolchain install 1.96.0 --profile minimal && rustup default 1.96.0
-      - run: pnpm check
+      - run: pnpm test:artifact
 
   browser-contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -39,10 +57,13 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      - name: Run deterministic Chromium behavior, geometry, and Axe contracts
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - name: Run deterministic ${{ matrix.browser }} behavior, geometry, and Axe contracts
+        env:
+          PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
         run: |
           pnpm exec playwright test \
+            tests/visual/v029-contracts.spec.ts \
             tests/visual/v028-contracts.spec.ts \
             tests/visual/v027-contracts.spec.ts \
             tests/visual/tier1-primitives.spec.ts \
@@ -55,4 +76,5 @@ jobs:
             tests/visual/markdown-tasks.spec.ts \
             tests/visual/workbench.spec.ts
       - name: Run appearance Axe contrast contracts (non-snapshot)
+        if: matrix.browser == 'chromium'
         run: pnpm exec playwright test tests/visual/appearance.spec.ts --grep "agent badges"

@@ -84,4 +84,49 @@ describe("ArtifactCanvasDock", () => {
     );
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
+
+  it("supports SPA renderLink and optional dirty-close confirmation via useDirtyOverlayGuard", async () => {
+    const user = userEvent.setup();
+    const onNavigate = vi.fn();
+    const onClose = vi.fn();
+
+    render(
+      <ArtifactCanvasDock
+        title="Workflow graph"
+        dirty
+        confirmDiscardOnClose
+        fullPageHref="/workflows/wf-1"
+        renderLink={({ href, className, children, ...rest }) => (
+          <a
+            {...rest}
+            href={href}
+            className={className}
+            onClick={(event) => {
+              event.preventDefault();
+              onNavigate(href);
+            }}
+          >
+            {children}
+          </a>
+        )}
+        onClose={onClose}
+      >
+        <p>Graph nodes</p>
+      </ArtifactCanvasDock>,
+    );
+
+    await user.click(screen.getByRole("link", { name: "Open full page" }));
+    expect(onNavigate).toHaveBeenCalledWith("/workflows/wf-1");
+
+    await user.click(screen.getByRole("button", { name: "Close canvas" }));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("You have unsaved changes. Discard them?");
+
+    await user.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Close canvas" }));
+    await user.click(screen.getByRole("button", { name: "Discard changes" }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
 });

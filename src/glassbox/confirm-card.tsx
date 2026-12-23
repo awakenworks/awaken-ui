@@ -1,19 +1,19 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import { Badge, StatusPill } from "../data/badge.js";
-import { DataTable, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "../data/table.js";
-import { InlineNotice } from "../feedback/inline-notice.js";
+import { Badge, StatusPill } from "../core/data/badge.js";
+import { DataTable, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "../core/data/table.js";
+import { InlineNotice } from "../core/feedback/inline-notice.js";
 import { AlertTriangle, CheckCircle2, LockKeyhole, RefreshCw, ShieldCheck } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
-import { Button } from "../primitives/button.js";
-import { CopyButton } from "../primitives/copy-button.js";
-import { useUiLabels } from "../primitives/ui-labels.js";
+import { Button } from "../core/primitives/button.js";
+import { CopyButton } from "../core/primitives/copy-button.js";
+import { useUiLabels } from "../core/primitives/ui-labels.js";
 import {
   useConfirmCard,
   type ConfirmCardState,
   type ConfirmDiffRow,
-} from "./confirm-card-headless.js";
+} from "../headless/confirm-card.js";
 
-export type { ConfirmCardState, ConfirmDiffRow } from "./confirm-card-headless.js";
+export type { ConfirmCardState, ConfirmDiffRow } from "../headless/confirm-card.js";
 
 export type ConfirmCardLabels = {
   readonly states?: Partial<Record<ConfirmCardState, string>>;
@@ -72,6 +72,15 @@ const DEFAULT_STATE_LABELS: Record<ConfirmCardState, string> = {
  * 7-state inline confirmation card built on `useConfirmCard`:
  * renders Before -> After diff, field provenance, inline edit re-preview lock,
  * irreversibility warning, recovery controls, and single-use identity footer.
+ */
+/**
+ * High-trust mutation confirmation card with Before→After diff table, provenance,
+ * stale/unknown/forbidden recovery states, and idempotent replay (`useFrozenCommand`).
+ *
+ * - **When to use**: high-trust or irreversible write mutations needing explicit evidence review.
+ * - **Instead use `GlassBoxProposalCard`** for multi-branch decision proposals that collapse into a receipt once settled.
+ * - **Instead use `ChatApproval`** for lightweight approve/reject+note gates inside a chat transcript.
+ * - **Instead use `AlertDialog` / `useConfirm`** for simple destructive confirmations without field diffs.
  */
 export function ConfirmCard({
   state,

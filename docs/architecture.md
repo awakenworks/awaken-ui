@@ -364,20 +364,29 @@ patterns grow, every module belongs to one of five strict layers. Dependencies
 may only point **downward** (enforced automatically by
 `scripts/check-boundaries.mjs`):
 
-| Layer | Subpath entrypoint(s) | Ownership & neutrality contract |
-|---|---|---|
-| **L0 Foundations & Pure** | `@awaken/ui/styles/contract.css`, `@awaken/ui/pure`, `@awaken/ui/brand/*`, `@awaken/ui/icons`, `@awaken/ui/motion`, `@awaken/ui/i18n` | Semantic CSS variables (`--ui-*`) wrapped in `@layer awaken.tokens`, framework-agnostic zero-React pure TypeScript helpers (`@awaken/ui/pure`), theme/appearance bootstrap, Lucide SVG geometry, reduced-motion helpers, and zero-copy i18n engine. |
-| **L1 Headless Logic** | `@awaken/ui/headless` | Pure TypeScript state machines, React hooks, redaction, diffing, and ordering utilities (`useFrozenCommand`, `useHumanFieldProtection`, `useSearchField`, `useReplayTimeline`, `useDirtyOverlayGuard`, `diffStructuredObjects`, `redactSensitive`, `sanitizeCitationHref`, `orderContextRows`, `computeDeadlineStatus`, etc.). **Zero CSS imports, zero visual components, zero router/API assumptions.** |
-| **L2 Core Primitives** | `@awaken/ui/core`, `@awaken/ui` (root) | 100% business-agnostic, brand-free building blocks: `primitives/`, `forms/`, `overlays/`, `navigation/`, `data/`, `feedback/`, `layout/`, `surfaces/`, `identity/`. `@awaken/ui/core` explicitly excludes all L3/L4/brand/testing exports; core modules must never depend on L3 visual patterns or L4 suite modules. |
-| **L3 Composite Patterns** | `@awaken/ui/ai`, `@awaken/ui/glassbox`, `@awaken/ui/workbench` | Domain-neutral, multi-part interaction patterns grouped by capability (`CopilotDock`, `VerifiedCitationBar`, `ConfirmCard`, `TruthfulMetric`, `DesignWorkbench`, `ContextPanel`, `ContextReturnBar`, `KeepAliveTabs`, `AdaptiveDetailPanel`, `EventReplayScrubber`, `StructuredDiff`). Built strictly atop L0–L2. |
-| **L4 Suite Kits** | `@awaken/ui/suite` | Patterns carrying Awaken-suite organizational or product-family semantics (`DelegationStamp`, `PersonalRuleCard`, `SuiteSwitcher`). Explicitly isolated so L2 core primitives stay 100% domain-neutral. |
+| Layer | Physical directory | Subpath entrypoint(s) | Ownership & neutrality contract |
+|---|---|---|---|
+| **L0 Foundations & Pure** | `src/styles/`, `src/pure/`, `src/brand/`, `src/icons/`, `src/motion/`, `src/i18n/` | `@awaken/ui/styles/contract.css`, `@awaken/ui/pure`, `@awaken/ui/brand/*`, `@awaken/ui/icons`, `@awaken/ui/motion`, `@awaken/ui/i18n` | Semantic CSS variables (`--ui-*`) wrapped in `@layer awaken.tokens` and bundled via LightningCSS, framework-agnostic zero-React pure TypeScript helpers (`@awaken/ui/pure`), theme/appearance bootstrap, Lucide SVG geometry, reduced-motion helpers, and zero-copy i18n engine. |
+| **L1 Headless Logic** | `src/headless/` | `@awaken/ui/headless` | Pure TypeScript state machines, React hooks, redaction, diffing, and ordering utilities (`useFrozenCommand`, `useHumanFieldProtection`, `useSearchField`, `useReplayTimeline`, `useDirtyOverlayGuard`, `diffStructuredObjects`, `redactSensitive`, `sanitizeCitationHref`, `orderContextRows`, `computeDeadlineStatus`, etc.). **Zero CSS imports, zero JSX, zero visual components, zero router/API assumptions.** |
+| **L2 Core Primitives** | `src/core/{primitives,forms,overlays,navigation,data,feedback,layout,surfaces,identity}/` | `@awaken/ui/core`, `@awaken/ui` (root) | 100% business-agnostic, brand-free building blocks. `@awaken/ui/core` explicitly excludes all L3/L4/brand/testing exports; `UiLabels` exposes `UiLabelsExtension` for downward-only TypeScript module augmentation by L3 layers. |
+| **L3 Composite Patterns** | `src/ai/`, `src/glassbox/`, `src/workbench/` | `@awaken/ui/ai`, `@awaken/ui/glassbox`, `@awaken/ui/workbench` | Domain-neutral, multi-part interaction patterns grouped by capability (`CopilotDock`, `VerifiedCitationBar`, `ConfirmCard`, `TruthfulMetric`, `DesignWorkbench`, `ContextPanel`, `ContextReturnBar`, `KeepAliveTabs`, `AdaptiveDetailPanel`, `EventReplayScrubber`, `StructuredDiff`). Built strictly atop L0–L2. |
+| **L4 Suite Kits** | `src/suite/` | `@awaken/ui/suite` | Patterns carrying Awaken-suite organizational or product-family semantics (`DelegationStamp`, `PersonalRuleCard`, `SuiteSwitcher`). Explicitly isolated so L2 core primitives stay 100% domain-neutral. |
 
-**Backwards compatibility:** The root entrypoint `@awaken/ui` continues to
-re-export L3/L4 symbols so existing consumers require zero breaking import
-changes. New product code and design specs should import from the narrowest
-layer (`@awaken/ui/pure`, `@awaken/ui/core`, `@awaken/ui/headless`, `@awaken/ui/ai`,
-`@awaken/ui/glassbox`, `@awaken/ui/workbench`, `@awaken/ui/suite`). `react` and
-`react-dom` are optional in `peerDependenciesMeta` for non-React consumers.
+**Backwards compatibility & `1.0.0` deprecation plan:** The root entrypoint `@awaken/ui` continues to
+re-export L3/L4 symbols with `@deprecated` notices (scheduled for removal in `1.0.0`) so existing
+consumers require zero breaking import changes. New product code and design specs should import from
+the narrowest layer (`@awaken/ui/pure`, `@awaken/ui/core`, `@awaken/ui/headless`, `@awaken/ui/ai`,
+`@awaken/ui/glassbox`, `@awaken/ui/workbench`, `@awaken/ui/suite`). `react` and `react-dom` are
+optional in `peerDependenciesMeta` for non-React consumers.
+
+**Quality & packaging gates:** `pnpm check:js` enforces TypeScript strict checks (`tsconfig.build.json`
+browser isolation + `tsconfig.testing.json`), Biome linting (React hooks, a11y, `noReactForwardRef`),
+LightningCSS bundling, W3C DTCG token parity & build (`scripts/build-tokens.mjs`), Vitest unit/contract
+tests (unit tests co-located under `src/`, package/contract and Playwright Chromium+WebKit tests under
+`tests/`), physical L0–L4 DAG boundaries (`scripts/check-boundaries.mjs`), public API surface
+drift snapshotting (`pnpm check:api` against `api-surface.snapshot.json`), gzipped CSS/JS bundle
+size budgets (`pnpm check:size`), and `publint --strict` + `@arethetypeswrong/cli` export resolution.
+`crates/awaken-ui-artifact` runs independently via `pnpm test:artifact` and a separate CI job.
 
 ## Component neutrality and admission gate
 

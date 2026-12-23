@@ -1,6 +1,37 @@
 # Changelog
 
-## Unreleased
+## 0.29.0
+
+- **L0–L4 physical directory alignment & DAG boundary enforcement**: Reorganize `src/` so physical directories map 1-to-1 with package subpaths (`src/pure`, `src/headless`, `src/core/*`, `src/ai` merging `src/chat`, `src/glassbox`, `src/workbench`, `src/suite`), replacing filename-regex exceptions in `scripts/check-boundaries.mjs` with strict directory-level DAG rules, compacting `src/index.ts` via layered re-exports (marking L3/L4 root re-exports for `1.0.0` removal), co-locating unit tests under `src/`, and migrating all remaining `forwardRef` components to React 19 native `ref` props.
+- **L2/L3 `UiLabels` decoupling**: Remove L3 AI/Workbench label group fields from L2 `src/core/primitives/ui-labels.tsx` and introduce `UiLabelsExtension` augmented downward-only by `src/ai/ui-labels.ts` and `src/workbench/ui-labels.ts`.
+- **Core primitive a11y/RTL fixes**:
+  - `Tabs`: invert horizontal ArrowRight/ArrowLeft navigation in RTL, memoize `TabsContext` value, and scope `TabList` roving-tabindex effect dependencies.
+  - `DataGrid`: render native `<button>` inside sortable `<th>` with `aria-sort` and `aria-hidden` sort indicators, replace physical `left`/`right` alignment with logical `start`/`end`, add explicit `locale` prop for deterministic sorting, and add keyboard `Enter`/`Space` row activation.
+  - `Popover`: support all 12 standard placements (`top|bottom|left|right` with `start|center|end`), portal outside clipping ancestors by default (with optional `portalContainer`), and preserve `closeOnMouseLeave` across portaled trigger/popup boundaries.
+- **Tooling, LightningCSS bundling, and CI hardening**:
+  - Add Biome (`biome.json`, `pnpm lint`, including React hooks, a11y, and `noReactForwardRef`) and `publint --strict` + `@arethetypeswrong/cli` (`pnpm check:exports`).
+  - Bundle and minify all published CSS entrypoints via LightningCSS (`scripts/build-styles.mjs`), add `@awaken/ui/styles/ai.css`, and guarantee canonical `@layer awaken.tokens,awaken.base,awaken.components;` preamble on every published stylesheet.
+  - Split CI into parallel `check-js` (`pnpm check:js`) and `check-artifact` (`pnpm test:artifact`) jobs, and expand Playwright `browser-contracts` to run on both Chromium and WebKit.
+- **Component boundary convergence & IDE TSDoc guidance**:
+  - Mark legacy overlapping primitives/aliases `@deprecated` for `1.0.0` removal (`FieldShell`, `SelectFieldShell`, `DialogSurface`, `Toolbar*`, `Panel*`, `EditorForm`, and `LegacyUiTone` `"agent" | "status" | "priority"`).
+  - Clarify `Badge` (compact counter) vs `StatusPill` (lifecycle status) vs `Chip` (icon/filter token with optional `onRemove` + `removeLabel`), and export `CoreUiTone`.
+  - Upgrade `ArtifactCanvasDock` to reuse canonical `sanitizeCitationHref`, support SPA `renderLink`, and support optional dirty-close confirmation (`confirmDiscardOnClose` via `useDirtyOverlayGuard`).
+  - Add "When to use / Instead use" TSDoc headers across overlapping overlays, data/diff views, feedback states, and confirmation/AI proposal components, and document unified extension contracts in `docs/component-matrix.md`.
+- **Wave 1–3 (`0.x`) ecosystem readiness, new high-reuse L2/L3 primitives, DTCG tokens, Catalog & governance gates**:
+  - **Wave 1 Codemod**: Ship zero-dependency `awaken-ui-codemod` (`scripts/codemod-subpaths.mjs`) to split root `@awaken/ui` imports into narrow L0–L4 subpaths and optionally migrate safe deprecated aliases/tones (`--fix-deprecated`).
+  - **Wave 2 L2/L3 Primitives**:
+    - `DropdownMenu` & `ContextMenu` (`src/core/overlays/menu.tsx`, backed by private Base UI `Menu` & `ContextMenu`) with checkbox/radio items, groups, shortcuts, separators, and submenus.
+    - `MultiCombobox` (`src/core/forms/multi-combobox.tsx`, backed by Base UI `Combobox` `multiple`) with removable chips, `maxSelected`, Backspace removal, and CJK IME safety.
+    - `TreeView` (`src/core/data/tree-view.tsx` + `src/pure/tree-view.ts`) with WAI-ARIA keyboard traversal, RTL arrow inversion, typeahead, single/multi selection, and ancestor-preserving search filtering.
+    - `DatePicker` & `DateRangePicker` (`src/core/forms/date-picker.tsx` + `src/pure/calendar.ts`) with zero external date deps, explicit BCP 47 `Intl` formatting, min/max bounds, presets, and RTL keyboard grid navigation.
+    - `Accordion` (`src/core/layout/accordion.tsx`, backed by Base UI `Accordion`) and interactive `ResizableSplitPane` (`src/core/layout/resizable-split-pane.tsx`).
+    - Upgrade `DataGrid` (`src/core/data/grid.tsx` + `src/pure/data-grid.ts`) with `mode="server"`, multi-row selection (`selectedKeys` + indeterminate select-all), column visibility menu (`hiddenColumns`), and fixed-height windowed virtualization (`virtualize`).
+    - L3 `CanvasViewport` (`src/workbench/canvas-viewport.tsx` + `src/headless/canvas-viewport.ts` + `src/pure/canvas-viewport.ts`) providing a product-neutral pan/zoom/grid canvas shell with floating toolbar and fit-to-bounds.
+    - Split oversized CSS partials (`components-menu.css`, `components-pickers.css`, `components-canvas.css`, `components-suite.css`) so every stylesheet stays well below the 500-line limit.
+  - **Wave 3 Tokens, Interactive Catalog & Governance Gates (staying on `0.x`)**:
+    - Expand `styles/contract.css` with typography scale, elevation, opacity, semantic soft tints, and `[data-density="compact"]` console density mode; publish W3C DTCG JSON tokens (`@awaken/ui/tokens/contract.json`, `@awaken/ui/tokens/family.json`) via `scripts/build-tokens.mjs`.
+    - Add interactive Design System Catalog at `/catalog` (`dev/catalog-gallery.tsx`) with live Brand × Theme × Direction × Density controls, search filter, and copyable subpath imports.
+    - Add TypeScript AST API Surface snapshot gate (`pnpm check:api`, `api-surface.snapshot.json`) and gzipped bundle size budget gate (`pnpm check:size`) to `pnpm check:js`, plus `tests/visual/v029-contracts.spec.ts` in CI Chromium + WebKit matrix.
 
 ## 0.28.2
 

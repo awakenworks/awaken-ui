@@ -3,6 +3,12 @@
  * Product-neutral AI chat, tool-call observation, copilot docking, draft handoff,
  * and verified citation primitives. Built strictly atop L0–L2.
  */
+export type {
+  AiAssistUiLabels,
+  AttachmentsUiLabels,
+  CopilotDockUiLabels,
+  InlineObjectUiLabels,
+} from "./ui-labels.js";
 export {
   ChatComposer,
   isComposerSubmitShortcut,
@@ -10,18 +16,18 @@ export {
   useAutoGrowingComposer,
   type ChatComposerProps,
   type ChatComposerSendMode,
-} from "../chat/composer.js";
+} from "./composer.js";
 export {
   ChatMessageList,
   CHAT_STICK_THRESHOLD,
   isNearChatBottom,
   type ChatMessageListProps,
-} from "../chat/message-list.js";
+} from "./message-list.js";
 export {
   ChatMessage,
   formatChatTime,
   type ChatMessageProps,
-} from "../chat/message.js";
+} from "./message.js";
 export {
   ToolCallCard,
   ToolCallGroup,
@@ -29,27 +35,27 @@ export {
   type ToolCallCardProps,
   type ToolCallGroupProps,
   type ToolCallLabels,
-} from "../chat/tool-call.js";
+} from "./tool-call.js";
 export {
   ChatThinking,
   ReasoningBlock,
   type ChatThinkingProps,
   type ReasoningBlockProps,
-} from "../chat/status.js";
-export { ChatApproval, type ChatApprovalProps } from "../chat/approval.js";
-export { useChatDraft } from "../chat/draft.js";
+} from "./status.js";
+export { ChatApproval, type ChatApprovalProps } from "./approval.js";
+export { useChatDraft } from "../headless/chat-draft.js";
 export type {
   ChatMessageView,
   ChatRole,
   ToolCallTone,
   ToolCallView,
-} from "../chat/model.js";
+} from "./model.js";
 export {
   ChatMarkdown,
   hasMarkdown,
   renderSafeMarkdown,
   type ChatMarkdownProps,
-} from "../chat/markdown.js";
+} from "./markdown.js";
 export {
   ChatDraftHandoffBanner,
   CopilotDock,
@@ -57,13 +63,13 @@ export {
   type ChatDraftHandoffLabels,
   type CopilotDockLabels,
   type CopilotDockProps,
-} from "../chat/copilot-dock.js";
+} from "./copilot-dock.js";
 export {
   VerifiedCitationBar,
   type VerifiedCitationBarProps,
   type VerifiedCitationLabels,
   type VerifiedCitationLinkProps,
-} from "../chat/verified-citations.js";
+} from "./verified-citations.js";
 export {
   AiAssistTrigger,
   AiPatchPreview,
@@ -83,7 +89,7 @@ export {
   type AiPatchGuardrail,
   type AiPatchGuardrailSeverity,
   type AiPatchProposal,
-} from "./ai-patch-pure.js";
+} from "../pure/ai-patch.js";
 export {
   InlineObjectCard,
   type InlineObjectCardLabels,
@@ -107,4 +113,4 @@ export {
   type VoiceInputControlLabels,
   type VoiceInputControlProps,
   type VoiceInputMode,
-} from "../chat/attachments.js";
+} from "./attachments.js";

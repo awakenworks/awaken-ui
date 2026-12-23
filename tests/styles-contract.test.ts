@@ -19,6 +19,7 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
     expect(cssExports.map(([subpath]) => subpath)).toEqual(
       expect.arrayContaining([
         "./styles/core.css",
+        "./styles/ai.css",
         "./styles/chat.css",
         "./styles/glassbox.css",
         "./styles/workbench.css",
@@ -46,9 +47,11 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
       '@import "./icons.css";',
       '@import "./components-core.css";',
       '@import "./components-overlays.css";',
+      '@import "./components-menu.css";',
       '@import "./components-feedback-identity.css";',
       '@import "./components-forms-data.css";',
       '@import "./components-combobox.css";',
+      '@import "./components-pickers.css";',
       '@import "./components-layout-navigation.css";',
     ]);
     expect(core).not.toContain("components-chat.css");
@@ -67,6 +70,7 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
     expect(readFileSync(resolve(stylesDir, "workbench.css"), "utf8").trim().split(/\r?\n/)).toEqual([
       "@layer awaken.tokens, awaken.base, awaken.components;",
       '@import "./components-workbench.css";',
+      '@import "./components-canvas.css";',
     ]);
     expect(readFileSync(resolve(stylesDir, "diff.css"), "utf8").trim().split(/\r?\n/)).toEqual([
       "@layer awaken.tokens, awaken.base, awaken.components;",
@@ -84,6 +88,7 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
       "src/styles/themes/oversight.css",
       "src/styles/core.css",
       "src/styles/components.css",
+      "src/styles/ai.css",
       "src/styles/chat.css",
       "src/styles/glassbox.css",
       "src/styles/workbench.css",
@@ -113,14 +118,18 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
     for (const rel of [
       "src/styles/components-core.css",
       "src/styles/components-overlays.css",
+      "src/styles/components-menu.css",
       "src/styles/components-feedback-identity.css",
       "src/styles/components-chat.css",
       "src/styles/components-forms-data.css",
       "src/styles/components-combobox.css",
+      "src/styles/components-pickers.css",
       "src/styles/components-layout-navigation.css",
       "src/styles/components-workbench.css",
+      "src/styles/components-canvas.css",
       "src/styles/components-glassbox.css",
       "src/styles/components-diff.css",
+      "src/styles/components-suite.css",
       "src/styles/brand.css",
       "src/styles/motion.css",
       "src/styles/motion-schematics.css",
@@ -296,5 +305,15 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
     expect(family).toContain("--ui-color-surface-raised: var(--aw-raised);");
     expect(family).toContain("--ui-color-surface-hover: var(--aw-hover);");
     expect(forms).toMatch(/\.ui-badge,\s*\.ui-status-pill,\s*\.ui-chip\s*\{[^}]*border:\s*1px solid transparent;/);
+  });
+
+  it("bundles and minifies published CSS entrypoints via LightningCSS with zero unresolved @import", () => {
+    const distStyles = resolve(pkgRoot, "dist/styles.css");
+    if (!existsSync(distStyles)) return;
+    const bundled = readFileSync(distStyles, "utf8");
+    expect(bundled.startsWith("@layer awaken.tokens,awaken.base,awaken.components;")).toBe(true);
+    expect(bundled).not.toContain("@import");
+    expect(bundled).toContain(".ui-button");
+    expect(bundled).toContain(".ui-ai-assist-menu");
   });
 });

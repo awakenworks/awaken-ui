@@ -36,11 +36,18 @@ Then map product tokens to the required semantic contract:
 
 ### Narrow subpath entrypoints
 
-- `@awaken/ui/core` — strictly business-agnostic, brand-free L2 React primitives (`Button`, `Combobox`, `UiLabelsProvider`, `Dialog`, `Drawer`, `FormDrawer`, `CommandPalette`, `Tooltip`, `DataGrid`, forms, layout, navigation, feedback, identity).
+- `@awaken/ui/core` — strictly business-agnostic, brand-free L2 React primitives (`Button`, `Combobox`, `MultiCombobox`, `DatePicker`, `DateRangePicker`, `UiLabelsProvider`, `Dialog`, `Drawer`, `FormDrawer`, `DropdownMenu`, `ContextMenu`, `CommandPalette`, `Tooltip`, `DataGrid`, `TreeView`, `Accordion`, `ResizableSplitPane`, forms, layout, navigation, feedback, identity).
 - `@awaken/ui/pure` — 100% framework-agnostic pure TypeScript utilities (zero `react` or `react-dom` runtime imports; safe in Node, Astro, Vue, and workers).
-- `@awaken/ui/headless` — React hooks and headless state controllers.
-- `@awaken/ui/ai`, `@awaken/ui/glassbox`, `@awaken/ui/workbench`, `@awaken/ui/suite` — L3/L4 composite patterns.
-- `react` and `react-dom` are declared optional in `peerDependenciesMeta`, so non-React consumers can install `@awaken/ui` for `./pure`, `./i18n`, `./motion`, `./testing`, and `./styles/*` without peer warnings.
+- `@awaken/ui/headless` — React hooks and headless state controllers (including `useCanvasViewport`).
+- `@awaken/ui/ai`, `@awaken/ui/glassbox`, `@awaken/ui/workbench`, `@awaken/ui/suite` — L3/L4 composite patterns (including `CanvasViewport` in `@awaken/ui/workbench`).
+- `@awaken/ui/tokens/contract.json` and `@awaken/ui/tokens/family.json` — machine-readable W3C DTCG token exports generated alongside CSS builds for non-CSS/design-tool consumers.
+- `react` and `react-dom` are declared optional in `peerDependenciesMeta`, so non-React consumers can install `@awaken/ui` for `./pure`, `./i18n`, `./motion`, `./testing`, `./tokens/*`, and `./styles/*` without peer warnings.
+
+### Compact density, codemod & interactive catalog
+
+- **Compact density**: Set `data-density="compact"` on `:root` or any container subtree to tighten control heights, paddings, and spacing for high-density data consoles without overriding individual component styles.
+- **Subpath migration codemod**: Run `npx awaken-ui-codemod <dir> --dry-run` (or `--write`) to automatically rewrite deprecated root imports (`@awaken/ui`) for L3/L4 symbols into narrow subpaths (`@awaken/ui/ai`, `@awaken/ui/glassbox`, `@awaken/ui/workbench`, `@awaken/ui/suite`).
+- **Interactive component catalog**: Run `pnpm dev` and visit `/catalog` to explore components live across Brand × Theme × Direction (LTR/RTL) × Density (`comfortable` / `compact`) with search and copyable import snippets.
 
 See [docs/architecture.md](docs/architecture.md) for ownership and dependency
 rules and [docs/development-standards.md](docs/development-standards.md) for

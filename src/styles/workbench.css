@@ -1,2 +1,3 @@
 @layer awaken.tokens, awaken.base, awaken.components;
 @import "./components-workbench.css";
+@import "./components-canvas.css";

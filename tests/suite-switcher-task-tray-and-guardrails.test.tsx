@@ -12,7 +12,7 @@ import {
   useAiPatchSession,
   useTaskTrayController,
 } from "../src/headless/index.js";
-import { TaskTrayProvider, useTaskTray } from "../src/feedback/task-tray.js";
+import { TaskTrayProvider, useTaskTray } from "../src/core/feedback/task-tray.js";
 import { SuiteSwitcher } from "../src/suite/index.js";
 import {
   Download,

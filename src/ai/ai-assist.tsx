@@ -14,10 +14,11 @@ import {
   X,
 } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
-import { Popover, type PopoverPlacement } from "../overlays/popover.js";
-import { Button, type ButtonSize, type ButtonVariant } from "../primitives/button.js";
-import { useUiLabels } from "../primitives/ui-labels.js";
-import type { AiAssistPreset } from "./ai-patch-pure.js";
+import { Popover, type PopoverPlacement } from "../core/overlays/popover.js";
+import { Button, type ButtonSize, type ButtonVariant } from "../core/primitives/button.js";
+import { useUiLabels } from "../core/primitives/ui-labels.js";
+import type {} from "./ui-labels.js";
+import type { AiAssistPreset } from "../pure/ai-patch.js";
 
 export {
   AiPatchPreview,

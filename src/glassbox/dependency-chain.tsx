@@ -1,7 +1,7 @@
 import { Fragment, useId, useState, type HTMLAttributes, type ReactNode } from "react";
 import { ArrowRight, ChevronDown, ChevronRight } from "../icons/index.js";
 import { cx } from "../internal/cx.js";
-import { Button } from "../primitives/button.js";
+import { Button } from "../core/primitives/button.js";
 import { StageStateIcon, type GlassBoxStageState } from "./stage-indicator.js";
 
 export type GlassBoxDependencyNode = {

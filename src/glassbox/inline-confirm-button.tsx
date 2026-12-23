@@ -1,5 +1,4 @@
 import {
-  forwardRef,
   useEffect,
   useRef,
   useState,
@@ -8,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { cx } from "../internal/cx.js";
-import { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "../primitives/button.js";
+import { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "../core/primitives/button.js";
 
 export type InlineConfirmButtonProps = Omit<ButtonProps, "children" | "onClick"> & {
   readonly label: ReactNode;
@@ -29,30 +28,27 @@ export type InlineConfirmButtonProps = Omit<ButtonProps, "children" | "onClick">
  * `timeoutMs` (default 4000ms) or `Escape`, protects asynchronous `onConfirm`
  * calls from duplicate activation, and composes shared `Button`.
  */
-export const InlineConfirmButton = forwardRef<HTMLButtonElement, InlineConfirmButtonProps>(
-  function InlineConfirmButton(
-    {
-      label,
-      confirmLabel = "Confirm",
-      armedAnnouncement,
-      timeoutMs = 4000,
-      variant = "secondary",
-      confirmVariant = "danger",
-      size = "sm",
-      disabled = false,
-      loading = false,
-      loadingLabel,
-      icon,
-      onConfirm,
-      onCancel,
-      onClick,
-      onKeyDown,
-      className,
-      type = "button",
-      ...props
-    },
-    ref,
-  ) {
+export function InlineConfirmButton({
+  label,
+  confirmLabel = "Confirm",
+  armedAnnouncement,
+  timeoutMs = 4000,
+  variant = "secondary",
+  confirmVariant = "danger",
+  size = "sm",
+  disabled = false,
+  loading = false,
+  loadingLabel,
+  icon,
+  onConfirm,
+  onCancel,
+  onClick,
+  onKeyDown,
+  className,
+  ref,
+  type = "button",
+  ...props
+}: InlineConfirmButtonProps) {
     const [armed, setArmed] = useState(false);
     const [inFlight, setInFlight] = useState(false);
     const mountedRef = useRef(true);
@@ -155,5 +151,4 @@ export const InlineConfirmButton = forwardRef<HTMLButtonElement, InlineConfirmBu
         </span>
       </>
     );
-  },
-);
+}
