@@ -91,6 +91,10 @@ export interface DataGridProps<Row> {
   readonly className?: string | undefined;
   /** Optional `data-testid` applied to the root `.ui-data-grid` container. */
   readonly "data-testid"?: string | undefined;
+  /** Accessible name forwarded to the native `<table>` element (`aria-label`). */
+  readonly "aria-label"?: string | undefined;
+  /** Accessible name reference forwarded to the native `<table>` element (`aria-labelledby`). */
+  readonly "aria-labelledby"?: string | undefined;
   readonly filter?: (row: Row, query: string) => boolean;
   readonly onRowClick?: (row: Row) => void;
   readonly pageSize?: number;
@@ -155,6 +159,8 @@ export function DataGrid<Row>({
   getRowProps,
   className,
   "data-testid": testId,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   filter,
   onRowClick,
   pageSize = 20,
@@ -327,7 +333,11 @@ export function DataGrid<Row>({
         style={virtualize ? { maxBlockSize: virtualize.maxHeight, overflowY: "auto" } : undefined}
         onScroll={virtualize ? (event) => setScrollTop(event.currentTarget.scrollTop) : undefined}
       >
-        <table className={cx("ui-data-grid__table", classes?.table)}>
+        <table
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+          className={cx("ui-data-grid__table", classes?.table)}
+        >
           <thead>
             <tr>
               {selectable ? (

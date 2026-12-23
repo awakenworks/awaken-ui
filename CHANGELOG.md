@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.35.1
+
+- **`DataGrid` accessible table naming** (`src/core/data/grid.tsx`):
+  - Forward `aria-label` and `aria-labelledby` onto the rendered native `<table>` element so screen readers and tests can address grids by accessible name.
+
 ## 0.35.0
 
 - **Full `family.css` SSoT generation & 6-brand WCAG AA contrast gate** (`scripts/build-tokens.mjs`, `src/styles/family.css`, `tests/testing-guardrails.test.ts`):
