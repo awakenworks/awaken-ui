@@ -43,6 +43,8 @@ export interface DialogProps
   readonly titleId?: string;
   readonly closeIcon?: ReactNode;
   readonly classes?: DialogClasses;
+  /** Mount into a DOM portal (defaults to `true` in browsers, `false` in Node SSR so `renderToStaticMarkup` outputs semantic dialog markup). */
+  readonly portal?: boolean | undefined;
   readonly ref?: Ref<HTMLDivElement> | undefined;
 }
 
@@ -68,6 +70,7 @@ export function Dialog({
   restoreFocusTo,
   onOpenChange,
   open,
+  portal = typeof document !== "undefined",
   ref,
   size = "md",
   title,
@@ -79,6 +82,47 @@ export function Dialog({
   const generatedTitleId = useId();
   const titleId = suppliedTitleId ?? generatedTitleId;
   const descriptionId = useId();
+
+  if (!portal) {
+    if (!open) return null;
+    return (
+      <div className={cx("ui-overlay__viewport", classes?.viewport)}>
+        <div className={cx("ui-overlay__backdrop", classes?.backdrop)} />
+        <div
+          {...props}
+          role="dialog"
+          aria-modal="true"
+          aria-describedby={description ? descriptionId : undefined}
+          aria-labelledby={titleId}
+          className={cx("ui-dialog", classes?.panel, className)}
+          data-size={size}
+          ref={ref}
+        >
+          <header className={cx("ui-dialog__header", classes?.header)}>
+            <div className="ui-dialog__heading">
+              <h2 className={cx("ui-dialog__title", classes?.title)} id={titleId}>{title}</h2>
+              {description ? (
+                <p className="ui-dialog__description" id={descriptionId}>{description}</p>
+              ) : null}
+            </div>
+            <Button
+              aria-label={resolvedCloseLabel}
+              className={classes?.closeButton}
+              onClick={() => onOpenChange(false)}
+              size="sm"
+              type="button"
+              variant="icon"
+            >
+              {closeIcon ?? <X />}
+            </Button>
+          </header>
+          <div className={cx("ui-dialog__body", classes?.body)}>{children}</div>
+          {footer ? <footer className={cx("ui-dialog__footer", classes?.footer)}>{footer}</footer> : null}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <HeadlessDialog.Root
       disablePointerDismissal={!closeOnOutsidePress}

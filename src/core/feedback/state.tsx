@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Button } from "../primitives/button.js";
+import { useUiLabels } from "../primitives/ui-labels.js";
 
 export type StateAction = {
   readonly label: string;
@@ -34,22 +35,28 @@ export function ErrorState(props: StateProps) {
  * - **Instead use `LoadingRow`** for compact inline single-row status loading.
  * - **Instead use `Skeleton` / `SkeletonList`** to preserve page geometry during initial loads.
  */
-export function LoadingState({ label, icon }: { readonly label: ReactNode; readonly icon?: ReactNode }) {
+export function LoadingState({ label, icon }: { readonly label?: ReactNode | undefined; readonly icon?: ReactNode }) {
+  const uiLabels = useUiLabels();
+  const resolved = label ?? uiLabels.loading ?? "Loading...";
   return <div className="ui-state ui-state--loading" role="status">
-    {icon ? <span className="ui-state__icon">{icon}</span> : null}<p>{label}</p>
+    {icon ? <span className="ui-state__icon">{icon}</span> : null}<p>{resolved}</p>
   </div>;
 }
 /**
  * Compact single-row inline loading indicator (`role="status"`).
  * - **Instead use `LoadingState`** for full-section loading placeholders.
  */
-export function LoadingRow({ label, icon }: { readonly label: ReactNode; readonly icon?: ReactNode }) {
+export function LoadingRow({ label, icon }: { readonly label?: ReactNode | undefined; readonly icon?: ReactNode }) {
+  const uiLabels = useUiLabels();
+  const resolved = label ?? uiLabels.loading ?? "Loading...";
   return <div className="ui-state ui-state--neutral" role="status">
-    {icon ? <span className="ui-state__icon">{icon}</span> : null}<p>{label}</p>
+    {icon ? <span className="ui-state__icon">{icon}</span> : null}<p>{resolved}</p>
   </div>;
 }
-export function SkeletonList({ rows = 6, label }: { readonly rows?: number; readonly label: string }) {
-  return <div className="ui-skeleton" role="status" aria-label={label}>
+export function SkeletonList({ rows = 6, label }: { readonly rows?: number; readonly label?: string | undefined }) {
+  const uiLabels = useUiLabels();
+  const resolved = label ?? uiLabels.loading ?? "Loading...";
+  return <div className="ui-skeleton" role="status" aria-label={resolved}>
     {Array.from({ length: rows }, (_, index) => <div className="ui-skeleton-row" key={index}>
       <span className="ui-skeleton-bar ui-skeleton-bar--dot" />
       <span className="ui-skeleton-lines">

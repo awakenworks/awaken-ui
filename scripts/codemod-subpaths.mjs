@@ -13,13 +13,17 @@
  * Usage:
  *   node scripts/codemod-subpaths.mjs <target-dir> [--write] [--dry-run] [--fix-deprecated]
  */
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { extname, join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { dirname, extname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const pkgRoot = import.meta.url.startsWith("file:")
-  ? fileURLToPath(new URL("../", import.meta.url))
-  : process.cwd();
+function resolvePackageRoot() {
+  if (!import.meta.url.startsWith("file:")) return process.cwd();
+  const realScript = realpathSync(fileURLToPath(import.meta.url));
+  return resolve(dirname(realScript), "..");
+}
+
+const pkgRoot = resolvePackageRoot();
 
 const LAYER_ORDER = [
   "@awaken/ui/core",
@@ -80,13 +84,21 @@ export function buildSymbolToSubpathMap(rootDir = pkgRoot) {
   ];
   for (const [subpath, srcFile, distFile] of priorityOrder) {
     const srcAbs = resolve(rootDir, srcFile);
-    const abs = existsSync(srcAbs) ? srcAbs : resolve(rootDir, distFile);
+    const distAbs = resolve(rootDir, distFile);
+    const abs = existsSync(srcAbs) ? srcAbs : distAbs;
+    if (!existsSync(abs)) continue;
     const symbols = extractExportedSymbols(readFileSync(abs, "utf8"));
     for (const symbol of symbols) {
       if (!map.has(symbol)) {
         map.set(symbol, subpath);
       }
     }
+  }
+  if (map.size === 0) {
+    throw new Error(
+      `awaken-ui-codemod: failed to load exported symbol map from ${rootDir}. `
+        + "Ensure @awaken/ui is built (dist/*/index.d.ts) before running the codemod.",
+    );
   }
   return map;
 }
@@ -216,11 +228,12 @@ function collectSourceFiles(target) {
 function main() {
   const args = process.argv.slice(2);
   const write = args.includes("--write");
+  const check = args.includes("--check");
   const fixDeprecated = args.includes("--fix-deprecated");
   const targets = args.filter((a) => !a.startsWith("--"));
 
   if (targets.length === 0) {
-    console.error("Usage: awaken-ui-codemod <dir-or-file> [--write] [--dry-run] [--fix-deprecated]");
+    console.error("Usage: awaken-ui-codemod <dir-or-file> [--write] [--dry-run] [--check] [--fix-deprecated]");
     process.exitCode = 1;
     return;
   }
@@ -229,6 +242,7 @@ function main() {
   let scanned = 0;
   let modified = 0;
   const warnings = [];
+  const offendingFiles = [];
 
   for (const target of targets) {
     for (const file of collectSourceFiles(resolve(target))) {
@@ -241,11 +255,26 @@ function main() {
       }
       if (result.changed) {
         modified += 1;
-        if (write) {
+        offendingFiles.push(file);
+        if (write && !check) {
           writeFileSync(file, result.code, "utf8");
         }
       }
     }
+  }
+
+  if (check) {
+    if (modified > 0 || warnings.length > 0) {
+      console.error(
+        `awaken-ui-codemod --check failed: ${modified} file(s) still use deprecated root "@awaken/ui" imports:\n`
+          + offendingFiles.map((f) => `  - ${f}`).join("\n"),
+      );
+      if (warnings.length > 0) console.error(warnings.join("\n"));
+      process.exitCode = 1;
+      return;
+    }
+    console.log(`awaken-ui-codemod --check passed (${scanned} file(s) scanned, 0 root imports).`);
+    return;
   }
 
   console.log(
@@ -257,6 +286,15 @@ function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+function isDirectCliInvocation() {
+  if (!process.argv[1] || !import.meta.url.startsWith("file:")) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(resolve(process.argv[1]));
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectCliInvocation()) {
   main();
 }

@@ -49,6 +49,8 @@ export interface AlertDialogProps {
   readonly panelProps?: HTMLAttributes<HTMLDivElement>;
   readonly confirmButtonProps?: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick">;
   readonly cancelButtonProps?: ButtonHTMLAttributes<HTMLButtonElement>;
+  /** Mount into a DOM portal (defaults to `true` in browsers, `false` in Node SSR). */
+  readonly portal?: boolean | undefined;
 }
 
 /**
@@ -78,10 +80,57 @@ export function AlertDialog({
   panelProps,
   confirmButtonProps,
   cancelButtonProps,
+  portal = typeof document !== "undefined",
 }: AlertDialogProps) {
   const titleId = useId();
   const descriptionId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
+
+  if (!portal) {
+    if (!open) return null;
+    return (
+      <div className={classes?.viewport ?? "ui-overlay__viewport"}>
+        <div className={classes?.backdrop ?? "ui-overlay__backdrop"} />
+        <div
+          {...panelProps}
+          aria-describedby={description ? descriptionId : undefined}
+          aria-labelledby={titleId}
+          aria-modal="true"
+          className={cx(classes?.panel ?? "ui-alert-dialog", panelProps?.className)}
+          role={role}
+        >
+          <h2 className={classes?.title ?? "ui-dialog__title"} id={titleId}>{title}</h2>
+          <div className={classes?.body}>
+            {description ? (
+              <p className={classes?.description ?? "ui-dialog__description"} id={descriptionId}>{description}</p>
+            ) : null}
+            {children}
+          </div>
+          <footer className={classes?.footer ?? "ui-dialog__footer"}>
+            <Button
+              {...cancelButtonProps}
+              className={cx(classes?.cancelButton, cancelButtonProps?.className)}
+              onClick={() => onOpenChange(false)}
+              type="button"
+              variant="ghost"
+            >
+              {cancelLabel}
+            </Button>
+            <Button
+              {...confirmButtonProps}
+              className={cx(classes?.confirmButton, confirmButtonProps?.className)}
+              onClick={onConfirm}
+              type="button"
+              variant={danger ? "danger" : "primary"}
+            >
+              {confirmLabel}
+            </Button>
+          </footer>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <HeadlessAlertDialog.Root
       onOpenChange={modalOpenChange(onOpenChange)}

@@ -28,6 +28,12 @@ export {
   type TokenUsageOptions,
 } from "./boundaries.js";
 
+export {
+  runDesignSystemAudit,
+  type DesignSystemAuditOptions,
+  type DesignSystemAuditReport,
+} from "./audit.js";
+
 /**
  * Load every `--ui-*` custom property declared in `@awaken/ui`'s
  * `styles/contract.css` (works from both source and compiled `dist`).

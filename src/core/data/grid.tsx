@@ -1,14 +1,14 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { SlidersHorizontal } from "../../icons/index.js";
+import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "../../internal/cx.js";
 import {
   computeVirtualWindow,
   toggleAllSelectionKeys,
   toggleSelectionKey,
 } from "../../pure/data-grid.js";
-import { Popover } from "../overlays/popover.js";
+import { SearchField } from "../forms/search-field.js";
 import { Button } from "../primitives/button.js";
 import { useUiLabels } from "../primitives/ui-labels.js";
+import { DataGridColumnMenu, DataGridMobileCards } from "./grid-mobile.js";
 
 export type DataGridColumnAlign = "start" | "end" | "left" | "right";
 
@@ -65,6 +65,10 @@ export interface DataGridVirtualizeOptions {
   readonly overscan?: number | undefined;
 }
 
+export type DataGridRowProps = HTMLAttributes<HTMLTableRowElement> & {
+  readonly "data-testid"?: string | undefined;
+};
+
 export interface DataGridProps<Row> {
   readonly rows: readonly Row[];
   readonly columns: readonly DataGridColumn<Row>[];
@@ -79,6 +83,12 @@ export interface DataGridProps<Row> {
   readonly defaultDir?: "asc" | "desc" | undefined;
   /** Enable uncontrolled column-visibility toggle menu when `hiddenColumns` is not controlled. */
   readonly columnVisibility?: boolean | undefined;
+  /** Optional per-row HTML attributes (`data-testid`, `className`, `aria-selected`, etc.) merged onto `<tr>`. */
+  readonly getRowProps?: ((row: Row, index: number) => DataGridRowProps | undefined) | undefined;
+  /** Optional className applied to the root `.ui-data-grid` container. */
+  readonly className?: string | undefined;
+  /** Optional `data-testid` applied to the root `.ui-data-grid` container. */
+  readonly "data-testid"?: string | undefined;
   readonly filter?: (row: Row, query: string) => boolean;
   readonly onRowClick?: (row: Row) => void;
   readonly pageSize?: number;
@@ -138,6 +148,9 @@ export function DataGrid<Row>({
   defaultSort = "",
   defaultDir = "asc",
   columnVisibility = false,
+  getRowProps,
+  className,
+  "data-testid": testId,
   filter,
   onRowClick,
   pageSize = 20,
@@ -174,6 +187,7 @@ export function DataGrid<Row>({
     setSort: (key) => {
       if (internalSort === key) setInternalDir((d) => (d === "asc" ? "desc" : "asc"));
       else { setInternalSort(key); setInternalDir("asc"); }
+      setInternalPage(1);
     },
     setPage: setInternalPage,
   };
@@ -270,51 +284,26 @@ export function DataGrid<Row>({
   const canConfigureColumns = Boolean(hiddenColumns && onHiddenColumnsChange);
 
   return (
-    <>
+    <div className={cx("ui-data-grid", className)} data-testid={testId}>
       <div className={cx("ui-data-grid__toolbar", classes?.toolbar)}>
         <div className={cx("ui-data-grid__toolbar-lead", classes?.toolbarLead)}>
           {filter || mode === "server" ? (
-            <input
-              aria-label={searchPlaceholder}
-              className={cx("ui-input", "ui-data-grid__search", classes?.search)}
+            <SearchField
+              ariaLabel={searchPlaceholder}
+              className={cx("ui-data-grid__search", classes?.search)}
+              debounceMs={0}
               placeholder={searchPlaceholder}
               value={state.q}
-              onChange={(event) => state.setQ(event.target.value)}
+              onSearch={state.setQ}
             />
           ) : null}
           {canConfigureColumns ? (
-            <Popover
-              aria-label={columnsButtonLabel}
-              placement="bottom-start"
-              content={
-                <div className="ui-data-grid__columns-menu">
-                  {columns
-                    .filter((col) => col.hideable !== false)
-                    .map((col) => {
-                      const visible = !hiddenColumns!.has(col.key);
-                      return (
-                        <label key={col.key} className="ui-data-grid__column-toggle">
-                          <input
-                            type="checkbox"
-                            checked={visible}
-                            onChange={() => {
-                              const next = new Set(hiddenColumns);
-                              if (visible) next.add(col.key);
-                              else next.delete(col.key);
-                              onHiddenColumnsChange!(next);
-                            }}
-                          />
-                          <span>{col.header}</span>
-                        </label>
-                      );
-                    })}
-                </div>
-              }
-            >
-              <Button type="button" size="sm" variant="secondary" icon={<SlidersHorizontal size={14} />}>
-                {columnsButtonLabel}
-              </Button>
-            </Popover>
+            <DataGridColumnMenu
+              columns={columns}
+              hiddenColumns={hiddenColumns!}
+              onHiddenColumnsChange={onHiddenColumnsChange!}
+              label={columnsButtonLabel}
+            />
           ) : null}
           {toolbar}
         </div>
@@ -397,18 +386,35 @@ export function DataGrid<Row>({
                   <td colSpan={totalColSpan} style={{ height: virtualWindow.topPadding, padding: 0, border: 0 }} />
                 </tr>
               ) : null}
-              {renderedRows.map((row) => {
+              {renderedRows.map((row, rowIndex) => {
                 const key = rowKey(row);
                 const isSelected = Boolean(selectedKeys?.has(key));
+                const extraRowProps = getRowProps?.(row, rowIndex);
+                const {
+                  className: rowClassName,
+                  style: rowStyle,
+                  onClick: extraOnClick,
+                  onKeyDown: extraOnKeyDown,
+                  ...restRowProps
+                } = extraRowProps ?? {};
+                const clickable = Boolean(onRowClick || extraOnClick);
                 return (
                   <tr
-                    data-click={onRowClick ? "true" : undefined}
+                    {...restRowProps}
+                    className={rowClassName}
+                    data-click={clickable ? "true" : undefined}
                     data-selected={isSelected ? "true" : undefined}
                     key={key}
-                    tabIndex={onRowClick ? 0 : undefined}
-                    style={virtualize ? { height: virtualize.rowHeight } : undefined}
-                    onClick={onRowClick ? () => onRowClick(row) : undefined}
-                    onKeyDown={onRowClick ? handleRowKeyDown(row) : undefined}
+                    tabIndex={restRowProps.tabIndex ?? (clickable ? 0 : undefined)}
+                    style={virtualize ? { height: virtualize.rowHeight, ...rowStyle } : rowStyle}
+                    onClick={clickable ? (event) => {
+                      extraOnClick?.(event);
+                      if (!event.defaultPrevented) onRowClick?.(row);
+                    } : undefined}
+                    onKeyDown={onRowClick || extraOnKeyDown ? (event) => {
+                      extraOnKeyDown?.(event);
+                      if (!event.defaultPrevented && onRowClick) handleRowKeyDown(row)(event);
+                    } : undefined}
                   >
                     {selectable ? (
                       <td className="ui-data-grid__select-cell" onClick={(event) => event.stopPropagation()}>
@@ -441,36 +447,17 @@ export function DataGrid<Row>({
         </table>
       </div>
       {mobileCards ? (
-        <div className="ui-data-grid__cards">
-          {loading ? renderMobileLoading?.() : (
-            <>
-              {pageRows.map((row) => (
-                <article className="ui-data-grid__card" key={rowKey(row)}>
-                  <dl className="ui-data-grid__card-fields">
-                    {visibleColumns.map((column) => (
-                      <div className="ui-data-grid__card-field" key={column.key}>
-                        <dt>{column.header}</dt>
-                        <dd style={{ textAlign: logicalAlign(column.align) }}>{column.cell(row)}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  {onRowClick && mobileRowActionLabel ? (
-                    <Button
-                      className={classes?.button}
-                      onClick={() => onRowClick(row)}
-                      type="button"
-                    >
-                      {typeof mobileRowActionLabel === "function"
-                        ? mobileRowActionLabel(row)
-                        : mobileRowActionLabel}
-                    </Button>
-                  ) : null}
-                </article>
-              ))}
-              {pageRows.length === 0 ? effectiveRenderEmpty() : null}
-            </>
-          )}
-        </div>
+        <DataGridMobileCards
+          rows={pageRows}
+          columns={visibleColumns}
+          rowKey={rowKey}
+          loading={loading}
+          onRowClick={onRowClick}
+          mobileRowActionLabel={mobileRowActionLabel}
+          renderMobileLoading={renderMobileLoading}
+          renderEmpty={effectiveRenderEmpty}
+          buttonClassName={classes?.button}
+        />
       ) : null}
       {!virtualize && pages > 1 ? (
         <div className={cx("ui-data-grid__pager", classes?.pager)}>
@@ -485,6 +472,6 @@ export function DataGrid<Row>({
           </Button>
         </div>
       ) : null}
-    </>
+    </div>
   );
 }

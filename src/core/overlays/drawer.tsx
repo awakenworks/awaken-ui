@@ -57,6 +57,8 @@ export interface DrawerProps
   readonly inlineBehavior?: "persistent" | "dismissible";
   readonly inlineContainer?: HTMLElement | RefObject<HTMLElement | null> | undefined;
   readonly portalContainer?: HTMLElement | RefObject<HTMLElement | null>;
+  /** Mount into a DOM portal (defaults to `true` in browsers, `false` in Node SSR so `renderToStaticMarkup` outputs semantic markup). */
+  readonly portal?: boolean | undefined;
   readonly restoreFocusTo?: RefObject<HTMLElement | null>;
   readonly ref?: Ref<HTMLDivElement> | undefined;
 }
@@ -87,6 +89,7 @@ export function Drawer({
   inlineBehavior = "persistent",
   inlineContainer,
   portalContainer,
+  portal = typeof document !== "undefined",
   ref,
   restoreFocusTo,
   side = "end",
@@ -133,6 +136,59 @@ export function Drawer({
     } else if (ref) ref.current = node;
     return undefined;
   }, [ref]);
+
+  if (!portal) {
+    if (!open && !keepMounted) return null;
+    return (
+      <div
+        className={cx("ui-drawer__viewport", classes?.viewport)}
+        data-presentation={presentation}
+        hidden={keepMounted && !open || undefined}
+      >
+        {effectiveModal ? (
+          <div className={cx("ui-overlay__backdrop", classes?.backdrop)} hidden={!open} />
+        ) : null}
+        <div
+          {...props}
+          aria-describedby={description ? descriptionId : undefined}
+          aria-labelledby={titleId}
+          aria-modal={open && effectiveModal ? true : undefined}
+          className={cx("ui-drawer", classes?.panel, className)}
+          data-presentation={presentation}
+          data-side={side}
+          data-size={size}
+          hidden={keepMounted && !open || undefined}
+          ref={setPopup}
+          role={presentation === "inline" ? "region" : "dialog"}
+        >
+          <header className={cx("ui-dialog__header", classes?.header)}>
+            <div className="ui-dialog__heading">
+              <h2 className={cx("ui-dialog__title", classes?.title)} id={titleId}>{title}</h2>
+              {description ? (
+                <p className="ui-dialog__description" id={descriptionId}>{description}</p>
+              ) : null}
+            </div>
+            <div className="ui-dialog__header-actions">
+              {headerActions}
+              <Button
+                aria-label={resolvedCloseLabel}
+                className={classes?.closeButton}
+                onClick={() => onOpenChange(false)}
+                size="sm"
+                type="button"
+                variant="icon"
+              >
+                {closeIcon ?? <X />}
+              </Button>
+            </div>
+          </header>
+          <div className={cx("ui-dialog__body", classes?.body)}>{children}</div>
+          {footer ? <footer className={cx("ui-dialog__footer", classes?.footer)}>{footer}</footer> : null}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <HeadlessDialog.Root
       disablePointerDismissal={presentation === "inline" || suspendedModal || !closeOnOutsidePress}

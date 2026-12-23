@@ -13,6 +13,7 @@ export {
 export { CopyButton, type CopyButtonProps } from "./primitives/copy-button.js";
 export {
   UiLabelsProvider,
+  createUiLabels,
   useUiLabels,
   type DataGridUiLabels,
   type FormDrawerUiLabels,
@@ -234,9 +235,21 @@ export {
   type DataGridColumnAlign,
   type DataGridLabels,
   type DataGridProps,
+  type DataGridRowProps,
   type DataGridState,
   type DataGridVirtualizeOptions,
 } from "./data/grid.js";
+export {
+  FilterBar,
+  type FilterBarLabels,
+  type FilterBarOption,
+  type FilterBarProps,
+} from "./data/filter-bar.js";
+export {
+  BulkActionBar,
+  type BulkActionBarLabels,
+  type BulkActionBarProps,
+} from "./data/bulk-action-bar.js";
 export {
   TreeView,
   type TreeViewNode,

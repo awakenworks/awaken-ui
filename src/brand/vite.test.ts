@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { HEADLESS_CHUNK_PACKAGE_PREFIXES } from "../internal/headless/chunk-packages.js";
+import {
+  assertNoCircularChunksPlugin,
+  classifyAwakenUiChunk,
+  findCircularChunkCycles,
+} from "./vite.js";
+
+describe("@awaken/ui/brand/vite chunk guard", () => {
+  it("classifies react, @awaken/ui, private headless runtime, and lucide packages into deterministic chunks", () => {
+    expect(classifyAwakenUiChunk("/app/node_modules/react/index.js")).toBe("vendor-react");
+    expect(classifyAwakenUiChunk("/app/node_modules/.pnpm/@awaken+ui@0.30.0/node_modules/@awaken/ui/dist/core/index.js")).toBe("vendor-awaken-ui");
+    expect(classifyAwakenUiChunk(`/app/node_modules/${HEADLESS_CHUNK_PACKAGE_PREFIXES[0]}react/dialog/index.js`)).toBe("vendor-awaken-ui");
+    expect(classifyAwakenUiChunk("/app/node_modules/lucide/dist/esm/icons/x.js")).toBe("vendor-icons");
+    expect(classifyAwakenUiChunk("/app/src/App.tsx")).toBeUndefined();
+  });
+
+  it("detects circular chunk imports and fails the Rollup bundle plugin", () => {
+    const cyclic = {
+      "vendor-react.js": { type: "chunk", fileName: "vendor-react.js", imports: ["vendor-awaken-ui.js"] },
+      "vendor-awaken-ui.js": { type: "chunk", fileName: "vendor-awaken-ui.js", imports: ["vendor-react.js"] },
+    };
+    expect(findCircularChunkCycles(cyclic)).toHaveLength(1);
+    const plugin = assertNoCircularChunksPlugin();
+    expect(() => plugin.generateBundle({}, cyclic)).toThrow(/Circular Rollup chunks detected/);
+
+    const acyclic = {
+      "index.js": { type: "chunk", fileName: "index.js", imports: ["vendor-awaken-ui.js", "vendor-react.js"] },
+      "vendor-awaken-ui.js": { type: "chunk", fileName: "vendor-awaken-ui.js", imports: ["vendor-react.js"] },
+      "vendor-react.js": { type: "chunk", fileName: "vendor-react.js", imports: [] },
+    };
+    expect(findCircularChunkCycles(acyclic)).toEqual([]);
+    expect(() => plugin.generateBundle({}, acyclic)).not.toThrow();
+  });
+});

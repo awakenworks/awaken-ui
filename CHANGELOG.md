@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.31.0
+
+- **`DataGrid` DX completion** (`src/core/data/grid.tsx`, `src/core/data/grid-mobile.tsx`):
+  - Add `getRowProps?: (row, index) => DataGridRowProps` for native `<tr>` `data-testid`, `className`, `style`, and event merging, plus root `.ui-data-grid` `className` and `data-testid` passthrough.
+  - Fix uncontrolled `setSort` to reset `page` back to `1` on sort changes.
+  - Reuse IME-safe `SearchField` inside `DataGrid` toolbar with Escape-to-clear and inline clear button.
+- **`awaken-ui-codemod` symlink & CI mode** (`scripts/codemod-subpaths.mjs`):
+  - Resolve `pkgRoot` and CLI entrypoint via `realpathSync` so `pnpm exec awaken-ui-codemod` works reliably through `.bin` symlinks; fail fast if the symbol map is empty.
+  - Add `--check` CI gate mode that exits non-zero when deprecated root `@awaken/ui` imports remain.
+- **Node SSR overlay fallback** (`src/core/overlays/dialog.tsx`, `drawer.tsx`, `alert-dialog.tsx`):
+  - Add `portal?: boolean` (default `typeof document !== "undefined"`) so `Dialog`, `Drawer`, and `AlertDialog` render semantic `role="dialog"` / `role="alertdialog"` markup in Node `renderToStaticMarkup` tests without consumer shims.
+- **`UiLabelsProvider` completion & factory** (`src/core/feedback/state.tsx`, `src/core/primitives/ui-labels.tsx`):
+  - Make `label` optional on `SkeletonList`, `LoadingState`, and `LoadingRow`, inheriting `useUiLabels().loading ?? "Loading..."`.
+  - Export `createUiLabels` typed helper for consumer label dictionaries.
+- **Vite circular-chunk guard & high-reuse B2B primitives**:
+  - Export `classifyAwakenUiChunk`, `findCircularChunkCycles`, and `assertNoCircularChunksPlugin` from `@awaken/ui/brand/vite` (keeping headless vendor prefixes private under `src/internal/headless/chunk-packages.ts`).
+  - Add L2 `FilterBar` and `BulkActionBar` to `@awaken/ui/core` using contract `--ui-*` tokens.
+  - Add `runDesignSystemAudit` single-call composite gate to `@awaken/ui/testing`.
+
+## 0.30.0
+
+- Expand `UiLabelsProvider` with `dataGrid`, `formDrawer`, `taskTray`, and `canvasViewport` groups plus deep recursive merging; add uncontrolled `DataGrid` mode (`state`/`labels`/`renderLoading`/`renderEmpty` optional, `defaultSort`/`defaultDir`/`columnVisibility`); add `CardHeader` structured slots (`title`/`subtitle`/`actions`); add `Stack`/`Cluster` layout props and 21 enterprise icons.
+
 ## 0.29.0
 
 - **L0–L4 physical directory alignment & DAG boundary enforcement**: Reorganize `src/` so physical directories map 1-to-1 with package subpaths (`src/pure`, `src/headless`, `src/core/*`, `src/ai` merging `src/chat`, `src/glassbox`, `src/workbench`, `src/suite`), replacing filename-regex exceptions in `scripts/check-boundaries.mjs` with strict directory-level DAG rules, compacting `src/index.ts` via layered re-exports (marking L3/L4 root re-exports for `1.0.0` removal), co-locating unit tests under `src/`, and migrating all remaining `forwardRef` components to React 19 native `ref` props.

@@ -147,4 +147,47 @@ describe("DataGrid", () => {
     expect(screen.getAllByRole("row")).toHaveLength(2);
     expect(screen.getAllByRole("row")[1]).toHaveTextContent("Beta");
   });
+
+  it("supports getRowProps, root data-testid/className, SearchField clear, and resets page on sort", () => {
+    const rows = [
+      { id: "r1", name: "Gamma" },
+      { id: "r2", name: "Beta" },
+      { id: "r3", name: "Alpha" },
+    ];
+    render(
+      <DataGrid
+        data-testid="fleet-grid"
+        className="custom-grid"
+        rows={rows}
+        pageSize={2}
+        defaultSort="name"
+        rowKey={(r) => r.id}
+        filter={(r, q) => r.name.toLowerCase().includes(q.toLowerCase())}
+        getRowProps={(r) => ({
+          "data-testid": `row-${r.id}`,
+          className: r.id === "r3" ? "is-highlighted" : undefined,
+        })}
+        columns={[
+          { key: "name", header: "Name", cell: (r) => r.name, sortValue: (r) => r.name },
+        ]}
+      />,
+    );
+
+    expect(screen.getByTestId("fleet-grid")).toHaveClass("ui-data-grid", "custom-grid");
+    expect(screen.getByTestId("row-r3")).toHaveClass("is-highlighted");
+
+    // Advance to page 2, then toggle sort -> should reset to page 1
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("2 / 2")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Name" }));
+    expect(screen.getByText("1 / 2")).toBeVisible();
+    expect(screen.getByTestId("row-r1")).toBeVisible();
+
+    // SearchField clear button clears query
+    const input = screen.getByPlaceholderText("Search...");
+    fireEvent.change(input, { target: { value: "bet" } });
+    expect(screen.getByTestId("row-r2")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(input).toHaveValue("");
+  });
 });

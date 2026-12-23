@@ -79,6 +79,16 @@ export interface UiLabelsProviderProps {
   readonly children: ReactNode;
 }
 
+/**
+ * Identity helper for authoring product `UiLabels` dictionaries with full type
+ * checking. When configuring L3 extension label groups, ensure the corresponding
+ * L3 subpath is imported in the project so TypeScript merges its
+ * `UiLabelsExtension` augmentation.
+ */
+export function createUiLabels<const T extends UiLabels>(labels: T): T {
+  return labels;
+}
+
 const EMPTY_UI_LABELS: UiLabels = {};
 
 const UiLabelsContext = createContext<UiLabels>(EMPTY_UI_LABELS);
