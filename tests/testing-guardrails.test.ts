@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -304,5 +304,14 @@ describe("@awaken/ui/testing — reduced motion & file line limits", () => {
         files: [{ path: "src/empty.ts", content: "" }],
       }),
     ).toEqual([]);
+  });
+
+  it("emits valid motion easing and millisecond durations in generated src/styles/family.css", () => {
+    const familyCss = readFileSync(join(process.cwd(), "src/styles/family.css"), "utf8");
+    expect(familyCss).not.toContain("undefined");
+    expect(familyCss).toContain("--aw-ease-detent: cubic-bezier(0.22, 1, 0.36, 1);");
+    expect(familyCss).toContain("--aw-dur-micro: 160ms;");
+    expect(familyCss).toContain("--aw-dur-panel: 240ms;");
+    expect(familyCss).toContain("--aw-dur-reveal: 500ms;");
   });
 });

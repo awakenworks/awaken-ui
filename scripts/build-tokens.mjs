@@ -214,7 +214,7 @@ export function renderFamilyCss({ FAMILY_PALETTES, FONT_STACKS, MOTION_TOKENS })
   const dD = FAMILY_PALETTES.data.dark;
   const fL = FAMILY_PALETTES.field.light;
   const fD = FAMILY_PALETTES.field.dark;
-  const [e1, e2, e3, e4] = MOTION_TOKENS.easeDetent;
+  const [e1, e2, e3, e4] = MOTION_TOKENS.easeDetentPoints;
   return `@layer awaken.tokens, awaken.base, awaken.components;
 
 /* Optional Awaken family foundation. Components still consume only --ui-*.
@@ -269,9 +269,9 @@ export function renderFamilyCss({ FAMILY_PALETTES, FONT_STACKS, MOTION_TOKENS })
   --aw-control-md: 34px;
   --aw-control-lg: 40px;
   --aw-ease-detent: cubic-bezier(${e1}, ${e2}, ${e3}, ${e4});
-  --aw-dur-micro: ${MOTION_TOKENS.durationMicroMs}ms;
-  --aw-dur-panel: ${MOTION_TOKENS.durationPanelMs}ms;
-  --aw-dur-reveal: ${MOTION_TOKENS.durationRevealMs}ms;
+  --aw-dur-micro: ${MOTION_TOKENS.durationMicro}ms;
+  --aw-dur-panel: ${MOTION_TOKENS.durationPanel}ms;
+  --aw-dur-reveal: ${MOTION_TOKENS.durationReveal}ms;
 
   --ui-color-canvas: var(--aw-canvas);
   --ui-color-surface: var(--aw-surface);
@@ -421,10 +421,10 @@ const familyDtcg = {
     Object.entries(FONT_STACKS).map(([k, v]) => [k, { $type: "fontFamily", $value: v }]),
   ),
   motion: {
-    easeDetent: { $type: "cubicBezier", $value: [...MOTION_TOKENS.easeDetent] },
-    durationMicro: { $type: "duration", $value: `${MOTION_TOKENS.durationMicroMs}ms` },
-    durationPanel: { $type: "duration", $value: `${MOTION_TOKENS.durationPanelMs}ms` },
-    durationReveal: { $type: "duration", $value: `${MOTION_TOKENS.durationRevealMs}ms` },
+    easeDetent: { $type: "cubicBezier", $value: [...MOTION_TOKENS.easeDetentPoints] },
+    durationMicro: { $type: "duration", $value: `${MOTION_TOKENS.durationMicro}ms` },
+    durationPanel: { $type: "duration", $value: `${MOTION_TOKENS.durationPanel}ms` },
+    durationReveal: { $type: "duration", $value: `${MOTION_TOKENS.durationReveal}ms` },
   },
 };
 assertValidDtcgGroup(familyDtcg);

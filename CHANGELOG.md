@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.36.1
+
+- **Fix `family.css` & `family.tokens.json` motion token serialization** (`scripts/build-tokens.mjs`, `src/styles/family.css`, `tests/testing-guardrails.test.ts`):
+  - Read `MOTION_TOKENS.easeDetentPoints` and `durationMicro`/`durationPanel`/`durationReveal` (instead of string `easeDetent` and nonexistent `*Ms` fields) so `--aw-ease-detent` and `--aw-dur-*` emit valid CSS `cubic-bezier(0.22, 1, 0.36, 1)` and `160ms`/`240ms`/`500ms` values, guarded by a regression test.
+
 ## 0.36.0
 
 - **Cross-suite spatial header & nested product domains (`@awaken/ui/suite`, `@awaken/ui/styles/suite.css`)** (`src/suite/suite-header-bar.tsx`, `src/suite/suite-switcher.tsx`, `src/styles/suite.css`, `src/styles/components-suite.css`):

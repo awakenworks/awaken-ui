@@ -51,10 +51,10 @@
   --aw-control-sm: 28px;
   --aw-control-md: 34px;
   --aw-control-lg: 40px;
-  --aw-ease-detent: cubic-bezier(c, u, b, i);
-  --aw-dur-micro: undefinedms;
-  --aw-dur-panel: undefinedms;
-  --aw-dur-reveal: undefinedms;
+  --aw-ease-detent: cubic-bezier(0.22, 1, 0.36, 1);
+  --aw-dur-micro: 160ms;
+  --aw-dur-panel: 240ms;
+  --aw-dur-reveal: 500ms;
 
   --ui-color-canvas: var(--aw-canvas);
   --ui-color-surface: var(--aw-surface);
