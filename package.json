@@ -1,6 +1,6 @@
 {
   "name": "@awaken/ui",
-  "version": "0.35.1",
+  "version": "0.36.0",
   "description": "Shared, product-neutral React UI primitives for Awaken products.",
   "license": "MIT",
   "type": "module",
@@ -63,6 +63,7 @@
     "./styles/ai.css": "./dist/styles/ai.css",
     "./styles/chat.css": "./dist/styles/chat.css",
     "./styles/glassbox.css": "./dist/styles/glassbox.css",
+    "./styles/suite.css": "./dist/styles/suite.css",
     "./styles/workbench.css": "./dist/styles/workbench.css",
     "./styles/diff.css": "./dist/styles/diff.css",
     "./styles/motion.css": "./dist/styles/motion.css",

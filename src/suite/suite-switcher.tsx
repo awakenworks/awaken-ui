@@ -17,6 +17,8 @@ export interface SuiteSwitcherProduct {
   readonly onSelect?: () => void;
   readonly icon?: ReactNode;
   readonly isCurrent?: boolean;
+  /** Optional product-owned domain sub-destinations (e.g. Workforce Projects vs Business Data & Actions). */
+  readonly subItems?: readonly SuiteSwitcherDestination[] | undefined;
 }
 
 export interface SuiteSwitcherDestination {
@@ -143,7 +145,16 @@ export function SuiteSwitcher({
         <div className="ui-suite-switcher">
           <div className="ui-suite-switcher__current-label">{currentLabel}</div>
           <div className="ui-suite-switcher__products">
-            {products.map((product) => renderActionItem(product))}
+            {products.map((product) => (
+              <div className="ui-suite-switcher__product-group" key={product.id}>
+                {renderActionItem(product)}
+                {product.subItems && product.subItems.length > 0 ? (
+                  <div className="ui-suite-switcher__subitems">
+                    {product.subItems.map((sub) => renderActionItem(sub))}
+                  </div>
+                ) : null}
+              </div>
+            ))}
           </div>
           {destinations.length > 0 ? <div className="ui-suite-switcher__destinations">
             {destinations.map((destination) => renderActionItem(destination))}

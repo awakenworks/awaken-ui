@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { SuiteHeaderBar } from "./suite-header-bar.js";
 import { SuiteSwitcher } from "./suite-switcher.js";
 
 describe("SuiteSwitcher", () => {
-  it("renders one current product and consumer-authorized product and Cloud destinations", async () => {
+  it("renders one current product, nested product subItems, and consumer-authorized destinations", async () => {
     // Causal contract: caller projection -> exact menu rows; a current product
     // has no navigation authority, while every supplied target keeps its exact
     // server-owned href. Omitted destinations cannot appear by inference.
@@ -16,7 +17,15 @@ describe("SuiteSwitcher", () => {
       ]}
       products={[
         { id: "agents", label: "Awaken Agents", description: "Agent Workspace", isCurrent: true },
-        { id: "flow", label: "Awaken Workforce", description: "Workforce", href: "https://cloud.test/entry?product=flow" },
+        {
+          id: "flow",
+          label: "Awaken Workforce",
+          description: "Workforce",
+          href: "https://cloud.test/entry?product=flow",
+          subItems: [
+            { id: "flow-objects", label: "Business Data & Actions", href: "https://cloud.test/entry?product=flow&destination=objects" },
+          ],
+        },
       ]}
       trigger={<button type="button">Awaken Agents</button>}
     />);
@@ -27,8 +36,27 @@ describe("SuiteSwitcher", () => {
     expect(current).toHaveAttribute("aria-disabled", "true");
     expect(current).not.toHaveAttribute("href");
     expect(screen.getByRole("menuitem", { name: /Awaken Workforce/ })).toHaveAttribute("href", "https://cloud.test/entry?product=flow");
+    expect(screen.getByRole("menuitem", { name: "Business Data & Actions" })).toHaveAttribute("href", "https://cloud.test/entry?product=flow&destination=objects");
     expect(screen.getByRole("menuitem", { name: "Usage & Billing" })).toHaveAttribute("href", "https://cloud.test/usage-billing");
     expect(screen.queryByText("Cloud settings")).not.toBeInTheDocument();
+  });
+
+  it("renders SuiteHeaderBar 4-segment layout with sticky header and surface attribute", () => {
+    render(
+      <SuiteHeaderBar
+        surface="admin"
+        switcher={<button type="button">Switch</button>}
+        brand={<a href="/home">Awaken Cloud</a>}
+        context={<span>Acme Corp</span>}
+        actions={<button type="button">Account</button>}
+      />,
+    );
+    const header = screen.getByRole("banner");
+    expect(header).toHaveClass("ui-suite-header");
+    expect(header).toHaveAttribute("data-sticky", "true");
+    expect(header).toHaveAttribute("data-surface", "admin");
+    expect(screen.getByText("Acme Corp")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Account" })).toBeVisible();
   });
 
   it("inherits keyboard navigation and closes after selecting a destination", async () => {

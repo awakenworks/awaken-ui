@@ -18,6 +18,11 @@ export {
   type PersonalRuleMode,
 } from "./personal-rule-card.js";
 export {
+  SuiteHeaderBar,
+  type SuiteHeaderBarProps,
+  type SuiteHeaderSurface,
+} from "./suite-header-bar.js";
+export {
   SuiteSwitcher,
   type SuiteSwitcherDestination,
   type SuiteSwitcherLinkProps,

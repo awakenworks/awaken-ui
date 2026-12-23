@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.36.0
+
+- **Cross-suite spatial header & nested product domains (`@awaken/ui/suite`, `@awaken/ui/styles/suite.css`)** (`src/suite/suite-header-bar.tsx`, `src/suite/suite-switcher.tsx`, `src/styles/suite.css`, `src/styles/components-suite.css`):
+  - Add L4 `SuiteHeaderBar` providing a unified 4-segment spatial coordinate header (`switcher`, `brand`, `context`, `actions`) with `--ui-z-header` sticky stacking and `surface` (`"hub" | "admin" | "ops" | "product"`) anchoring.
+  - Extend `SuiteSwitcherProduct` with optional nested `subItems` so products like Workforce can present sub-domains (e.g. Business Data & Actions) directly under their owning product without masquerading as a separate product.
+  - Export dedicated `@awaken/ui/styles/suite.css` layered stylesheet for narrow-CSS consumers.
+
 ## 0.35.1
 
 - **`DataGrid` accessible table naming** (`src/core/data/grid.tsx`):
