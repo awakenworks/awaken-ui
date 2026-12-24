@@ -9,6 +9,7 @@ import {
   type Ref,
 } from "react";
 import { cx } from "../../internal/cx.js";
+import { readStoredNumber, writeStoredNumber } from "../../internal/storage.js";
 
 export interface ResizableSplitPaneProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   readonly start: ReactNode;
@@ -18,6 +19,8 @@ export interface ResizableSplitPaneProps extends Omit<HTMLAttributes<HTMLDivElem
   readonly ratio?: number | undefined;
   /** Initial start pane percentage when uncontrolled (default `50`). */
   readonly defaultRatio?: number | undefined;
+  /** Optional `localStorage` key for persisting uncontrolled split ratio across sessions. */
+  readonly storageKey?: string | undefined;
   readonly onRatioChange?: ((ratio: number) => void) | undefined;
   readonly minRatio?: number | undefined;
   readonly maxRatio?: number | undefined;
@@ -51,6 +54,7 @@ export function ResizableSplitPane({
   orientation = "horizontal",
   ratio: controlledRatio,
   defaultRatio = 50,
+  storageKey,
   onRatioChange,
   minRatio = 20,
   maxRatio = 80,
@@ -60,9 +64,10 @@ export function ResizableSplitPane({
   ref,
   ...props
 }: ResizableSplitPaneProps) {
-  const [uncontrolledRatio, setUncontrolledRatio] = useState(() =>
-    clamp(defaultRatio, minRatio, maxRatio),
-  );
+  const [uncontrolledRatio, setUncontrolledRatio] = useState(() => {
+    const saved = readStoredNumber(storageKey);
+    return clamp(saved ?? defaultRatio, minRatio, maxRatio);
+  });
   const [dragging, setDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -71,10 +76,13 @@ export function ResizableSplitPane({
   const commitRatio = useCallback(
     (next: number) => {
       const clamped = clamp(next, minRatio, maxRatio);
-      if (controlledRatio === undefined) setUncontrolledRatio(clamped);
+      if (controlledRatio === undefined) {
+        setUncontrolledRatio(clamped);
+        writeStoredNumber(storageKey, clamped);
+      }
       onRatioChange?.(clamped);
     },
-    [controlledRatio, maxRatio, minRatio, onRatioChange],
+    [controlledRatio, maxRatio, minRatio, onRatioChange, storageKey],
   );
 
   const setContainerRef = useCallback(

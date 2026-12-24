@@ -10,6 +10,29 @@
   pointer-events: none;
 }
 
+.ui-toast-region[data-placement="bottom-start"] {
+  inset-inline-start: var(--ui-space-4);
+  inset-inline-end: auto;
+}
+
+.ui-toast-region[data-placement="top-end"] {
+  inset-block-start: var(--ui-space-4);
+  inset-block-end: auto;
+}
+
+.ui-toast-region[data-placement="top-start"] {
+  inset-inline-start: var(--ui-space-4);
+  inset-inline-end: auto;
+  inset-block-start: var(--ui-space-4);
+  inset-block-end: auto;
+}
+
+.ui-toast__count {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
 .ui-toast {
   display: flex;
   align-items: start;

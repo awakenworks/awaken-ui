@@ -19,6 +19,7 @@ export {
   UiLabelsProvider,
   createUiLabels,
   useUiLabels,
+  type AppearanceUiLabels,
   type BulkActionBarUiLabels,
   type CommandPaletteUiLabels,
   type DataGridUiLabels,
@@ -103,6 +104,7 @@ export {
   type MenuAlign,
   type MenuSide,
 } from "./overlays/menu.js";
+export { AppearanceMenuGroup, useUiAppearance, type AppearanceMenuGroupProps, type AppearanceMenuLabels, type UiDensityPreference, type UiThemePreference, type UseUiAppearanceOptions, type UseUiAppearanceResult } from "./overlays/appearance-menu.js";
 export {
   CommandPalette,
   defaultFilterCommandPaletteItems,
@@ -297,15 +299,7 @@ export {
   type RedactionOptions,
 } from "../pure/redact-sensitive.js";
 
-export {
-  ToastProvider,
-  useToast,
-  type ToastApi,
-  type ToastAction,
-  type ToastProviderProps,
-  type ToastRequest,
-  type ToastTone,
-} from "./feedback/toast.js";
+export { ToastProvider, useToast, type ToastApi, type ToastAction, type ToastPlacement, type ToastProviderProps, type ToastRequest, type ToastTone } from "./feedback/toast.js";
 export {
   EmptyState,
   ErrorState,

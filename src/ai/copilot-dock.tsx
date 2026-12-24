@@ -107,6 +107,7 @@ export type CopilotDockProps = {
   readonly onFocusModeChange?: (focusMode: boolean) => void;
   readonly classes?: DrawerClasses;
   readonly className?: string;
+  readonly closeButtonTestId?: string | undefined;
   readonly labels?: CopilotDockLabels;
 };
 
@@ -143,6 +144,7 @@ export function CopilotDock({
   onFocusModeChange,
   classes,
   className,
+  closeButtonTestId,
   labels,
 }: CopilotDockProps) {
   const uiLabels = useUiLabels();
@@ -264,6 +266,7 @@ export function CopilotDock({
         headerActions={combinedHeaderActions}
         footer={footer}
         closeLabel={closeLabel}
+        closeButtonTestId={closeButtonTestId}
         side="end"
         size={size}
         keepMounted={keepMounted}

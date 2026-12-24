@@ -127,6 +127,15 @@ export const enUSUiLabels: UiLabels = Object.freeze({
     close: "Close command palette",
     resultsLabel: "Matching results",
   }),
+  appearance: Object.freeze({
+    themeLabel: "Appearance",
+    themeLight: "Light",
+    themeDark: "Dark",
+    themeSystem: "System",
+    densityLabel: "Density",
+    densityComfortable: "Comfortable",
+    densityCompact: "Compact",
+  }),
   aiAssist: Object.freeze({
     generate: "Generate with AI",
     optimize: "Optimize with AI",

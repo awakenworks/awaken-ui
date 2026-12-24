@@ -207,6 +207,18 @@
   outline-offset: -2px;
 }
 
+.ui-data-grid__sort-indicator {
+  font-size: 0.72em;
+  opacity: 0.42;
+  transition: opacity var(--ui-duration-micro, 160ms) ease;
+}
+
+.ui-data-grid__sort-indicator[data-active="true"],
+.ui-data-grid__sort:hover .ui-data-grid__sort-indicator,
+.ui-data-grid__sort:focus-visible .ui-data-grid__sort-indicator {
+  opacity: 1;
+}
+
 .ui-chip__remove {
   display: inline-flex;
   align-items: center;

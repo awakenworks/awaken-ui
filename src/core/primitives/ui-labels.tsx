@@ -96,6 +96,16 @@ export interface CommandPaletteUiLabels {
   readonly resultsLabel?: string | undefined;
 }
 
+export interface AppearanceUiLabels {
+  readonly themeLabel?: string | undefined;
+  readonly themeLight?: string | undefined;
+  readonly themeDark?: string | undefined;
+  readonly themeSystem?: string | undefined;
+  readonly densityLabel?: string | undefined;
+  readonly densityComfortable?: string | undefined;
+  readonly densityCompact?: string | undefined;
+}
+
 /**
  * Optional global default UI labels shared across `@awaken/ui` primitives.
  * Every component resolves copy in priority order:
@@ -135,6 +145,7 @@ export interface UiLabels extends UiLabelsExtension {
   readonly deadlineMeter?: DeadlineMeterUiLabels | undefined;
   readonly problemNotice?: ProblemNoticeUiLabels | undefined;
   readonly commandPalette?: CommandPaletteUiLabels | undefined;
+  readonly appearance?: AppearanceUiLabels | undefined;
 }
 
 export interface UiLabelsProviderProps {

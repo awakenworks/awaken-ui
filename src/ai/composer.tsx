@@ -78,6 +78,12 @@ export function isComposerSubmitShortcut(
     : !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey;
 }
 
+export type ChatComposerTestIds = Readonly<{
+  readonly input?: string | undefined;
+  readonly send?: string | undefined;
+  readonly stop?: string | undefined;
+}>;
+
 export type ChatComposerProps = {
   readonly value: string;
   readonly onChange: (value: string) => void;
@@ -111,6 +117,7 @@ export type ChatComposerProps = {
   readonly attachmentLabels?: AttachmentTrayLabels | undefined;
   readonly voiceLabels?: VoiceInputControlLabels | undefined;
   readonly className?: string;
+  readonly testIds?: ChatComposerTestIds | undefined;
   readonly classes?: {
     readonly inputWrapper?: string;
     readonly input?: string;
@@ -156,6 +163,7 @@ export function ChatComposer({
   attachmentLabels,
   voiceLabels,
   className,
+  testIds,
   classes,
 }: ChatComposerProps) {
   const uiLabels = useUiLabels();
@@ -293,6 +301,7 @@ export function ChatComposer({
       <div className={cx("ui-chat-composer__input-wrap", classes?.inputWrapper)}>
         <textarea
           ref={ref}
+          data-testid={testIds?.input}
           className={cx("ui-chat-composer__input", classes?.input)}
           rows={1}
           value={value}
@@ -343,11 +352,11 @@ export function ChatComposer({
         </div>
         <div className={cx("ui-chat-composer__actions", classes?.actions)}>
           {onStop && stopLabel ? (
-            <button className={classes?.stop} type="button" disabled={!busy} onClick={onStop} aria-label={stopLabel} title={stopLabel}>
+            <button data-testid={testIds?.stop} className={classes?.stop} type="button" disabled={!busy} onClick={onStop} aria-label={stopLabel} title={stopLabel}>
               {stopIcon ?? <Square />}
             </button>
           ) : null}
-          <button className={classes?.send} type="submit" disabled={!canSubmit} aria-label={sendLabel} title={sendLabel}>
+          <button data-testid={testIds?.send} className={classes?.send} type="submit" disabled={!canSubmit} aria-label={sendLabel} title={sendLabel}>
             {sendIcon ?? <ArrowUp />}
           </button>
         </div>

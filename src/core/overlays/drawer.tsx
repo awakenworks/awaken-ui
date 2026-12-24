@@ -43,6 +43,7 @@ export interface DrawerProps
   readonly side?: DrawerSide;
   readonly size?: DrawerSize;
   readonly closeLabel?: string | undefined;
+  readonly closeButtonTestId?: string | undefined;
   readonly closeOnOutsidePress?: boolean;
   readonly titleId?: string;
   readonly closeIcon?: ReactNode;
@@ -76,6 +77,7 @@ export function Drawer({
   className,
   classes,
   closeLabel,
+  closeButtonTestId,
   closeIcon,
   closeOnOutsidePress = true,
   description,
@@ -173,6 +175,7 @@ export function Drawer({
               <Button
                 aria-label={resolvedCloseLabel}
                 className={classes?.closeButton}
+                data-testid={closeButtonTestId}
                 onClick={() => onOpenChange(false)}
                 size="sm"
                 type="button"
@@ -238,6 +241,7 @@ export function Drawer({
                 {headerActions}
                 <HeadlessDialog.Close
                   aria-label={resolvedCloseLabel}
+                  data-testid={closeButtonTestId}
                   render={<Button className={classes?.closeButton} variant="icon" size="sm" />}
                 >
                   {closeIcon ?? <X />}

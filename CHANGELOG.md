@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.39.0
+
+- **Workbench state persistence (`storageKey`) & DataGrid sort affordance** (`src/internal/storage.ts`, `src/core/layout/resizable-split-pane.tsx`, `src/core/data/grid.tsx`, `src/styles/components-core.css`):
+  - Add fail-safe `localStorage` persistence via `ResizableSplitPane.storageKey` and `DataGrid.columnVisibilityStorageKey`.
+  - Add subtle idle sort affordance indicator (`⇅`) on sortable `DataGrid` columns so sortable headers are immediately discoverable.
+- **Toast deduplication, cap & corner placement (`ToastProvider`)** (`src/core/feedback/toast.tsx`, `src/styles/components-feedback-identity.css`):
+  - Add `dedupeKey` (in-place coalescing with `(×N)` repeat counter and timer reset) and `testId` on `ToastRequest`, plus `maxVisible` (default `5`) and `placement` (`"bottom-end" | "bottom-start" | "top-end" | "top-start"`) on `ToastProvider`.
+- **`ChatComposer` test hook passthrough (`testIds`)** (`src/ai/composer.tsx`, `src/ai/index.ts`):
+  - Add optional `testIds?: { input?, send?, stop? }` on `ChatComposer` so products can adopt the shared composer without breaking existing E2E selectors.
+- **Built-in `AppearanceMenuGroup` & `useUiAppearance`** (`src/core/overlays/appearance-menu.tsx`, `src/core/primitives/ui-labels.tsx`, `src/i18n/zh-cn.ts`, `src/i18n/en-us.ts`):
+  - Export drop-in Light/Dark/System theme and Comfortable/Compact density `DropdownMenu` radio controls plus `useUiAppearance` persistence hook, localized via `UiLabels.appearance` and both `zhCNUiLabels`/`enUSUiLabels` presets.
+
 ## 0.38.0
 
 - **Neutral categorical visualization tokens (`--ui-viz-1..8`, `--ui-viz-*-soft`) & `useResolvedCssTokens`** (`tokens/contract.tokens.json`, `src/styles/contract.css`, `src/headless/use-resolved-css-tokens.ts`):

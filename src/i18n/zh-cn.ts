@@ -130,6 +130,15 @@ export const zhCNUiLabels: UiLabels = Object.freeze({
     close: "关闭命令面板",
     resultsLabel: "匹配结果",
   }),
+  appearance: Object.freeze({
+    themeLabel: "外观主题",
+    themeLight: "浅色模式",
+    themeDark: "深色模式",
+    themeSystem: "跟随系统",
+    densityLabel: "界面密度",
+    densityComfortable: "标准舒适",
+    densityCompact: "紧凑高密度",
+  }),
   aiAssist: Object.freeze({
     generate: "AI 生成",
     optimize: "AI 优化",

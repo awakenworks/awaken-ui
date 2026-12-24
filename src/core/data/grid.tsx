@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "../../internal/cx.js";
+import { readStoredStringSet, writeStoredStringSet } from "../../internal/storage.js";
 import {
   computeVirtualWindow,
   toggleAllSelectionKeys,
@@ -85,6 +86,8 @@ export interface DataGridProps<Row> {
   readonly defaultDir?: "asc" | "desc" | undefined;
   /** Enable uncontrolled column-visibility toggle menu when `hiddenColumns` is not controlled. */
   readonly columnVisibility?: boolean | undefined;
+  /** Optional `localStorage` key for persisting uncontrolled hidden columns. */
+  readonly columnVisibilityStorageKey?: string | undefined;
   /** Optional per-row HTML attributes (`data-testid`, `className`, `aria-selected`, etc.) merged onto `<tr>`. */
   readonly getRowProps?: ((row: Row, index: number) => DataGridRowProps | undefined) | undefined;
   /** Optional className applied to the root `.ui-data-grid` container. */
@@ -156,6 +159,7 @@ export function DataGrid<Row>({
   defaultSort = "",
   defaultDir = "asc",
   columnVisibility = false,
+  columnVisibilityStorageKey,
   getRowProps,
   className,
   "data-testid": testId,
@@ -187,7 +191,10 @@ export function DataGrid<Row>({
   const [internalSort, setInternalSort] = useState(defaultSort);
   const [internalDir, setInternalDir] = useState<"asc" | "desc">(defaultDir);
   const [internalPage, setInternalPage] = useState(1);
-  const [internalHidden, setInternalHidden] = useState<ReadonlySet<string>>(() => new Set());
+  const [internalHidden, setInternalHidden] = useState<ReadonlySet<string>>(
+    () => readStoredStringSet(columnVisibilityStorageKey) ?? new Set(),
+  );
+  const handleInternalHiddenChange = (next: Set<string>) => { setInternalHidden(next); writeStoredStringSet(columnVisibilityStorageKey, next); };
 
   const state: DataGridState = controlledState ?? {
     q: internalQ,
@@ -204,7 +211,7 @@ export function DataGrid<Row>({
   };
 
   const hiddenColumns = controlledHidden ?? (columnVisibility ? internalHidden : undefined);
-  const onHiddenColumnsChange = controlledOnHiddenChange ?? (columnVisibility ? setInternalHidden : undefined);
+  const onHiddenColumnsChange = controlledOnHiddenChange ?? (columnVisibility ? handleInternalHiddenChange : undefined);
 
   const dgLabels = uiLabels.dataGrid;
   const searchPlaceholder = labels?.searchPlaceholder ?? dgLabels?.searchPlaceholder ?? uiLabels.search ?? "Search...";
@@ -381,11 +388,9 @@ export function DataGrid<Row>({
                         onClick={() => state.setSort(column.key)}
                       >
                         <span>{column.header}</span>
-                        {isSorted ? (
-                          <span aria-hidden="true" className={classes?.muted}>
-                            {state.dir === "asc" ? "▲" : "▼"}
-                          </span>
-                        ) : null}
+                        <span aria-hidden="true" className={cx("ui-data-grid__sort-indicator", classes?.muted)} data-active={isSorted ? "true" : "false"}>
+                          {isSorted ? (state.dir === "asc" ? "▲" : "▼") : "⇅"}
+                        </span>
                       </button>
                     ) : (
                       column.header

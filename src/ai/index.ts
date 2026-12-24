@@ -18,6 +18,7 @@ export {
   useAutoGrowingComposer,
   type ChatComposerProps,
   type ChatComposerSendMode,
+  type ChatComposerTestIds,
 } from "./composer.js";
 export {
   ChatMessageList,
