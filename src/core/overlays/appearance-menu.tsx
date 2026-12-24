@@ -97,11 +97,18 @@ export function AppearanceMenuGroup({
   );
 }
 
+export interface UiThemeAttrMap {
+  readonly light?: string | undefined;
+  readonly dark?: string | undefined;
+}
+
 export interface UseUiAppearanceOptions {
   readonly defaultTheme?: UiThemePreference | undefined;
   readonly defaultDensity?: UiDensityPreference | undefined;
   readonly themeStorageKey?: string | undefined;
   readonly densityStorageKey?: string | undefined;
+  /** Optional custom `data-theme` attribute values (e.g. `{ light: "daylight" }`) matching `createBrandThemeCss`. */
+  readonly themeAttrMap?: UiThemeAttrMap | undefined;
 }
 
 export interface UseUiAppearanceResult {
@@ -127,7 +134,10 @@ export function useUiAppearance(options: UseUiAppearanceOptions = {}): UseUiAppe
     defaultDensity = "comfortable",
     themeStorageKey,
     densityStorageKey,
+    themeAttrMap,
   } = options;
+  const lightAttr = themeAttrMap?.light;
+  const darkAttr = themeAttrMap?.dark;
 
   const [theme, setThemeState] = useState<UiThemePreference>(() => {
     const saved = readStoredString(themeStorageKey);
@@ -154,7 +164,9 @@ export function useUiAppearance(options: UseUiAppearanceOptions = {}): UseUiAppe
     if (typeof document === "undefined") return;
     const root = document.documentElement;
     if (resolvedTheme === "dark") {
-      root.dataset.theme = "dark";
+      root.dataset.theme = darkAttr ?? "dark";
+    } else if (lightAttr) {
+      root.dataset.theme = lightAttr;
     } else if (theme === "light") {
       root.dataset.theme = "light";
     } else {
@@ -165,7 +177,7 @@ export function useUiAppearance(options: UseUiAppearanceOptions = {}): UseUiAppe
     } else {
       delete root.dataset.density;
     }
-  }, [density, resolvedTheme, theme]);
+  }, [darkAttr, density, lightAttr, resolvedTheme, theme]);
 
   const setTheme = useCallback(
     (next: UiThemePreference) => {

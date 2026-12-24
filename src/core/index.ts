@@ -104,7 +104,7 @@ export {
   type MenuAlign,
   type MenuSide,
 } from "./overlays/menu.js";
-export { AppearanceMenuGroup, useUiAppearance, type AppearanceMenuGroupProps, type AppearanceMenuLabels, type UiDensityPreference, type UiThemePreference, type UseUiAppearanceOptions, type UseUiAppearanceResult } from "./overlays/appearance-menu.js";
+export { AppearanceMenuGroup, useUiAppearance, type AppearanceMenuGroupProps, type AppearanceMenuLabels, type UiDensityPreference, type UiThemeAttrMap, type UiThemePreference, type UseUiAppearanceOptions, type UseUiAppearanceResult } from "./overlays/appearance-menu.js";
 export {
   CommandPalette,
   defaultFilterCommandPaletteItems,

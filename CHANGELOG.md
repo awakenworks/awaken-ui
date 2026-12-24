@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.40.0
+
+- **Cross-file `color-scheme` aggregation in `awaken-ui-doctor`** (`scripts/doctor.mjs`):
+  - Aggregate `[data-theme="<custom>"]` blocks across all scanned CSS files so component override blocks (e.g. `[data-theme="daylight"] .card { ... }`) no longer emit false-positive `custom-theme-missing-color-scheme` warnings once the root theme block declares `color-scheme: light` or `color-scheme: dark`.
+- **Custom theme attribute mapping in `useUiAppearance`** (`src/core/overlays/appearance-menu.tsx`, `src/core/index.ts`):
+  - Add optional `themeAttrMap?: { light?: string; dark?: string }` (`UiThemeAttrMap`) so products using domain theme names like `daylight` stay aligned with `createBrandThemeCss({ light: { themeAttr: "daylight" } })`.
+- **`ChatComposer` `trailingActions` slot** (`src/ai/composer.tsx`):
+  - Add optional `trailingActions?: ReactNode` rendered inside `.ui-chat-composer__actions` before the stop/send buttons for custom voice or quick-action controls.
+- **Resolved contrast palettes from `createBrandThemeCss`** (`src/brand/theme-bridge.ts`, `src/brand/tokens.ts`):
+  - Expose `resolvedPalettes` (`BrandResolvedPalette`) on `BrandThemeBridgeResult` so consumers can feed auto-computed `onAccent` palettes directly into `@awaken/ui/testing` `buildPaletteContrastPairs`.
+
 ## 0.39.0
 
 - **Workbench state persistence (`storageKey`) & DataGrid sort affordance** (`src/internal/storage.ts`, `src/core/layout/resizable-split-pane.tsx`, `src/core/data/grid.tsx`, `src/styles/components-core.css`):

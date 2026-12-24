@@ -5,6 +5,7 @@ export { MOTION_TOKENS };
 export type { MotionTimingConstants as MotionTokenSet };
 export {
   createBrandThemeCss,
+  type BrandResolvedPalette,
   type BrandThemeBridgeOptions,
   type BrandThemeBridgeResult,
   type BrandThemeContrastIssue,

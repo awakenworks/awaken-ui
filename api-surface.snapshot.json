@@ -554,6 +554,7 @@
     "UiLabelsExtension:type",
     "UiLabelsProvider:value",
     "UiLabelsProviderProps:type",
+    "UiThemeAttrMap:type",
     "UiThemePreference:type",
     "UiTone:type",
     "UpdateTaskInput:type",
@@ -764,6 +765,7 @@
     "useAppearance:value"
   ],
   "./brand/tokens": [
+    "BrandResolvedPalette:type",
     "BrandThemeBridgeOptions:type",
     "BrandThemeBridgeResult:type",
     "BrandThemeContrastIssue:type",
@@ -1127,6 +1129,7 @@
     "UiLabelsExtension:type",
     "UiLabelsProvider:value",
     "UiLabelsProviderProps:type",
+    "UiThemeAttrMap:type",
     "UiThemePreference:type",
     "UiTone:type",
     "useCommandPalette:value",

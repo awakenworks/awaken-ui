@@ -56,11 +56,21 @@ export interface BrandThemeBridgeOptions {
 
 export type BrandThemeContrastIssue = ContrastIssue;
 
+export interface BrandResolvedPalette {
+  readonly text: string;
+  readonly muted: string;
+  readonly surface: string;
+  readonly accent: string;
+  readonly onAccent: string;
+}
+
 export interface BrandThemeBridgeResult {
   /** Deterministic layered CSS ready to write to a stylesheet or serve virtually. */
   readonly css: string;
   /** Emitted CSS custom property map per scheme (`light` / `dark`). */
   readonly tokensByScheme: Readonly<Partial<Record<"light" | "dark", Readonly<Record<string, string>>>>>;
+  /** Resolved concrete palette per scheme, compatible with `@awaken/ui/testing` `buildPaletteContrastPairs`. */
+  readonly resolvedPalettes: Readonly<Partial<Record<"light" | "dark", BrandResolvedPalette>>>;
   /** All WCAG AA contrast failures across the provided schemes. */
   readonly contrastIssues: readonly BrandThemeContrastIssue[];
   /** `true` when zero WCAG contrast failures exist. */
@@ -200,6 +210,7 @@ export function createBrandThemeCss(options: BrandThemeBridgeOptions): BrandThem
   const layered = options.layered ?? true;
   const brandEscaped = options.brand.trim().replaceAll('"', '\\"');
   const tokensByScheme: Partial<Record<"light" | "dark", Readonly<Record<string, string>>>> = {};
+  const resolvedPalettes: Partial<Record<"light" | "dark", BrandResolvedPalette>> = {};
   const allPairs: ContrastPair[] = [];
   const blocks: string[] = [];
 
@@ -211,6 +222,13 @@ export function createBrandThemeCss(options: BrandThemeBridgeOptions): BrandThem
       ? input.selector
       : built.selector.replace('[data-brand=""]', `[data-brand="${brandEscaped}"]`);
     tokensByScheme[scheme] = Object.freeze({ ...built.tokens });
+    resolvedPalettes[scheme] = Object.freeze({
+      text: built.tokens["--ui-color-text"]!,
+      muted: built.tokens["--ui-color-text-muted"]!,
+      surface: built.tokens["--ui-color-surface"]!,
+      accent: built.tokens["--ui-color-accent"]!,
+      onAccent: built.tokens["--ui-color-on-accent"]!,
+    });
     allPairs.push(...built.pairs);
     const lines = [
       `  color-scheme: ${scheme};`,
@@ -238,6 +256,7 @@ export function createBrandThemeCss(options: BrandThemeBridgeOptions): BrandThem
   return {
     css,
     tokensByScheme,
+    resolvedPalettes,
     contrastIssues,
     ok: contrastIssues.length === 0,
   };

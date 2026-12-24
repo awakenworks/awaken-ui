@@ -98,6 +98,8 @@ export type ChatComposerProps = {
   readonly stopLabel?: string;
   readonly hint?: ReactNode;
   readonly leadingActions?: ReactNode;
+  /** Optional custom trailing controls rendered inside the action cluster before stop/send buttons (e.g. product-specific voice input). */
+  readonly trailingActions?: ReactNode;
   readonly sendIcon?: ReactNode;
   readonly stopIcon?: ReactNode;
   readonly attachments?: readonly ChatAttachmentItem[] | undefined;
@@ -144,6 +146,7 @@ export function ChatComposer({
   stopLabel,
   hint,
   leadingActions,
+  trailingActions,
   sendIcon,
   stopIcon,
   attachments,
@@ -351,6 +354,7 @@ export function ChatComposer({
           {hint === undefined ? null : <div className={cx("ui-chat-composer__hint", classes?.hint)}>{hint}</div>}
         </div>
         <div className={cx("ui-chat-composer__actions", classes?.actions)}>
+          {trailingActions}
           {onStop && stopLabel ? (
             <button data-testid={testIds?.stop} className={classes?.stop} type="button" disabled={!busy} onClick={onStop} aria-label={stopLabel} title={stopLabel}>
               {stopIcon ?? <Square />}

@@ -120,18 +120,31 @@ function analyzeTokenBridges(sourceFiles, cssFiles, markupFiles) {
       });
     }
 
+    const customThemes = new Map();
     for (const { file, content } of cssFiles) {
       for (const match of content.matchAll(CUSTOM_DATA_THEME_BLOCK_RE)) {
-        const themeName = (match[1] ?? "").trim().toLowerCase();
+        const rawName = (match[1] ?? "").trim();
+        const themeName = rawName.toLowerCase();
         const blockBody = match[2] ?? "";
-        if (themeName === "light" || themeName === "dark" || themeName === "system") continue;
-        if (!/\bcolor-scheme\s*:\s*(?:light|dark)\b/i.test(blockBody)) {
-          warnings.push({
-            code: "custom-theme-missing-color-scheme",
-            file,
-            message: `[data-theme="${match[1]}"] is used alongside family.css without an explicit \`color-scheme: light\` or \`color-scheme: dark\`. CSS \`light-dark()\` values in family.css will ignore custom theme names until \`color-scheme\` is declared.`,
-          });
+        if (!themeName || themeName === "light" || themeName === "dark" || themeName === "system") continue;
+        const entry = customThemes.get(themeName) ?? {
+          displayName: rawName,
+          firstFile: file,
+          hasColorScheme: false,
+        };
+        if (/\bcolor-scheme\s*:\s*(?:light|dark)\b/i.test(blockBody)) {
+          entry.hasColorScheme = true;
         }
+        customThemes.set(themeName, entry);
+      }
+    }
+    for (const entry of customThemes.values()) {
+      if (!entry.hasColorScheme) {
+        warnings.push({
+          code: "custom-theme-missing-color-scheme",
+          file: entry.firstFile,
+          message: `[data-theme="${entry.displayName}"] is used alongside family.css without an explicit \`color-scheme: light\` or \`color-scheme: dark\`. CSS \`light-dark()\` values in family.css will ignore custom theme names until \`color-scheme\` is declared.`,
+        });
       }
     }
   }
