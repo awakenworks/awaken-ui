@@ -174,17 +174,22 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
   const { buckets, orderedItems } = useMemo(() => groupFilteredItems(filteredItems), [filteredItems]);
   const [activeIndex, setActiveIndex] = useState<number>(() => findFirstEnabledIndex(orderedItems));
 
+  const orderedItemsRef = useRef(orderedItems);
+  orderedItemsRef.current = orderedItems;
+  const isControlledRef = useRef(isControlled);
+  isControlledRef.current = isControlled;
+
   useEffect(() => {
     if (!open) return;
-    if (!isControlled) setUncontrolledQuery("");
-    setActiveIndex(findFirstEnabledIndex(orderedItems));
+    if (!isControlledRef.current) setUncontrolledQuery("");
+    setActiveIndex(findFirstEnabledIndex(orderedItemsRef.current));
     const timer = window.setTimeout(() => inputRef.current?.focus(), 0);
     return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   useEffect(() => {
-    setActiveIndex(findFirstEnabledIndex(orderedItems));
+    void query;
+    setActiveIndex(findFirstEnabledIndex(orderedItemsRef.current));
   }, [query]);
 
   useEffect(() => {

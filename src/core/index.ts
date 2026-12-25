@@ -319,6 +319,11 @@ export {
   type InlineNoticeTone,
 } from "./feedback/inline-notice.js";
 export {
+  ErrorBoundary,
+  type ErrorBoundaryFallbackProps,
+  type ErrorBoundaryProps,
+} from "./feedback/error-boundary.js";
+export {
   TaskTray,
   TaskTrayProvider,
   useTaskTray,

@@ -3,6 +3,7 @@ import { HEADLESS_CHUNK_PACKAGE_PREFIXES } from "../internal/headless/chunk-pack
 import {
   assertNoCircularChunksPlugin,
   classifyAwakenUiChunk,
+  createAwakenUiCodeSplitting,
   findCircularChunkCycles,
 } from "./vite.js";
 
@@ -45,5 +46,22 @@ describe("@awaken/ui/brand/vite chunk guard", () => {
     };
     expect(findCircularChunkCycles(acyclic)).toEqual([]);
     expect(() => plugin.generateBundle({}, acyclic)).not.toThrow();
+  });
+
+  it("produces Vite 8 Rolldown native codeSplitting groups matching classifyAwakenUiChunk", () => {
+    const cs = createAwakenUiCodeSplitting({
+      reactPackages: ["acme-router"],
+      extraGroups: [{ name: "vendor-charts", priority: 50, test: (id) => id.includes("/acme-charts/") }],
+    });
+    expect(cs.groups.map((g) => g.name)).toEqual([
+      "vendor-charts",
+      "vendor-react",
+      "vendor-awaken-ui-ai",
+      "vendor-awaken-ui",
+      "vendor-icons",
+    ]);
+    const aiGroup = cs.groups.find((g) => g.name === "vendor-awaken-ui-ai")!;
+    expect(aiGroup.test("/app/node_modules/marked/lib/marked.esm.js")).toBe(true);
+    expect(aiGroup.test("/app/node_modules/@awaken/ui/dist/core/index.js")).toBe(false);
   });
 });

@@ -102,6 +102,24 @@ body:has(.ui-overlay__viewport, .ui-drawer__viewport[data-modal], .ui-dialog-sur
   cursor: pointer;
 }
 
+.ui-error-boundary {
+  max-inline-size: 42rem;
+  margin-inline: auto;
+}
+
+.ui-error-boundary__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.ui-error-boundary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
 .ui-avatar {
   display: inline-grid;
   width: 2.5rem;

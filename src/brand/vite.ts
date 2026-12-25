@@ -111,6 +111,58 @@ export function classifyAwakenUiChunk(
   return undefined;
 }
 
+export interface RolldownCodeSplittingGroup {
+  readonly name: string;
+  readonly test: (id: string) => boolean;
+  readonly priority?: number;
+}
+
+/**
+ * Vite 8 / Rolldown native `rolldownOptions.output.codeSplitting` configuration
+ * mirroring {@link classifyAwakenUiChunk}'s acyclic vendor DAG without deprecated
+ * `manualChunks` warnings.
+ */
+export function createAwakenUiCodeSplitting(
+  options?: ClassifyAwakenUiChunkOptions & {
+    readonly extraGroups?: readonly RolldownCodeSplittingGroup[] | undefined;
+  },
+): { readonly groups: readonly RolldownCodeSplittingGroup[] } {
+  const reactChunk = options?.chunkNames?.react ?? "vendor-react";
+  const uiChunk = options?.chunkNames?.ui ?? "vendor-awaken-ui";
+  const aiChunk = options?.chunkNames?.ai ?? "vendor-awaken-ui-ai";
+  const iconsChunk = options?.chunkNames?.icons ?? "vendor-icons";
+  const splitAi = options?.splitAiChunk ?? true;
+
+  const groups: RolldownCodeSplittingGroup[] = [
+    ...(options?.extraGroups ?? []),
+    {
+      name: reactChunk,
+      priority: 40,
+      test: (id) => classifyAwakenUiChunk(id, options) === reactChunk,
+    },
+    ...(splitAi
+      ? [
+          {
+            name: aiChunk,
+            priority: 30,
+            test: (id: string) => classifyAwakenUiChunk(id, options) === aiChunk,
+          },
+        ]
+      : []),
+    {
+      name: uiChunk,
+      priority: 20,
+      test: (id) => classifyAwakenUiChunk(id, options) === uiChunk,
+    },
+    {
+      name: iconsChunk,
+      priority: 10,
+      test: (id) => classifyAwakenUiChunk(id, options) === iconsChunk,
+    },
+  ];
+  return { groups };
+}
+
 export interface BundleChunkLike {
   readonly type: string;
   readonly fileName: string;

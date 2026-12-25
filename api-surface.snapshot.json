@@ -271,6 +271,9 @@
     "EditorFormClasses:type",
     "EditorFormProps:type",
     "EmptyState:value",
+    "ErrorBoundary:value+type",
+    "ErrorBoundaryFallbackProps:type",
+    "ErrorBoundaryProps:type",
     "ErrorState:value",
     "EventItem:value",
     "EventItemProps:type",
@@ -787,7 +790,9 @@
     "BundleChunkLike:type",
     "classifyAwakenUiChunk:value",
     "ClassifyAwakenUiChunkOptions:type",
-    "findCircularChunkCycles:value"
+    "createAwakenUiCodeSplitting:value",
+    "findCircularChunkCycles:value",
+    "RolldownCodeSplittingGroup:type"
   ],
   "./core": [
     "Accordion:value",
@@ -946,6 +951,9 @@
     "EditorFormClasses:type",
     "EditorFormProps:type",
     "EmptyState:value",
+    "ErrorBoundary:value+type",
+    "ErrorBoundaryFallbackProps:type",
+    "ErrorBoundaryProps:type",
     "ErrorState:value",
     "EventItem:value",
     "EventItemProps:type",

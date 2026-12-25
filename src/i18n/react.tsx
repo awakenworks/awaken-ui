@@ -197,7 +197,7 @@ export function createI18n<Locale extends string, Key extends string>(
       formatList: (input, options) => new Intl.ListFormat(htmlLocale, options).format(input),
       formatRelativeTime: (input, unit, options) =>
         new Intl.RelativeTimeFormat(htmlLocale, options).format(input, unit),
-    }), [htmlLocale, locale, setLocale]);
+    }), [htmlLocale, locale]);
 
     return <Context.Provider value={value}>{children}</Context.Provider>;
   }
