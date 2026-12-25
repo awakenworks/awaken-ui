@@ -286,7 +286,7 @@ export function checkTokenUsage(options: TokenUsageOptions): readonly TokenUsage
 
     if (
       options.disallowRawColorFunctions &&
-      isCss &&
+      (isCss || hexExtensions.has(ext)) &&
       !matchesRawColorAllowlist(path, options.allowedRawColorFiles)
     ) {
       for (const match of stripped.matchAll(RAW_COLOR_FN_RE)) {

@@ -92,17 +92,24 @@ describe("runDesignSystemAudit", () => {
               ".hero { box-shadow: 0 8px 24px rgb(32 41 64 / 5%); z-index: 100; }\n"
               + ".table-wrap { --ui-space-2: 0.75rem; }\n",
           },
+          {
+            path: "DirtyCard.tsx",
+            content:
+              'export const DirtyCard = () => <div style={{ background: "rgba(254, 242, 242, 0.7)" }} />;\n',
+          },
         ],
+        disallowRawHexInExtensions: [".css", ".ts", ".tsx"],
         disallowRawColorFunctions: true,
         disallowRawZIndex: true,
         disallowGlobalTokenMutation: true,
       },
     });
     expect(dirty.ok).toBe(false);
-    expect(dirty.tokenIssues.map((i) => i.kind).sort()).toEqual([
-      "global_token_mutation",
-      "raw_color_fn",
-      "raw_z_index",
+    expect(dirty.tokenIssues.map((i) => `${i.file}:${i.kind}`).sort()).toEqual([
+      "DirtyCard.tsx:raw_color_fn",
+      "dirty.css:global_token_mutation",
+      "dirty.css:raw_color_fn",
+      "dirty.css:raw_z_index",
     ]);
   });
 });
