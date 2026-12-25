@@ -20,6 +20,7 @@ const FILE_BUDGETS = [
   { path: "dist/styles/workbench.css", maxGzipBytes: 5_000 },
   { path: "dist/styles/glassbox.css", maxGzipBytes: 4_500 },
   { path: "dist/styles/suite.css", maxGzipBytes: 2_500 },
+  { path: "dist/styles/preset-console.css", maxGzipBytes: 24_000 },
   { path: "dist/styles.css", maxGzipBytes: 28_000 },
   { path: "dist/pure/index.js", maxGzipBytes: 3_000 },
   { path: "dist/core/index.js", maxGzipBytes: 4_000 },

@@ -65,6 +65,21 @@ const LAYER_STYLE_RULES = [
   { stylesheet: "@awaken/ui/styles/suite.css", layerSubpath: "@awaken/ui/suite" },
 ];
 
+/**
+ * Redundant stylesheet combinations where `redundant` is byte-identical to or fully
+ * bundled inside `supersededBy` (causing duplicate CSS payload in consumer bundles).
+ */
+const REDUNDANT_STYLE_RULES = [
+  { redundant: "@awaken/ui/styles/chat.css", supersededBy: "@awaken/ui/styles/ai.css" },
+  { redundant: "@awaken/ui/brand/family.css", supersededBy: "@awaken/ui/styles/family.css" },
+  { redundant: "@awaken/ui/styles/contract.css", supersededBy: "@awaken/ui/styles/preset-console.css" },
+  { redundant: "@awaken/ui/styles/core.css", supersededBy: "@awaken/ui/styles/preset-console.css" },
+  { redundant: "@awaken/ui/styles/glassbox.css", supersededBy: "@awaken/ui/styles/preset-console.css" },
+  { redundant: "@awaken/ui/styles/workbench.css", supersededBy: "@awaken/ui/styles/preset-console.css" },
+  { redundant: "@awaken/ui/styles/diff.css", supersededBy: "@awaken/ui/styles/preset-console.css" },
+  { redundant: "@awaken/ui/styles/suite.css", supersededBy: "@awaken/ui/styles/preset-console.css" },
+];
+
 function walkFilesByExt(target, extensions) {
   const info = statSync(target);
   if (info.isFile()) return extensions.has(extname(target)) ? [target] : [];
@@ -204,6 +219,32 @@ export function runDoctor(targets, options = {}) {
 
   const warnings = [];
 
+  // Advisory 0: redundant / duplicate equivalent stylesheet imports (auto-fixable)
+  const redundantStyleImports = [];
+  for (const rule of REDUNDANT_STYLE_RULES) {
+    const hasSuperset = sourceFiles.some(
+      ({ content }) =>
+        content.includes(`"${rule.supersededBy}"`) || content.includes(`'${rule.supersededBy}'`),
+    );
+    if (!hasSuperset) continue;
+    for (const { file, content } of sourceFiles) {
+      if (content.includes(`"${rule.redundant}"`) || content.includes(`'${rule.redundant}'`)) {
+        redundantStyleImports.push({
+          file,
+          stylesheet: rule.redundant,
+          supersededBy: rule.supersededBy,
+        });
+        warnings.push({
+          code: "redundant-stylesheet",
+          file,
+          stylesheet: rule.redundant,
+          supersededBy: rule.supersededBy,
+          message: `Imports "${rule.redundant}" redundantly alongside "${rule.supersededBy}". Remove "${rule.redundant}" to avoid shipping duplicate CSS (auto-fixable with --fix).`,
+        });
+      }
+    }
+  }
+
   // Advisory 1: monolithic components.css / styles.css
   const recommendedStyles = recommendMinimalStylesheets(sourceFiles);
   for (const { file, content } of sourceFiles) {
@@ -268,6 +309,7 @@ export function runDoctor(targets, options = {}) {
     scannedCss: cssFiles.length,
     rootImportFiles,
     unusedStyleImports,
+    redundantStyleImports,
     warnings,
     ok,
   };
@@ -286,9 +328,13 @@ export function fixDoctorIssues(targets) {
   }
 
   const afterCodemod = runDoctor(targets);
-  if (afterCodemod.unusedStyleImports.length > 0) {
+  const removableStyles = [
+    ...afterCodemod.unusedStyleImports,
+    ...(afterCodemod.redundantStyleImports ?? []),
+  ];
+  if (removableStyles.length > 0) {
     const byFile = new Map();
-    for (const item of afterCodemod.unusedStyleImports) {
+    for (const item of removableStyles) {
       const list = byFile.get(item.file) ?? [];
       list.push(item.stylesheet);
       byFile.set(item.file, list);

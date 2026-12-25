@@ -39,10 +39,17 @@ export interface ClassifyAwakenUiChunkOptions {
   readonly reactPackages?: readonly string[] | undefined;
   /** Additional packages to co-locate in the `@awaken/ui` chunk. */
   readonly uiPackages?: readonly string[] | undefined;
+  /**
+   * Split `@awaken/ui/ai` and its markdown/sanitizer runtime (`marked`, `dompurify`) into
+   * a separate async-friendly vendor chunk (`vendor-awaken-ui-ai`) so non-AI routes stay lean.
+   * Defaults to `true`.
+   */
+  readonly splitAiChunk?: boolean | undefined;
   /** Optional overrides for generated chunk names. */
   readonly chunkNames?: Readonly<{
     readonly react?: string | undefined;
     readonly ui?: string | undefined;
+    readonly ai?: string | undefined;
     readonly icons?: string | undefined;
   }> | undefined;
 }
@@ -58,8 +65,9 @@ function matchesNodePackage(normalizedId: string, packageName: string): boolean 
 
 /**
  * Deterministic Vite/Rollup `manualChunks` classifier for `@awaken/ui` consumers.
- * Keeps React runtime, `@awaken/ui` (plus its private headless & markdown runtimes),
- * and icon sets in a strict DAG without `vendor-awaken-ui <-> vendor-react` cycles.
+ * Keeps React runtime, `@awaken/ui` core (plus private headless runtime), `@awaken/ui/ai`
+ * (plus markdown/sanitizer runtimes), and icon sets in a strict acyclic DAG without
+ * `vendor-awaken-ui <-> vendor-react` cycles.
  */
 export function classifyAwakenUiChunk(
   id: string,
@@ -70,7 +78,9 @@ export function classifyAwakenUiChunk(
 
   const reactChunk = options?.chunkNames?.react ?? "vendor-react";
   const uiChunk = options?.chunkNames?.ui ?? "vendor-awaken-ui";
+  const aiChunk = options?.chunkNames?.ai ?? "vendor-awaken-ui-ai";
   const iconsChunk = options?.chunkNames?.icons ?? "vendor-icons";
+  const splitAi = options?.splitAiChunk ?? true;
 
   if (
     /\/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?(?:react|react-dom|scheduler)(?:\/|$)/.test(
@@ -79,6 +89,13 @@ export function classifyAwakenUiChunk(
     || options?.reactPackages?.some((pkg) => matchesNodePackage(normalized, pkg))
   ) {
     return reactChunk;
+  }
+  if (
+    splitAi
+    && (normalized.includes("/@awaken/ui/dist/ai/")
+      || UI_RUNTIME_PACKAGES.some((pkg) => matchesNodePackage(normalized, pkg)))
+  ) {
+    return aiChunk;
   }
   if (
     normalized.includes("/@awaken/ui/")
