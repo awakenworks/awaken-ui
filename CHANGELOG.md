@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.41.0
+
+- **Product-neutral `ErrorBoundary` primitive (`@awaken/ui/core`)** (`src/core/feedback/error-boundary.tsx`, `src/core/index.ts`, `src/styles/components-feedback-identity.css`):
+  - Add reusable `ErrorBoundary` with declarative `title`, `retryLabel`, `secondaryAction`, custom `fallback`, `onError`/`onReset` hooks, and automatic `resetKeys` recovery on route/scope changes.
+- **Vite 8 / Rolldown `createAwakenUiCodeSplitting` & AI vendor chunk split (`@awaken/ui/brand/vite`)** (`src/brand/vite.ts`):
+  - Add `createAwakenUiCodeSplitting()` returning native `rolldownOptions.output.codeSplitting.groups` (with optional `extraGroups`) so Vite 8 consumers avoid deprecated `manualChunks` warnings.
+  - Enable `splitAiChunk` (default `true`) in `classifyAwakenUiChunk` and `createAwakenUiCodeSplitting` to isolate `@awaken/ui/dist/ai/`, `marked`, and `dompurify` into `vendor-awaken-ui-ai`.
+- **Redundant stylesheet detection (`--fix`) & `preset-console.css` budget** (`scripts/doctor.mjs`, `scripts/check-size-budget.mjs`):
+  - Add `redundant-stylesheet` diagnostic and `--fix` auto-removal in `awaken-ui-doctor` for overlapping imports (`ai.css` + `chat.css`, `styles/family.css` + `brand/family.css`, and `preset-console.css` + its included layer sheets).
+  - Add an explicit gzip size budget for `dist/styles/preset-console.css`.
+- **Responsive `@container` queries on `FilterBar` & `BulkActionBar`** (`src/styles/components-forms-data.css`):
+  - Add `container-type: inline-size` and `@container (max-width: 30rem)` wrapping rules so narrow drawer/split-pane toolbars adapt cleanly without viewport media queries.
+- **Strict TS/TSX raw color-function enforcement (`@awaken/ui/testing`)** (`src/testing/boundaries.ts`):
+  - Extend `disallowRawColorFunctions: true` to scan extensions configured in `disallowRawHexInExtensions` (e.g. `.ts`, `.tsx`) in addition to `.css`, closing dark-mode parity gaps from inline `rgb()`/`rgba()`/`hsl()` literals in React components.
+- **React hook dependency hygiene** (`src/core/overlays/command-palette.tsx`, `src/i18n/react.tsx`):
+  - Align `useEffect`/`useMemo` dependency arrays cleanly with Biome/ESLint exhaustive-deps rules.
+
 ## 0.40.0
 
 - **Cross-file `color-scheme` aggregation in `awaken-ui-doctor`** (`scripts/doctor.mjs`):
