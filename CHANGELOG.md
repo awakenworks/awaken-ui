@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.42.0
+
+- **`ErrorBoundary` panel variant & `formatError` hook (`@awaken/ui/core`)** (`src/core/feedback/error-boundary.tsx`, `src/styles/components-feedback-identity.css`, `src/core/index.ts`):
+  - Add `variant?: "page" | "panel"` (`ErrorBoundaryVariant`) so embedded surface boundaries omit page-level horizontal centering/max-width constraints.
+  - Add `formatError?: (error: Error) => string` so consumers can sanitize or redact error messages before presentation while keeping the core primitive product-neutral.
+- **`useUiAppearance` brand scope & cross-tab sync (`@awaken/ui/core`)** (`src/core/overlays/appearance-menu.tsx`):
+  - Add `brand?: string` to synchronize `document.documentElement.dataset.brand` for portaled overlays.
+  - Add `syncCrossTab?: boolean` (default `true`) listening to `window` `"storage"` events to propagate theme and density changes across same-origin tabs with unmount cleanup.
+- **`Tabs` visual variants (`@awaken/ui/core`)** (`src/core/navigation/tabs.tsx`, `src/styles/components-layout-navigation.css`, `src/core/index.ts`):
+  - Add `variant?: "underline" | "segmented" | "pills"` (`TabsVariant`) with `--ui-*` token-only logical-property CSS recipes.
+- **`ChatComposer` container tag, compact density, text send label & input styling (`@awaken/ui/ai`)** (`src/ai/composer.tsx`, `src/styles/components-chat.css`, `src/ai/index.ts`):
+  - Add `as?: "form" | "div"` (`ChatComposerContainerTag`), `density?: "comfortable" | "compact"` (`ChatComposerDensity`), `sendContent?: ReactNode`, and `inputStyle?: CSSProperties`.
+- **Vite brand bridge virtual plugin & testing parity/z-index gates (`@awaken/ui/brand/vite`, `@awaken/ui/testing`)** (`src/brand/vite.ts`, `src/testing/theme-bridge.ts`, `src/testing/boundaries.ts`, `src/testing/audit.ts`):
+  - Export `brandThemeBridgePlugin(options, virtualId?)` to serve `createBrandThemeCss` output as a Vite virtual CSS module.
+  - Export `checkBrandThemeBridgeParity(css, bridge, options?)` to verify light/dark contrast token parity (e.g. `--ui-color-on-accent`) between generated brand bridges and runtime stylesheets.
+  - Add `disallowRawZIndexInExtensions?: readonly string[]` (`raw_z_index`) to `checkTokenUsage` and `runDesignSystemAudit` to block hardcoded inline `zIndex` literals (`|n| > 1`) in TS/TSX components.
+
 ## 0.41.0
 
 - **Product-neutral `ErrorBoundary` primitive (`@awaken/ui/core`)** (`src/core/feedback/error-boundary.tsx`, `src/core/index.ts`, `src/styles/components-feedback-identity.css`):
