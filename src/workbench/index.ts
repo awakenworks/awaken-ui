@@ -76,3 +76,9 @@ export {
   type CanvasViewportLabels,
   type CanvasViewportProps,
 } from "./canvas-viewport.js";
+export {
+  WizardStepper,
+  type WizardStep,
+  type WizardStepState,
+  type WizardStepperProps,
+} from "./wizard-stepper.js";

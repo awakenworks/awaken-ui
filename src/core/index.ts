@@ -111,6 +111,7 @@ export {
   type CommandPaletteItem,
   type CommandPaletteLabels,
   type CommandPaletteProps,
+  type CommandPaletteTestIds,
 } from "./overlays/command-palette.js";
 export {
   Tooltip,
@@ -198,6 +199,8 @@ export {
   SegmentedControl,
   type SegmentedControlOption,
   type SegmentedControlProps,
+  type SegmentedControlRole,
+  type SegmentedControlSize,
 } from "./forms/segmented-control.js";
 export {
   SearchField,
@@ -248,6 +251,7 @@ export {
   type DataGridClasses,
   type DataGridColumn,
   type DataGridColumnAlign,
+  type DataGridColumnSticky,
   type DataGridLabels,
   type DataGridProps,
   type DataGridRowProps,

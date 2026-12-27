@@ -159,7 +159,10 @@ export {
   type VoiceRecordingResult,
 } from "./voice-recorder.js";
 export {
+  createCopilotConversationStore,
   useCopilotConversations,
+  type CopilotConversationSnapshot,
+  type CopilotConversationStore,
   type CopilotConversationSummary,
   type UseCopilotConversationsOptions,
   type UseCopilotConversationsResult,

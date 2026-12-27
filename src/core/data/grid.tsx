@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { isValidElement, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "../../internal/cx.js";
 import { readStoredStringSet, writeStoredStringSet } from "../../internal/storage.js";
 import {
@@ -10,125 +10,29 @@ import { SearchField } from "../forms/search-field.js";
 import { Button } from "../primitives/button.js";
 import { useUiLabels } from "../primitives/ui-labels.js";
 import { DataGridColumnMenu, DataGridMobileCards } from "./grid-mobile.js";
+import type {
+  DataGridClasses,
+  DataGridColumn,
+  DataGridColumnAlign,
+  DataGridColumnSticky,
+  DataGridLabels,
+  DataGridProps,
+  DataGridRowProps,
+  DataGridState,
+  DataGridVirtualizeOptions,
+} from "./grid-types.js";
 
-export type DataGridColumnAlign = "start" | "end" | "left" | "right";
-
-export interface DataGridColumn<Row> {
-  readonly key: string;
-  readonly header: ReactNode;
-  readonly cell: (row: Row) => ReactNode;
-  readonly sortValue?: (row: Row) => string | number;
-  /** Explicitly control column sorting (required for `mode="server"` columns without client `sortValue`). */
-  readonly sortable?: boolean | undefined;
-  readonly align?: DataGridColumnAlign;
-  readonly width?: number | string;
-  /** Prevent hiding this column in the column visibility menu. */
-  readonly hideable?: boolean | undefined;
-}
-
-export interface DataGridState {
-  readonly q: string;
-  readonly sort: string;
-  readonly dir: "asc" | "desc";
-  readonly page: number;
-  readonly setQ: (value: string) => void;
-  readonly setSort: (key: string) => void;
-  readonly setPage: (page: number) => void;
-}
-
-export interface DataGridLabels {
-  readonly searchPlaceholder?: string | undefined;
-  readonly previous?: ReactNode | undefined;
-  readonly next?: ReactNode | undefined;
-  readonly formatRange?: ((range: {
-    readonly from: number;
-    readonly to: number;
-    readonly total: number;
-  }) => ReactNode) | undefined;
-  readonly columnsButton?: string | undefined;
-  readonly selectAllRows?: string | undefined;
-  readonly selectRow?: ((rowKey: string) => string) | undefined;
-}
-
-export interface DataGridClasses {
-  readonly toolbar?: string;
-  readonly toolbarLead?: string;
-  readonly search?: string;
-  readonly range?: string;
-  readonly scroll?: string;
-  readonly table?: string;
-  readonly muted?: string;
-  readonly pager?: string;
-  readonly button?: string;
-}
-
-export interface DataGridVirtualizeOptions {
-  readonly rowHeight: number;
-  readonly maxHeight: number;
-  readonly overscan?: number | undefined;
-}
-
-export type DataGridRowProps = HTMLAttributes<HTMLTableRowElement> & {
-  readonly "data-testid"?: string | undefined;
+export type {
+  DataGridClasses,
+  DataGridColumn,
+  DataGridColumnAlign,
+  DataGridColumnSticky,
+  DataGridLabels,
+  DataGridProps,
+  DataGridRowProps,
+  DataGridState,
+  DataGridVirtualizeOptions,
 };
-
-export interface DataGridProps<Row> {
-  readonly rows: readonly Row[];
-  readonly columns: readonly DataGridColumn<Row>[];
-  readonly rowKey: (row: Row) => string;
-  /** Optional controlled state; when omitted, `DataGrid` manages search, sort, and page internally. */
-  readonly state?: DataGridState | undefined;
-  /** Optional label overrides; defaults inherit from `UiLabelsProvider.dataGrid` and neutral English fallbacks. */
-  readonly labels?: DataGridLabels | undefined;
-  /** Initial sort column key for uncontrolled mode. */
-  readonly defaultSort?: string | undefined;
-  /** Initial sort direction for uncontrolled mode. */
-  readonly defaultDir?: "asc" | "desc" | undefined;
-  /** Enable uncontrolled column-visibility toggle menu when `hiddenColumns` is not controlled. */
-  readonly columnVisibility?: boolean | undefined;
-  /** Optional `localStorage` key for persisting uncontrolled hidden columns. */
-  readonly columnVisibilityStorageKey?: string | undefined;
-  /** Optional per-row HTML attributes (`data-testid`, `className`, `aria-selected`, etc.) merged onto `<tr>`. */
-  readonly getRowProps?: ((row: Row, index: number) => DataGridRowProps | undefined) | undefined;
-  /** Optional className applied to the root `.ui-data-grid` container. */
-  readonly className?: string | undefined;
-  /** Optional `data-testid` applied to the root `.ui-data-grid` container. */
-  readonly "data-testid"?: string | undefined;
-  /** Accessible name forwarded to the native `<table>` element (`aria-label`). */
-  readonly "aria-label"?: string | undefined;
-  /** Accessible name reference forwarded to the native `<table>` element (`aria-labelledby`). */
-  readonly "aria-labelledby"?: string | undefined;
-  readonly filter?: (row: Row, query: string) => boolean;
-  readonly onRowClick?: (row: Row) => void;
-  readonly pageSize?: number;
-  readonly loading?: boolean;
-  readonly toolbar?: ReactNode;
-  /** `"client"` (default) filters/sorts/slices locally; `"server"` renders `rows` as-is using `totalRows`. */
-  readonly mode?: "client" | "server" | undefined;
-  /** Debounce delay (ms) for the built-in toolbar `SearchField`. Defaults to `250` in `"server"` mode and `0` in `"client"` mode. */
-  readonly searchDebounceMs?: number | undefined;
-  /** Required in `"server"` mode for accurate pagination & range display. */
-  readonly totalRows?: number | undefined;
-  /** Optional controlled multi-row selection state. */
-  readonly selectedKeys?: ReadonlySet<string> | undefined;
-  readonly onSelectedKeysChange?: ((next: Set<string>) => void) | undefined;
-  /** Optional controlled hidden column keys (enables Columns toggle menu). */
-  readonly hiddenColumns?: ReadonlySet<string> | undefined;
-  readonly onHiddenColumnsChange?: ((next: Set<string>) => void) | undefined;
-  /** Optional fixed-row-height windowed virtualization for large datasets. */
-  readonly virtualize?: DataGridVirtualizeOptions | undefined;
-  /** Explicit BCP 47 locale for deterministic string sorting; defaults to document lang or "en". */
-  readonly locale?: string | undefined;
-  /** Render a label-value card view below 760px while retaining the native table
-   * for wider viewports. Products opt in after checking their cell content. */
-  readonly mobileCards?: boolean;
-  /** Accessible label for the per-card action when `onRowClick` is present. */
-  readonly mobileRowActionLabel?: ReactNode | ((row: Row) => ReactNode);
-  readonly renderMobileLoading?: () => ReactNode;
-  readonly renderLoading?: ((columns: number) => ReactNode) | undefined;
-  readonly renderEmpty?: (() => ReactNode) | undefined;
-  readonly classes?: DataGridClasses;
-}
 
 function logicalAlign(align: DataGridColumnAlign | undefined): "start" | "end" {
   return align === "right" || align === "end" ? "end" : "start";
@@ -142,10 +46,22 @@ function isNestedInteractiveTarget(target: EventTarget | null, row: HTMLElement)
   return interactive !== null && interactive !== row;
 }
 
+function wrapLoadingInTbody(node: ReactNode, colSpan: number): ReactNode {
+  if (isValidElement(node) && node.type === "tbody") return node;
+  return (
+    <tbody>
+      <tr>
+        <td className="ui-data-grid__empty" colSpan={colSpan}>{node}</td>
+      </tr>
+    </tbody>
+  );
+}
+
 /**
  * Full-featured interactive native `<table>` with search, accessible column sorting,
  * deterministic locale comparison, pagination, keyboard row activation, server mode,
- * multi-row selection, column visibility menu, fixed-height virtualization, and optional mobile cards.
+ * multi-row selection, column visibility menu, fixed-height virtualization, sticky/nowrap columns,
+ * and optional mobile cards.
  *
  * - **When to use**: collection pages and interactive tabular lists.
  * - **Instead use `DataTable`** for lightweight static or custom-grid ARIA tables without state controls.
@@ -169,6 +85,7 @@ export function DataGrid<Row>({
   onRowClick,
   pageSize = 20,
   loading = false,
+  filterChips,
   toolbar,
   mode = "client",
   searchDebounceMs,
@@ -194,7 +111,10 @@ export function DataGrid<Row>({
   const [internalHidden, setInternalHidden] = useState<ReadonlySet<string>>(
     () => readStoredStringSet(columnVisibilityStorageKey) ?? new Set(),
   );
-  const handleInternalHiddenChange = (next: Set<string>) => { setInternalHidden(next); writeStoredStringSet(columnVisibilityStorageKey, next); };
+  const handleInternalHiddenChange = (next: Set<string>) => {
+    setInternalHidden(next);
+    writeStoredStringSet(columnVisibilityStorageKey, next);
+  };
 
   const state: DataGridState = controlledState ?? {
     q: internalQ,
@@ -221,9 +141,7 @@ export function DataGrid<Row>({
   const selectAllLabel = labels?.selectAllRows ?? dgLabels?.selectAllRows ?? "Select all rows";
   const selectRowLabel = labels?.selectRow ?? dgLabels?.selectRow;
   const formatRange = labels?.formatRange ?? dgLabels?.formatRange ?? (({ from, to, total: t }) => `${from}-${to} of ${t}`);
-  const effectiveRenderLoading = renderLoading ?? ((cols: number) => (
-    <tbody><tr><td className="ui-data-grid__empty" colSpan={cols}>{uiLabels.loading ?? "Loading..."}</td></tr></tbody>
-  ));
+  const effectiveRenderLoading = renderLoading ?? (() => uiLabels.loading ?? "Loading...");
   const effectiveRenderEmpty = renderEmpty ?? (() => uiLabels.empty ?? "No items");
 
   const [scrollTop, setScrollTop] = useState(0);
@@ -316,6 +234,7 @@ export function DataGrid<Row>({
               onSearch={state.setQ}
             />
           ) : null}
+          {filterChips}
           {canConfigureColumns ? (
             <DataGridColumnMenu
               columns={columns}
@@ -375,10 +294,9 @@ export function DataGrid<Row>({
                   <th
                     key={column.key}
                     aria-sort={ariaSort}
-                    style={{
-                      textAlign: align,
-                      width: column.width,
-                    }}
+                    data-nowrap={column.nowrap ? "true" : undefined}
+                    data-sticky={column.sticky}
+                    style={{ textAlign: align, width: column.width }}
                   >
                     {isSortable ? (
                       <button
@@ -400,7 +318,7 @@ export function DataGrid<Row>({
               })}
             </tr>
           </thead>
-          {loading ? effectiveRenderLoading(totalColSpan) : (
+          {loading ? wrapLoadingInTbody(effectiveRenderLoading(totalColSpan), totalColSpan) : (
             <tbody>
               {virtualWindow && virtualWindow.topPadding > 0 ? (
                 <tr aria-hidden="true" className="ui-data-grid__spacer">
@@ -448,7 +366,12 @@ export function DataGrid<Row>({
                       </td>
                     ) : null}
                     {visibleColumns.map((column) => (
-                      <td key={column.key} style={{ textAlign: logicalAlign(column.align) }}>
+                      <td
+                        key={column.key}
+                        data-nowrap={column.nowrap ? "true" : undefined}
+                        data-sticky={column.sticky}
+                        style={{ textAlign: logicalAlign(column.align) }}
+                      >
                         {column.cell(row)}
                       </td>
                     ))}

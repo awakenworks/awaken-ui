@@ -29,6 +29,12 @@ export type CommandPaletteLabels = Readonly<{
   resultsLabel?: string | undefined;
 }>;
 
+export type CommandPaletteTestIds = Readonly<{
+  dialog?: string | undefined;
+  input?: string | undefined;
+  list?: string | undefined;
+}>;
+
 export interface CommandPaletteProps<Item extends CommandPaletteItem = CommandPaletteItem> {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
@@ -45,6 +51,8 @@ export interface CommandPaletteProps<Item extends CommandPaletteItem = CommandPa
     | undefined;
   readonly emptyAction?: ReactNode | undefined;
   readonly restoreFocusTo?: RefObject<HTMLElement | null> | undefined;
+  readonly "data-testid"?: string | undefined;
+  readonly testIds?: CommandPaletteTestIds | undefined;
   readonly className?: string | undefined;
 }
 
@@ -159,7 +167,7 @@ function renderDefaultItemContent(item: CommandPaletteItem): ReactNode {
 export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteItem>({
   open, onOpenChange, items, filterItems = defaultFilterCommandPaletteItems, onSelect,
   query: controlledQuery, onQueryChange, loading = false, labels, renderItem,
-  emptyAction, restoreFocusTo, className,
+  emptyAction, restoreFocusTo, "data-testid": testId, testIds, className,
 }: CommandPaletteProps<Item>) {
   const uiLabels = useUiLabels();
   const baseId = useId();
@@ -263,11 +271,14 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
     </div>
   );
 
+  const dialogTestId = testId ?? testIds?.dialog;
+
   return (
     <Dialog
       className={cx("ui-command-palette", className)}
       classes={{ body: "ui-command-palette__body", footer: "ui-command-palette__dialog-footer" }}
       closeLabel={resolvedClose}
+      data-testid={dialogTestId}
       footer={footerContent}
       initialFocus={false}
       onOpenChange={onOpenChange}
@@ -288,6 +299,7 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
           autoComplete="off"
           autoFocus
           className="ui-command-palette__input"
+          data-testid={testIds?.input}
           onChange={(event) => handleQueryChange(event.target.value)}
           onKeyDown={handleInputKeyDown}
           placeholder={resolvedPlaceholder}
@@ -303,6 +315,7 @@ export function CommandPalette<Item extends CommandPaletteItem = CommandPaletteI
         aria-busy={loading || undefined}
         aria-label={resolvedResultsLabel}
         className="ui-command-palette__list"
+        data-testid={testIds?.list}
         id={listId}
         role="listbox"
       >

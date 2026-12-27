@@ -36,6 +36,7 @@ export {
   GlassBoxPipelineRail,
   type GlassBoxPipelineRailLabels,
   type GlassBoxPipelineRailProps,
+  type GlassBoxPipelineRailTestIds,
   type GlassBoxPipelineStage,
   type GlassBoxStageState,
 } from "./pipeline-rail.js";
@@ -45,6 +46,7 @@ export {
   type GlassBoxProposalCardProps,
   type GlassBoxProposalLabels,
   type GlassBoxProposalStatus,
+  type GlassBoxProposalTestIds,
   type GlassBoxTone,
 } from "./proposal-card.js";
 export {

@@ -21,6 +21,12 @@ export type GlassBoxPipelineStage = {
   readonly state: GlassBoxStageState;
   readonly metric?: ReactNode;
   readonly detail?: ReactNode;
+  readonly testId?: string | undefined;
+};
+
+export type GlassBoxPipelineRailTestIds = {
+  readonly toggle?: string | undefined;
+  readonly grid?: string | undefined;
 };
 
 export type GlassBoxPipelineRailLabels = {
@@ -40,6 +46,7 @@ export type GlassBoxPipelineRailProps = Omit<HTMLAttributes<HTMLDivElement>, "ti
   readonly onExpandedChange?: (expanded: boolean) => void;
   readonly autoExpandOnIssue?: boolean;
   readonly labels?: GlassBoxPipelineRailLabels;
+  readonly testIds?: GlassBoxPipelineRailTestIds | undefined;
   readonly extraSummary?: ReactNode;
 };
 
@@ -65,6 +72,7 @@ export function GlassBoxPipelineRail({
   onExpandedChange,
   autoExpandOnIssue = false,
   labels,
+  testIds,
   extraSummary,
   className,
   ...props
@@ -146,6 +154,7 @@ export function GlassBoxPipelineRail({
           aria-controls={gridId}
           aria-expanded={isExpanded}
           className="ui-gb-toggle"
+          data-testid={testIds?.toggle}
           icon={isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
           onClick={toggleExpanded}
           size="sm"
@@ -156,9 +165,9 @@ export function GlassBoxPipelineRail({
       </div>
 
       {isExpanded ? (
-        <div className="ui-gb-rail__grid" id={gridId}>
+        <div className="ui-gb-rail__grid" data-testid={testIds?.grid} id={gridId}>
           {stages.map((stage, idx) => (
-            <div key={stage.id} className="ui-gb-rail__card" data-state={stage.state}>
+            <div key={stage.id} className="ui-gb-rail__card" data-state={stage.state} data-testid={stage.testId}>
               <div className="ui-gb-rail__card-head">
                 <strong className="ui-gb-rail__card-title">
                   <StageStateIcon state={stage.state} />

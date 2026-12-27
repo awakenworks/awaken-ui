@@ -25,6 +25,12 @@ export type GlassBoxDecisionBranch = {
   readonly actionLabel?: ReactNode;
   readonly disabled?: boolean;
   readonly loading?: boolean;
+  readonly testId?: string | undefined;
+};
+
+export type GlassBoxProposalTestIds = {
+  readonly toggle?: string | undefined;
+  readonly branches?: string | undefined;
 };
 
 export type GlassBoxProposalLabels = {
@@ -54,6 +60,7 @@ export type GlassBoxProposalCardProps = Omit<HTMLAttributes<HTMLDivElement>, "ti
   readonly expanded?: boolean;
   readonly onExpandedChange?: (expanded: boolean) => void;
   readonly labels?: GlassBoxProposalLabels;
+  readonly testIds?: GlassBoxProposalTestIds | undefined;
   readonly children?: ReactNode;
 };
 
@@ -87,6 +94,7 @@ export function GlassBoxProposalCard({
   expanded: controlledExpanded,
   onExpandedChange,
   labels,
+  testIds,
   children,
   className,
   ...props
@@ -160,6 +168,7 @@ export function GlassBoxProposalCard({
               aria-controls={bodyId}
               aria-expanded={isExpanded}
               className="ui-gb-toggle"
+              data-testid={testIds?.toggle}
               icon={isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
               onClick={toggleExpanded}
               size="sm"
@@ -190,12 +199,13 @@ export function GlassBoxProposalCard({
           {children}
 
           {branches && branches.length > 0 ? (
-            <div className="ui-gb-proposal__branches">
+            <div className="ui-gb-proposal__branches" data-testid={testIds?.branches}>
               {branches.map((branch) => (
                 <div
                   key={branch.branchKey}
                   className="ui-gb-branch"
                   data-recommended={branch.recommended ? "true" : "false"}
+                  data-testid={branch.testId}
                   data-tone={branch.tone ?? "neutral"}
                 >
                   <div className="ui-gb-branch__content">

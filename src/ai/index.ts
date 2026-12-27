@@ -112,7 +112,10 @@ export {
   type UseDraftHandoffResult,
 } from "../headless/copilot-dock.js";
 export {
+  createCopilotConversationStore,
   useCopilotConversations,
+  type CopilotConversationSnapshot,
+  type CopilotConversationStore,
   type CopilotConversationSummary,
   type UseCopilotConversationsOptions,
   type UseCopilotConversationsResult,

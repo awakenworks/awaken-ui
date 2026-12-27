@@ -41,6 +41,10 @@
       "types": "./dist/ai/index.d.ts",
       "import": "./dist/ai/index.js"
     },
+    "./ai/markdown": {
+      "types": "./dist/ai/markdown.d.ts",
+      "import": "./dist/ai/markdown.js"
+    },
     "./glassbox": {
       "types": "./dist/glassbox/index.d.ts",
       "import": "./dist/glassbox/index.js"
