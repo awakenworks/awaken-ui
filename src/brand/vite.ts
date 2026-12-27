@@ -1,6 +1,29 @@
 import { HEADLESS_CHUNK_PACKAGE_PREFIXES } from "../internal/headless/chunk-packages.js";
 import { appearanceBootstrap, type AppearanceOptions } from "./appearance.js";
 import { renderAdaptiveFaviconSvg } from "./marks.js";
+import { createBrandThemeCss, type BrandThemeBridgeOptions } from "./theme-bridge.js";
+
+/**
+ * Vite virtual-module plugin that compiles {@link createBrandThemeCss} once at
+ * startup/build and serves the WCAG-checked layered CSS from `virtualId`
+ * (defaults to `"virtual:awaken-brand-theme.css"`), eliminating manual CSS drift.
+ */
+export function brandThemeBridgePlugin(
+  options: BrandThemeBridgeOptions,
+  virtualId = "virtual:awaken-brand-theme.css",
+) {
+  const result = createBrandThemeCss(options);
+  const resolvedId = `\0${virtualId}`;
+  return {
+    name: "awaken-brand-theme-bridge",
+    resolveId(id: string) {
+      return id === virtualId ? resolvedId : undefined;
+    },
+    load(id: string) {
+      return id === resolvedId ? result.css : undefined;
+    },
+  };
+}
 
 /** Build/dev adapter with Vite's structural hook contract and no runtime dependency. */
 export function brandFaviconPlugin(mark: string) {

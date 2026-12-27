@@ -48,6 +48,14 @@ export {
   type TokenRatchetIssue,
 } from "./ratchet.js";
 
+export {
+  checkBrandThemeBridgeParity,
+  type BrandThemeBridgeParityIssue,
+  type BrandThemeBridgeParityOptions,
+  type BrandThemeBridgeParityReason,
+  type BrandThemeBridgeShape,
+} from "./theme-bridge.js";
+
 /**
  * Load every `--ui-*` custom property declared in `@awaken/ui`'s
  * `styles/contract.css` (works from both source and compiled `dist`).

@@ -96,6 +96,7 @@ export interface DesignSystemAuditOptions {
     readonly allowedRawColorFiles?: readonly (string | RegExp)[] | undefined;
     readonly disallowRawColorFunctions?: boolean | undefined;
     readonly disallowRawZIndex?: boolean | undefined;
+    readonly disallowRawZIndexInExtensions?: readonly string[] | undefined;
     readonly disallowGlobalTokenMutation?: boolean | undefined;
     /** Optional progressive per-file ratchet baseline (object or JSON file path). */
     readonly ratchetBaseline?: TokenRatchetBaseline | string | undefined;
@@ -184,6 +185,9 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
         : {}),
       ...(options.tokenUsage.disallowRawZIndex !== undefined
         ? { disallowRawZIndex: options.tokenUsage.disallowRawZIndex }
+        : {}),
+      ...(options.tokenUsage.disallowRawZIndexInExtensions !== undefined
+        ? { disallowRawZIndexInExtensions: options.tokenUsage.disallowRawZIndexInExtensions }
         : {}),
       ...(options.tokenUsage.disallowGlobalTokenMutation !== undefined
         ? { disallowGlobalTokenMutation: options.tokenUsage.disallowGlobalTokenMutation }

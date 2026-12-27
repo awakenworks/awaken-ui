@@ -2,8 +2,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { FAMILY_PALETTES } from "../src/brand/tokens.js";
+import { FAMILY_PALETTES, createBrandThemeCss } from "../src/brand/tokens.js";
+import { brandThemeBridgePlugin } from "../src/brand/vite.js";
 import {
+  checkBrandThemeBridgeParity,
   checkContrastPairs,
   checkFileLineLimits,
   checkReducedMotion,
@@ -313,5 +315,73 @@ describe("@awaken/ui/testing — reduced motion & file line limits", () => {
     expect(familyCss).toContain("--aw-dur-micro: 160ms;");
     expect(familyCss).toContain("--aw-dur-panel: 240ms;");
     expect(familyCss).toContain("--aw-dur-reveal: 500ms;");
+  });
+
+  it("detects inline numeric zIndex in TSX when disallowRawZIndexInExtensions is enabled", () => {
+    const issues = checkTokenUsage({
+      definedTokens: loadContractTokens(),
+      disallowRawZIndexInExtensions: [".tsx"],
+      files: [
+        {
+          path: "src/Modal.tsx",
+          content: [
+            "const a = { zIndex: 0 };",
+            "const b = { zIndex: 1 };",
+            "const c = { zIndex: -1 };",
+            "const d = { zIndex: 9999 };",
+            "const e = { zIndex: 'var(--ui-z-modal)' };",
+          ].join("\n"),
+        },
+      ],
+    });
+    expect(issues).toEqual([
+      { file: "src/Modal.tsx", kind: "raw_z_index", value: "zIndex: 9999", line: 4 },
+    ]);
+  });
+
+  it("serves WCAG-checked CSS from brandThemeBridgePlugin and detects static bridge drift via checkBrandThemeBridgeParity", () => {
+    const bridgeOptions = {
+      brand: "sample",
+      strict: true,
+      dark: { canvas: "#080a0d", surface: "#0f1217", text: "#f3f5f8", accent: "#dce3ec" },
+      light: { themeAttr: "daylight", canvas: "#f6f8fa", surface: "#ffffff", text: "#1f2328", accent: "#0969da" },
+    } as const;
+    const bridge = createBrandThemeCss(bridgeOptions);
+    const plugin = brandThemeBridgePlugin(bridgeOptions);
+    const resolved = plugin.resolveId("virtual:awaken-brand-theme.css");
+    expect(resolved).toBe("\0virtual:awaken-brand-theme.css");
+    expect(plugin.resolveId("other.css")).toBeUndefined();
+    const css = plugin.load(resolved!);
+    expect(css).toBe(bridge.css);
+    expect(checkBrandThemeBridgeParity(css!, bridge)).toEqual([]);
+
+    // Static bridge that forgets to override --ui-color-on-accent in light mode is caught
+    const driftedCss = `
+      :root {
+        color-scheme: dark;
+        --brand-surface: #0f1217;
+        --brand-text: #f3f5f8;
+        --brand-accent: #dce3ec;
+        --ui-color-surface: var(--brand-surface);
+        --ui-color-text: var(--brand-text);
+        --ui-color-accent: var(--brand-accent);
+        --ui-color-on-accent: #111418;
+      }
+      :root[data-theme="daylight"] {
+        color-scheme: light;
+        --brand-surface: #ffffff;
+        --brand-text: #1f2328;
+        --brand-accent: #0969da;
+      }
+    `;
+    expect(checkBrandThemeBridgeParity(driftedCss, bridge)).toEqual([
+      {
+        scheme: "light",
+        property: "--ui-color-on-accent",
+        expected: "#ffffff",
+        actual: "#111418",
+        reason: "mismatched_value",
+      },
+    ]);
   });
 });

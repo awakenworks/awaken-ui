@@ -262,6 +262,43 @@
 .ui-tabs__tab:disabled { cursor: not-allowed; opacity: 0.55; }
 .ui-tabs__panel { min-width: 0; padding-block: var(--ui-space-4); }
 
+.ui-tabs[data-variant="segmented"] .ui-tabs__list {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: 2px;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-color-surface-muted);
+}
+.ui-tabs[data-variant="segmented"] .ui-tabs__tab {
+  min-height: var(--ui-control-height-sm);
+  padding-inline: var(--ui-space-3);
+  border-block-end: 0;
+  border-radius: calc(var(--ui-radius-control) - 2px);
+}
+.ui-tabs[data-variant="segmented"] .ui-tabs__tab[aria-selected="true"] {
+  color: var(--ui-color-text);
+  background: var(--ui-color-surface);
+  box-shadow: var(--ui-shadow-surface);
+}
+.ui-tabs[data-variant="pills"] .ui-tabs__list {
+  align-items: center;
+  gap: var(--ui-space-1);
+  border-block-end: 0;
+}
+.ui-tabs[data-variant="pills"] .ui-tabs__tab {
+  min-height: var(--ui-control-height-sm);
+  padding-inline: var(--ui-space-3);
+  border: 1px solid var(--ui-color-border);
+  border-radius: 999px;
+}
+.ui-tabs[data-variant="pills"] .ui-tabs__tab[aria-selected="true"] {
+  color: var(--ui-color-on-accent);
+  background: var(--ui-color-accent);
+  border-color: var(--ui-color-accent);
+}
+
 .ui-breadcrumbs__list {
   display: flex;
   min-width: 0;

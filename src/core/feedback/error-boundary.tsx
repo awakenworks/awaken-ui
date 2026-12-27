@@ -3,6 +3,8 @@ import { cx } from "../../internal/cx.js";
 import { Button } from "../primitives/button.js";
 import { InlineNotice } from "./inline-notice.js";
 
+export type ErrorBoundaryVariant = "page" | "panel";
+
 export interface ErrorBoundaryFallbackProps {
   readonly error: Error;
   readonly reset: () => void;
@@ -16,6 +18,10 @@ export interface ErrorBoundaryProps {
   readonly retryLabel?: string | undefined;
   /** Optional secondary action element rendered next to retry in default fallback. */
   readonly secondaryAction?: ReactNode | undefined;
+  /** Optional pure formatter/redactor for the displayed error message in the default fallback. */
+  readonly formatError?: ((error: Error) => string) | undefined;
+  /** Presentation variant: `"page"` (centered max-width) or `"panel"` (full-width embedded surface). Defaults to `"page"`. */
+  readonly variant?: ErrorBoundaryVariant | undefined;
   /** Custom fallback renderer taking full control of error presentation. */
   readonly fallback?: ((props: ErrorBoundaryFallbackProps) => ReactNode) | undefined;
   /** When any value in `resetKeys` changes (e.g. route pathname), the boundary resets automatically. */
@@ -74,11 +80,17 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
     const title = this.props.title ?? "Render error";
     const retryLabel = this.props.retryLabel ?? "Retry";
+    const variant = this.props.variant ?? "page";
+    const message = this.props.formatError ? this.props.formatError(error) : error.message;
     return (
-      <div className={cx("ui-error-boundary", this.props.className)} role="alert">
+      <div
+        className={cx("ui-error-boundary", this.props.className)}
+        data-variant={variant === "panel" ? "panel" : undefined}
+        role="alert"
+      >
         <InlineNotice tone="danger" title={title}>
           <div className="ui-error-boundary__body">
-            <span>{error.message || title}</span>
+            <span>{message || title}</span>
             <div className="ui-error-boundary__actions">
               <Button size="sm" variant="primary" onClick={this.reset}>
                 {retryLabel}

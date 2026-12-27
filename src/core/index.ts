@@ -318,11 +318,7 @@ export {
   type InlineNoticeProps,
   type InlineNoticeTone,
 } from "./feedback/inline-notice.js";
-export {
-  ErrorBoundary,
-  type ErrorBoundaryFallbackProps,
-  type ErrorBoundaryProps,
-} from "./feedback/error-boundary.js";
+export { ErrorBoundary, type ErrorBoundaryFallbackProps, type ErrorBoundaryProps, type ErrorBoundaryVariant } from "./feedback/error-boundary.js";
 export {
   TaskTray,
   TaskTrayProvider,
@@ -426,17 +422,7 @@ export {
   ToolbarSpacer,
 } from "./surfaces/toolbar.js";
 
-export {
-  Tabs,
-  TabList,
-  Tab,
-  TabPanel,
-  type TabsProps,
-  type TabsActivationMode,
-  type TabsOrientation,
-  type TabProps,
-  type TabPanelProps,
-} from "./navigation/tabs.js";
+export { Tabs, TabList, Tab, TabPanel, type TabsProps, type TabsActivationMode, type TabsOrientation, type TabsVariant, type TabProps, type TabPanelProps } from "./navigation/tabs.js";
 export {
   TabNav,
   TabNavItem,

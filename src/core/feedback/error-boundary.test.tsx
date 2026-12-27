@@ -76,4 +76,26 @@ describe("ErrorBoundary", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reload section" }));
     expect(screen.getByTestId("flaky-ok")).toBeInTheDocument();
   });
+
+  it("supports formatError redaction and panel variant in default fallback", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    function LeakyChild(): never {
+      throw new Error("Upstream failed with Bearer secret_xyz_123");
+    }
+
+    render(
+      <ErrorBoundary
+        title="Panel fault"
+        variant="panel"
+        formatError={(err) => err.message.replace(/Bearer\s+\S+/g, "[REDACTED]")}
+      >
+        <LeakyChild />
+      </ErrorBoundary>,
+    );
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveAttribute("data-variant", "panel");
+    expect(alert).toHaveTextContent("Upstream failed with [REDACTED]");
+    expect(alert).not.toHaveTextContent("secret_xyz_123");
+  });
 });

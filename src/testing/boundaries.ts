@@ -18,6 +18,8 @@ export type TokenUsageOptions = Readonly<{
   disallowRawColorFunctions?: boolean | undefined;
   /** Flag magic numeric `z-index` values (`|n| > 1`) in CSS instead of `var(--ui-z-*)`. */
   disallowRawZIndex?: boolean | undefined;
+  /** Flag magic numeric inline `zIndex: <n>` (`|n| > 1`) values in JS/TS/TSX files with these extensions (e.g. `[".tsx", ".ts"]`). */
+  disallowRawZIndexInExtensions?: readonly string[] | undefined;
   /** Flag mutating global scale tokens (`--ui-space-*`, `--ui-font-*`, `--ui-radius-*`, `--ui-z-*`, `--ui-duration-*`, `--ui-ease-*`) inside component selectors. */
   disallowGlobalTokenMutation?: boolean | undefined;
 }>;
@@ -63,6 +65,7 @@ const RAW_HEX_RE =
   /(?:^|[\s:(,"'])(#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8}))(?![A-Za-z0-9_-])/g;
 const RAW_COLOR_FN_RE = /\b(?:rgba?|hsla?|oklch|oklab|hwb|lab|lch)\s*\([^)]*\)/gi;
 const RAW_Z_INDEX_RE = /\bz-index\s*:\s*(-?\d+)\b/gi;
+const RAW_TSX_Z_INDEX_RE = /\bzIndex\s*:\s*(-?\d+)\b/g;
 const GLOBAL_SCALE_TOKEN_DECL_RE = /(--ui-(?:space|font|radius|z|duration|ease)-[A-Za-z0-9_-]+)\s*:/g;
 const THEME_ROOT_SELECTOR_RE = /(?::root|\[data-(?:theme|brand|density|ui-theme)\b)/;
 const REDUCED_MOTION_MEDIA_RE = /@media[^{]*prefers-reduced-motion\s*:\s*reduce/i;
@@ -243,6 +246,11 @@ export function checkTokenUsage(options: TokenUsageOptions): readonly TokenUsage
       ext.startsWith(".") ? ext.toLowerCase() : `.${ext.toLowerCase()}`,
     ),
   );
+  const zIndexExtensions = new Set(
+    (options.disallowRawZIndexInExtensions ?? []).map((ext) =>
+      ext.startsWith(".") ? ext.toLowerCase() : `.${ext.toLowerCase()}`,
+    ),
+  );
   const issues: TokenUsageIssue[] = [];
 
   for (const entry of options.files) {
@@ -301,6 +309,19 @@ export function checkTokenUsage(options: TokenUsageOptions): readonly TokenUsage
 
     if (options.disallowRawZIndex && isCss) {
       for (const match of stripped.matchAll(RAW_Z_INDEX_RE)) {
+        const numeric = Number.parseInt(match[1]!, 10);
+        if (Math.abs(numeric) <= 1) continue;
+        issues.push({
+          file: path,
+          kind: "raw_z_index",
+          value: match[0],
+          line: lineNumberAt(stripped, match.index ?? 0),
+        });
+      }
+    }
+
+    if (zIndexExtensions.has(ext) && !isCss) {
+      for (const match of stripped.matchAll(RAW_TSX_Z_INDEX_RE)) {
         const numeric = Number.parseInt(match[1]!, 10);
         if (Math.abs(numeric) <= 1) continue;
         issues.push({

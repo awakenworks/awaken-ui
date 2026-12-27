@@ -147,6 +147,30 @@
   border-radius: var(--ui-radius-control);
 }
 
+.ui-chat-composer__actions button[data-has-label="true"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-1);
+  padding-inline: var(--ui-space-3);
+  font-size: var(--ui-font-size-sm);
+  font-weight: var(--ui-font-weight-medium);
+  white-space: nowrap;
+}
+
+.ui-chat-composer[data-density="compact"] {
+  padding: var(--ui-space-2);
+}
+
+.ui-chat-composer[data-density="compact"] .ui-chat-composer__controls {
+  margin-block-start: var(--ui-space-1);
+}
+
+.ui-chat-composer[data-density="compact"] .ui-chat-composer__actions button {
+  min-width: var(--ui-control-height-sm);
+  height: var(--ui-control-height-sm);
+}
+
 .ui-chat-composer__actions button:disabled {
   cursor: not-allowed;
   opacity: 0.45;

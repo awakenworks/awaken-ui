@@ -107,6 +107,11 @@ body:has(.ui-overlay__viewport, .ui-drawer__viewport[data-modal], .ui-dialog-sur
   margin-inline: auto;
 }
 
+.ui-error-boundary[data-variant="panel"] {
+  max-inline-size: none;
+  margin-inline: 0;
+}
+
 .ui-error-boundary__body {
   display: flex;
   flex-direction: column;

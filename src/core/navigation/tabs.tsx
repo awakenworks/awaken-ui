@@ -15,11 +15,14 @@ import { cx } from "../../internal/cx.js";
 
 export type TabsActivationMode = "automatic" | "manual";
 export type TabsOrientation = "horizontal" | "vertical";
+export type TabsVariant = "underline" | "segmented" | "pills";
 export type TabsProps = HTMLAttributes<HTMLDivElement> & {
   readonly value: string;
   readonly onValueChange: (value: string) => void;
   readonly activationMode?: TabsActivationMode;
   readonly orientation?: TabsOrientation;
+  /** Visual recipe for the tab strip: `"underline"` (default), `"segmented"`, or `"pills"`. */
+  readonly variant?: TabsVariant | undefined;
   readonly ref?: Ref<HTMLDivElement> | undefined;
 };
 
@@ -56,6 +59,7 @@ export function Tabs({
   onValueChange,
   activationMode = "automatic",
   orientation = "horizontal",
+  variant = "underline",
   className,
   children,
   ref,
@@ -68,7 +72,13 @@ export function Tabs({
   );
   return (
     <TabsContext.Provider value={contextValue}>
-      <div {...props} ref={ref} className={cx("ui-tabs", className)} data-orientation={orientation}>
+      <div
+        {...props}
+        ref={ref}
+        className={cx("ui-tabs", className)}
+        data-orientation={orientation}
+        data-variant={variant === "underline" ? undefined : variant}
+      >
         {children}
       </div>
     </TabsContext.Provider>

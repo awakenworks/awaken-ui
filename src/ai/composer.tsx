@@ -6,6 +6,7 @@ import {
   useState,
   type ChangeEvent,
   type ClipboardEvent,
+  type CSSProperties,
   type DragEvent,
   type FormEvent,
   type KeyboardEvent,
@@ -29,6 +30,8 @@ import type {
 } from "../headless/voice-recorder.js";
 
 export type ChatComposerSendMode = "modifier-enter" | "enter";
+export type ChatComposerContainerTag = "form" | "div";
+export type ChatComposerDensity = "comfortable" | "compact";
 
 export function resizeComposerToContent(textarea: HTMLTextAreaElement | null): void {
   if (!textarea) return;
@@ -100,8 +103,16 @@ export type ChatComposerProps = {
   readonly leadingActions?: ReactNode;
   /** Optional custom trailing controls rendered inside the action cluster before stop/send buttons (e.g. product-specific voice input). */
   readonly trailingActions?: ReactNode;
+  /** Explicit send button content (e.g. text label or icon+text); takes precedence over `sendIcon`. */
+  readonly sendContent?: ReactNode;
   readonly sendIcon?: ReactNode;
   readonly stopIcon?: ReactNode;
+  /** Render wrapper as `"form"` (default) or `"div"` when embedded inside an outer `<form>`. */
+  readonly as?: ChatComposerContainerTag | undefined;
+  /** Composer padding and control density (`"comfortable"` default or `"compact"` for tight panes). */
+  readonly density?: ChatComposerDensity | undefined;
+  /** Optional inline styles forwarded to the `<textarea>` input element. */
+  readonly inputStyle?: CSSProperties | undefined;
   readonly attachments?: readonly ChatAttachmentItem[] | undefined;
   readonly onAttachFiles?: ((files: readonly File[]) => void) | undefined;
   readonly onRemoveAttachment?: ((id: string) => void) | undefined;
@@ -147,8 +158,12 @@ export function ChatComposer({
   hint,
   leadingActions,
   trailingActions,
+  sendContent,
   sendIcon,
   stopIcon,
+  as = "form",
+  density = "comfortable",
+  inputStyle,
   attachments,
   onAttachFiles,
   onRemoveAttachment,
@@ -225,19 +240,19 @@ export function ChatComposer({
     event.target.value = "";
   };
 
-  const onDragEnter = (event: DragEvent<HTMLFormElement>) => {
+  const onDragEnter = (event: DragEvent<HTMLElement>) => {
     if (!onAttachFiles || disabled) return;
     event.preventDefault();
     dragDepthRef.current += 1;
     setIsDragging(true);
   };
 
-  const onDragOver = (event: DragEvent<HTMLFormElement>) => {
+  const onDragOver = (event: DragEvent<HTMLElement>) => {
     if (!onAttachFiles || disabled) return;
     event.preventDefault();
   };
 
-  const onDragLeave = (event: DragEvent<HTMLFormElement>) => {
+  const onDragLeave = (event: DragEvent<HTMLElement>) => {
     if (!onAttachFiles || disabled) return;
     event.preventDefault();
     dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
@@ -246,7 +261,7 @@ export function ChatComposer({
     }
   };
 
-  const onDrop = (event: DragEvent<HTMLFormElement>) => {
+  const onDrop = (event: DragEvent<HTMLElement>) => {
     if (!onAttachFiles || disabled) return;
     event.preventDefault();
     dragDepthRef.current = 0;
@@ -278,16 +293,10 @@ export function ChatComposer({
   const resolvedDropLabel =
     dropZoneLabel ?? uiLabels.attachments?.dropFiles ?? "Drop files to attach";
 
-  return (
-    <form
-      className={cx("ui-chat-composer", className)}
-      data-dragging={isDragging ? "true" : undefined}
-      onDragEnter={onAttachFiles ? onDragEnter : undefined}
-      onDragLeave={onAttachFiles ? onDragLeave : undefined}
-      onDragOver={onAttachFiles ? onDragOver : undefined}
-      onDrop={onAttachFiles ? onDrop : undefined}
-      onSubmit={onFormSubmit}
-    >
+  const resolvedSendBody = sendContent ?? sendIcon ?? <ArrowUp />;
+  const hasExplicitContent = sendContent !== undefined;
+  const body = (
+    <>
       {isDragging ? (
         <div className="ui-chat-composer__dropzone" role="status">
           {resolvedDropLabel}
@@ -306,6 +315,7 @@ export function ChatComposer({
           ref={ref}
           data-testid={testIds?.input}
           className={cx("ui-chat-composer__input", classes?.input)}
+          style={inputStyle}
           rows={1}
           value={value}
           disabled={disabled}
@@ -360,11 +370,40 @@ export function ChatComposer({
               {stopIcon ?? <Square />}
             </button>
           ) : null}
-          <button data-testid={testIds?.send} className={classes?.send} type="submit" disabled={!canSubmit} aria-label={sendLabel} title={sendLabel}>
-            {sendIcon ?? <ArrowUp />}
+          <button
+            data-testid={testIds?.send}
+            data-has-label={hasExplicitContent ? "true" : undefined}
+            className={classes?.send}
+            type={as === "div" ? "button" : "submit"}
+            onClick={as === "div" ? submit : undefined}
+            disabled={!canSubmit}
+            aria-label={sendLabel}
+            title={sendLabel}
+          >
+            {resolvedSendBody}
           </button>
         </div>
       </div>
+    </>
+  );
+
+  const sharedWrapperProps = {
+    className: cx("ui-chat-composer", className),
+    "data-dragging": isDragging ? "true" : undefined,
+    "data-density": density === "compact" ? "compact" : undefined,
+    onDragEnter: onAttachFiles ? onDragEnter : undefined,
+    onDragLeave: onAttachFiles ? onDragLeave : undefined,
+    onDragOver: onAttachFiles ? onDragOver : undefined,
+    onDrop: onAttachFiles ? onDrop : undefined,
+  };
+
+  if (as === "div") {
+    return <div {...sharedWrapperProps}>{body}</div>;
+  }
+
+  return (
+    <form {...sharedWrapperProps} onSubmit={onFormSubmit}>
+      {body}
     </form>
   );
 }

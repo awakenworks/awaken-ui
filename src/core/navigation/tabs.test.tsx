@@ -108,4 +108,27 @@ describe("Tabs", () => {
     await user.keyboard("{ArrowRight}");
     expect(overview).toHaveAttribute("aria-selected", "true");
   });
+
+  it("exposes segmented and pills variants while keeping default underline clean", () => {
+    const { container, rerender } = render(
+      <Tabs value="a" onValueChange={() => undefined}>
+        <TabList aria-label="Variants"><Tab value="a">A</Tab><Tab value="b">B</Tab></TabList>
+      </Tabs>,
+    );
+    expect(container.querySelector(".ui-tabs")).not.toHaveAttribute("data-variant");
+
+    rerender(
+      <Tabs value="a" onValueChange={() => undefined} variant="segmented">
+        <TabList aria-label="Variants"><Tab value="a">A</Tab><Tab value="b">B</Tab></TabList>
+      </Tabs>,
+    );
+    expect(container.querySelector(".ui-tabs")).toHaveAttribute("data-variant", "segmented");
+
+    rerender(
+      <Tabs value="a" onValueChange={() => undefined} variant="pills">
+        <TabList aria-label="Variants"><Tab value="a">A</Tab><Tab value="b">B</Tab></TabList>
+      </Tabs>,
+    );
+    expect(container.querySelector(".ui-tabs")).toHaveAttribute("data-variant", "pills");
+  });
 });

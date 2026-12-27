@@ -16,6 +16,8 @@ export {
   isComposerSubmitShortcut,
   resizeComposerToContent,
   useAutoGrowingComposer,
+  type ChatComposerContainerTag,
+  type ChatComposerDensity,
   type ChatComposerProps,
   type ChatComposerSendMode,
   type ChatComposerTestIds,

@@ -109,6 +109,10 @@ export interface UseUiAppearanceOptions {
   readonly densityStorageKey?: string | undefined;
   /** Optional custom `data-theme` attribute values (e.g. `{ light: "daylight" }`) matching `createBrandThemeCss`. */
   readonly themeAttrMap?: UiThemeAttrMap | undefined;
+  /** Optional `data-brand` attribute synchronized onto `<html>` so portaled overlays retain brand token scope. */
+  readonly brand?: string | undefined;
+  /** Synchronize theme and density updates across same-origin browser tabs via `storage` events (defaults to `true`). */
+  readonly syncCrossTab?: boolean | undefined;
 }
 
 export interface UseUiAppearanceResult {
@@ -135,6 +139,8 @@ export function useUiAppearance(options: UseUiAppearanceOptions = {}): UseUiAppe
     themeStorageKey,
     densityStorageKey,
     themeAttrMap,
+    brand,
+    syncCrossTab = true,
   } = options;
   const lightAttr = themeAttrMap?.light;
   const darkAttr = themeAttrMap?.dark;
@@ -158,11 +164,35 @@ export function useUiAppearance(options: UseUiAppearanceOptions = {}): UseUiAppe
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
+  useEffect(() => {
+    if (!syncCrossTab || typeof window === "undefined") return;
+    if (!themeStorageKey && !densityStorageKey) return;
+    const onStorage = (event: StorageEvent) => {
+      if (themeStorageKey && event.key === themeStorageKey) {
+        const next = event.newValue;
+        if (next === "light" || next === "dark" || next === "system") {
+          setThemeState(next);
+        }
+      }
+      if (densityStorageKey && event.key === densityStorageKey) {
+        const next = event.newValue;
+        if (next === "comfortable" || next === "compact") {
+          setDensityState(next);
+        }
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [densityStorageKey, syncCrossTab, themeStorageKey]);
+
   const resolvedTheme: "light" | "dark" = theme === "system" ? systemScheme : theme;
 
   useEffect(() => {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
+    if (brand) {
+      root.dataset.brand = brand;
+    }
     if (resolvedTheme === "dark") {
       root.dataset.theme = darkAttr ?? "dark";
     } else if (lightAttr) {
@@ -177,7 +207,7 @@ export function useUiAppearance(options: UseUiAppearanceOptions = {}): UseUiAppe
     } else {
       delete root.dataset.density;
     }
-  }, [darkAttr, density, lightAttr, resolvedTheme, theme]);
+  }, [brand, darkAttr, density, lightAttr, resolvedTheme, theme]);
 
   const setTheme = useCallback(
     (next: UiThemePreference) => {

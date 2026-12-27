@@ -69,3 +69,34 @@ it("keeps value-driven native measurement available without ResizeObserver", () 
   expect(field.style.height).toBe("42px");
   expect(props.onSubmit).not.toHaveBeenCalled();
 });
+
+it("supports div wrapper, explicit sendContent, compact density, and inputStyle", () => {
+  const onSubmit = vi.fn();
+  const { container } = render(
+    <ChatComposer
+      as="div"
+      density="compact"
+      value="Hello world"
+      onChange={() => {}}
+      onSubmit={onSubmit}
+      ariaLabel="Prompt"
+      placeholder="Prompt"
+      sendLabel="Dispatch"
+      sendContent={<span>Dispatch</span>}
+      inputStyle={{ minHeight: 28 }}
+      testIds={{ input: "c-input", send: "c-send" }}
+    />,
+  );
+  expect(container.querySelector("form")).toBeNull();
+  const wrapper = container.querySelector(".ui-chat-composer");
+  expect(wrapper).toHaveAttribute("data-density", "compact");
+  expect(screen.getByTestId("c-input")).toHaveStyle({ minHeight: "28px" });
+  const sendBtn = screen.getByTestId("c-send");
+  expect(sendBtn).toHaveAttribute("type", "button");
+  expect(sendBtn).toHaveAttribute("data-has-label", "true");
+  expect(sendBtn).toHaveTextContent("Dispatch");
+  act(() => {
+    sendBtn.click();
+  });
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+});
