@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.43.0
+
+- **`DataGrid` tbody/chips/sticky, `WizardStepper`, Copilot conversation store, `testIds` & `@awaken/ui/ai/markdown` (`@awaken/ui/core`, `@awaken/ui/glassbox`, `@awaken/ui/headless`, `@awaken/ui/workbench`, `@awaken/ui/ai`)** (`src/core/data/grid.tsx`, `src/workbench/wizard-stepper.tsx`, `src/headless/copilot-conversations.ts`, `src/ai/markdown.tsx`):
+  - Add `WizardStepper`, `DataGrid` sticky headers/chips/tbody customizations, `SegmentedControl` & `CommandPalette` test hooks, `GlassBoxPipelineRail` / `GlassBoxProposalCard` enhancements, `createCopilotConversationStore`, and direct `@awaken/ui/ai/markdown` export.
+- **Immutable Undo/Redo History Stack (`@awaken/ui/pure`, `@awaken/ui/headless`)** (`src/pure/history-stack.ts`, `src/headless/use-history-stack.ts`):
+  - Export `createHistoryStack`, `pushHistory`, `replacePresentHistory` (live drag/scrub preview), `undoHistory`, `redoHistory`, `resetHistory`, `canUndoHistory`, and `canRedoHistory` with zero React/DOM dependencies.
+  - Export `useHistoryStack` with bounded history depth, custom equality check, and opt-in `Mod+Z` / `Mod+Shift+Z` / `Ctrl+Y` keyboard shortcuts that automatically ignore editable inputs.
+- **Visibility-Aware Overlap-Safe Polling (`@awaken/ui/headless`)** (`src/headless/use-visibility-interval.ts`):
+  - Export `useVisibilityInterval` to suspend background-tab polling (`pauseWhenHidden`), prevent overlapping in-flight async ticks (`preventOverlap`), and support `runOnVisible`, `immediate`, and `onError`.
+- **2D Canvas Handle Manipulation, Snapping & `CanvasViewport` Fixes (`@awaken/ui/pure`, `@awaken/ui/workbench`)** (`src/pure/canvas-viewport.ts`, `src/pure/canvas-handles.ts`, `src/workbench/canvas-viewport.tsx`, `src/workbench/canvas-selection-box.tsx`, `src/styles/components-canvas.css`):
+  - Fix `CanvasViewport` toolbar Zoom In/Out buttons to anchor around viewport center instead of `(0, 0)` and forward caller pointer/wheel/keyboard handlers cleanly.
+  - Export `CanvasPoint`, `screenToCanvasPoint`, `canvasToScreenPoint`, `getBoundsHandles`, `resizeBoundsFromHandle` (`Shift` aspect lock, `Alt` center resize, opposite-edge anchoring), `snapCanvasPoint` (target > guide > grid priority), `computePolygonMidpoints`, and `computePointsBounds`.
+  - Export composable `CanvasSelectionBox` with 8 perimeter resize handles, zoom-scaled pointer dragging, `data-canvas-interactive="true"` pan isolation, arrow-key nudging, and `onCommit` history hook.
+- **Transitive Headless Chunk Classification, Modularized Core Styles & Pattern Audit Gate (`@awaken/ui/brand/vite`, `@awaken/ui/testing`)** (`src/internal/headless/chunk-packages.ts`, `src/styles/components-forms.css`, `src/styles/components-data.css`, `src/testing/patterns.ts`, `src/testing/audit.ts`):
+  - Include transitive headless runtime prefixes (`@floating-ui/`, `tabbable/`, `use-sync-external-store/`) inside `HEADLESS_CHUNK_PACKAGE_PREFIXES` so `classifyAwakenUiChunk` and `createAwakenUiCodeSplitting` eliminate Rollup circular-chunk workarounds in consumers.
+  - Split the 500-line `components-forms-data.css` into `components-forms.css` and `components-data.css` with zero public CSS contract change.
+  - Export `checkForbiddenPatterns`, `NO_RAW_SET_INTERVAL_RULE`, and `NO_RAW_FETCH_RULE`, integrated with `runDesignSystemAudit({ forbiddenPatterns })`.
+
 ## 0.42.0
 
 - **`ErrorBoundary` panel variant & `formatError` hook (`@awaken/ui/core`)** (`src/core/feedback/error-boundary.tsx`, `src/styles/components-feedback-identity.css`, `src/core/index.ts`):
