@@ -12,6 +12,9 @@ describe("@awaken/ui/brand/vite chunk guard", () => {
     expect(classifyAwakenUiChunk("/app/node_modules/react/index.js")).toBe("vendor-react");
     expect(classifyAwakenUiChunk("/app/node_modules/.pnpm/@awaken+ui@0.30.0/node_modules/@awaken/ui/dist/core/index.js")).toBe("vendor-awaken-ui");
     expect(classifyAwakenUiChunk(`/app/node_modules/${HEADLESS_CHUNK_PACKAGE_PREFIXES[0]}react/dialog/index.js`)).toBe("vendor-awaken-ui");
+    expect(classifyAwakenUiChunk("/app/node_modules/.pnpm/@floating-ui+react@0.27.0/node_modules/@floating-ui/react/dist/index.mjs")).toBe("vendor-awaken-ui");
+    expect(classifyAwakenUiChunk("/app/node_modules/tabbable/dist/index.esm.js")).toBe("vendor-awaken-ui");
+    expect(classifyAwakenUiChunk("/app/node_modules/use-sync-external-store/shim/index.js")).toBe("vendor-awaken-ui");
     expect(classifyAwakenUiChunk("/app/node_modules/.pnpm/@awaken+ui@0.40.0/node_modules/@awaken/ui/dist/ai/index.js")).toBe("vendor-awaken-ui-ai");
     expect(classifyAwakenUiChunk("/app/node_modules/marked/lib/marked.esm.js")).toBe("vendor-awaken-ui-ai");
     expect(classifyAwakenUiChunk("/app/node_modules/dompurify/dist/purify.es.mjs")).toBe("vendor-awaken-ui-ai");

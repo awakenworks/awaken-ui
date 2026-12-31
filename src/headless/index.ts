@@ -179,3 +179,12 @@ export {
   useResolvedCssTokens,
   type ResolveCssTokensOptions,
 } from "./use-resolved-css-tokens.js";
+export {
+  useHistoryStack,
+  type UseHistoryStackOptions,
+  type UseHistoryStackResult,
+} from "./use-history-stack.js";
+export {
+  useVisibilityInterval,
+  type UseVisibilityIntervalOptions,
+} from "./use-visibility-interval.js";

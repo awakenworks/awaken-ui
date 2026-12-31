@@ -77,6 +77,10 @@ export {
   type CanvasViewportProps,
 } from "./canvas-viewport.js";
 export {
+  CanvasSelectionBox,
+  type CanvasSelectionBoxProps,
+} from "./canvas-selection-box.js";
+export {
   WizardStepper,
   type WizardStep,
   type WizardStepState,

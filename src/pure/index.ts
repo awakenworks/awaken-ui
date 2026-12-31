@@ -115,11 +115,41 @@ export {
   type VirtualWindowInput,
 } from "./data-grid.js";
 export {
+  canvasToScreenPoint,
   clampCanvasZoom,
   DEFAULT_CANVAS_TRANSFORM,
   fitCanvasBounds,
   panCanvasTransform,
+  screenToCanvasPoint,
   zoomCanvasAroundPoint,
   type CanvasBounds,
+  type CanvasPoint,
   type CanvasTransform,
 } from "./canvas-viewport.js";
+export {
+  ALL_CANVAS_RESIZE_HANDLES,
+  computePointsBounds,
+  computePolygonMidpoints,
+  getBoundsHandles,
+  resizeBoundsFromHandle,
+  snapCanvasPoint,
+  type CanvasBoundsHandlePosition,
+  type CanvasResizeHandle,
+  type CanvasSnapOptions,
+  type CanvasSnapResult,
+  type CanvasSnapTarget,
+  type ResizeBoundsOptions,
+} from "./canvas-handles.js";
+export {
+  canRedoHistory,
+  canUndoHistory,
+  createHistoryStack,
+  pushHistory,
+  redoHistory,
+  replacePresentHistory,
+  resetHistory,
+  undoHistory,
+  type CreateHistoryStackOptions,
+  type HistoryStack,
+  type PushHistoryOptions,
+} from "./history-stack.js";

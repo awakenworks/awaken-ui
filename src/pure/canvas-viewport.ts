@@ -1,3 +1,8 @@
+export interface CanvasPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
 export interface CanvasTransform {
   readonly x: number;
   readonly y: number;
@@ -71,4 +76,27 @@ export function fitCanvasBounds(
   const x = (viewport.width - content.width * zoom) / 2 - content.x * zoom;
   const y = (viewport.height - content.height * zoom) / 2 - content.y * zoom;
   return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, zoom };
+}
+
+/** Convert a viewport-local point `(x, y)` into world/canvas coordinates under `transform`. */
+export function screenToCanvasPoint(
+  point: CanvasPoint,
+  transform: CanvasTransform,
+): CanvasPoint {
+  const zoom = Number.isFinite(transform.zoom) && transform.zoom !== 0 ? transform.zoom : 1;
+  return {
+    x: (point.x - transform.x) / zoom,
+    y: (point.y - transform.y) / zoom,
+  };
+}
+
+/** Convert a world/canvas coordinate `(x, y)` into viewport-local pixels under `transform`. */
+export function canvasToScreenPoint(
+  point: CanvasPoint,
+  transform: CanvasTransform,
+): CanvasPoint {
+  return {
+    x: point.x * transform.zoom + transform.x,
+    y: point.y * transform.zoom + transform.y,
+  };
 }

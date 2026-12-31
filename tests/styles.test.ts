@@ -8,7 +8,7 @@ const aggregate = readFileSync(resolve(root, "components.css"), "utf8");
 const core = readFileSync(resolve(root, "components-core.css"), "utf8");
 const overlays = readFileSync(resolve(root, "components-overlays.css"), "utf8");
 const chat = readFileSync(resolve(root, "components-chat.css"), "utf8");
-const forms = readFileSync(resolve(root, "components-forms-data.css"), "utf8");
+const forms = `${readFileSync(resolve(root, "components-forms.css"), "utf8")}\n${readFileSync(resolve(root, "components-data.css"), "utf8")}`;
 const layout = readFileSync(resolve(root, "components-layout-navigation.css"), "utf8");
 
 function cssBlockDepth(source: string): { minimum: number; final: number } {
@@ -45,7 +45,8 @@ describe("shared browser styling", () => {
       '@import "./components-menu.css";',
       '@import "./components-feedback-identity.css";',
       '@import "./components-chat.css";',
-      '@import "./components-forms-data.css";',
+      '@import "./components-forms.css";',
+      '@import "./components-data.css";',
       '@import "./components-combobox.css";',
       '@import "./components-pickers.css";',
       '@import "./components-layout-navigation.css";',

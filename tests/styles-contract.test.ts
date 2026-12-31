@@ -49,7 +49,8 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
       '@import "./components-overlays.css";',
       '@import "./components-menu.css";',
       '@import "./components-feedback-identity.css";',
-      '@import "./components-forms-data.css";',
+      '@import "./components-forms.css";',
+      '@import "./components-data.css";',
       '@import "./components-combobox.css";',
       '@import "./components-pickers.css";',
       '@import "./components-layout-navigation.css";',
@@ -121,7 +122,8 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
       "src/styles/components-menu.css",
       "src/styles/components-feedback-identity.css",
       "src/styles/components-chat.css",
-      "src/styles/components-forms-data.css",
+      "src/styles/components-forms.css",
+      "src/styles/components-data.css",
       "src/styles/components-combobox.css",
       "src/styles/components-pickers.css",
       "src/styles/components-layout-navigation.css",
@@ -264,7 +266,7 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
 
   it("provides forced-colors high-contrast support for overlays and form controls", () => {
     const overlays = readFileSync(resolve(stylesDir, "components-overlays.css"), "utf8");
-    const forms = readFileSync(resolve(stylesDir, "components-forms-data.css"), "utf8");
+    const forms = `${readFileSync(resolve(stylesDir, "components-forms.css"), "utf8")}\n${readFileSync(resolve(stylesDir, "components-data.css"), "utf8")}`;
     expect(overlays).toMatch(/@media\s*\(\s*forced-colors:\s*active\s*\)/);
     expect(overlays).toContain("HighlightText");
     expect(overlays).toContain("CanvasText");
@@ -300,7 +302,7 @@ describe("layered CSS entrypoints and awaken theme contract", () => {
 
   it("keeps family surface elevation single-edged and badges borderless outside forced-colors", () => {
     const family = readFileSync(resolve(stylesDir, "family.css"), "utf8");
-    const forms = readFileSync(resolve(stylesDir, "components-forms-data.css"), "utf8");
+    const forms = `${readFileSync(resolve(stylesDir, "components-forms.css"), "utf8")}\n${readFileSync(resolve(stylesDir, "components-data.css"), "utf8")}`;
     expect(family).not.toMatch(/--aw-shadow-surface:[^;]*0 0 0 1px/);
     expect(family).toContain("--ui-color-surface-raised: var(--aw-raised);");
     expect(family).toContain("--ui-color-surface-hover: var(--aw-hover);");

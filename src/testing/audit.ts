@@ -12,6 +12,11 @@ import {
 import { checkContrastPairs, type ContrastIssue, type ContrastPair } from "./contrast.js";
 import { loadAllUiDistTokens, loadContractTokens } from "./index.js";
 import {
+  checkForbiddenPatterns,
+  type ForbiddenPatternIssue,
+  type ForbiddenPatternRule,
+} from "./patterns.js";
+import {
   applyTokenRatchetBaseline,
   loadTokenRatchetBaseline,
   writeTokenRatchetBaseline,
@@ -115,6 +120,14 @@ export interface DesignSystemAuditOptions {
     readonly maxLines: number;
     readonly exemptions?: Readonly<Record<string, number>> | undefined;
   }> | undefined;
+  /** Optional declarative forbidden-pattern checks (e.g. raw `setInterval(` or `fetch(` in UI components). */
+  readonly forbiddenPatterns?: Readonly<{
+    readonly files?: readonly SourceFileInput[] | undefined;
+    readonly dirs?: readonly string[] | undefined;
+    readonly baseDir?: string | undefined;
+    readonly excludePatterns?: readonly RegExp[] | undefined;
+    readonly rules: readonly ForbiddenPatternRule[];
+  }> | undefined;
 }
 
 export interface UnusedStyleImportIssue {
@@ -131,6 +144,7 @@ export interface DesignSystemAuditReport {
   readonly tokenIssues: readonly TokenUsageIssue[];
   readonly tokenRatchetIssues: readonly TokenRatchetIssue[];
   readonly fileLineIssues: readonly FileLineLimitIssue[];
+  readonly patternIssues: readonly ForbiddenPatternIssue[];
   readonly rootImportFiles: readonly string[];
   readonly unusedStyleImports: readonly UnusedStyleImportIssue[];
 }
@@ -243,6 +257,28 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
     });
   }
 
+  let patternIssues: readonly ForbiddenPatternIssue[] = [];
+  if (options.forbiddenPatterns) {
+    const patternDirs =
+      options.forbiddenPatterns.dirs
+      ?? (!options.forbiddenPatterns.files && options.srcDir ? [options.srcDir] : []);
+    const patternFiles: SourceFileInput[] = [
+      ...(options.forbiddenPatterns.files ?? []),
+      ...(patternDirs.length > 0
+        ? loadDirInputs(
+            patternDirs,
+            SOURCE_EXTS,
+            options.forbiddenPatterns.baseDir ?? options.srcDir,
+            options.forbiddenPatterns.excludePatterns,
+          )
+        : []),
+    ];
+    patternIssues = checkForbiddenPatterns({
+      files: patternFiles,
+      rules: options.forbiddenPatterns.rules,
+    });
+  }
+
   const rootImportFiles: string[] = [];
   const unusedStyleImports: UnusedStyleImportIssue[] = [];
   if (options.srcDir) {
@@ -284,6 +320,7 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
     + tokenIssues.length
     + tokenRatchetIssues.length
     + fileLineIssues.length
+    + patternIssues.length
     + rootImportFiles.length
     + unusedStyleImports.length;
 
@@ -295,6 +332,7 @@ export function runDesignSystemAudit(options: DesignSystemAuditOptions): DesignS
     tokenIssues,
     tokenRatchetIssues,
     fileLineIssues,
+    patternIssues,
     rootImportFiles,
     unusedStyleImports,
   };

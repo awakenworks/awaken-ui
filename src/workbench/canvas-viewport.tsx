@@ -67,6 +67,12 @@ export function CanvasViewport({
   className,
   children,
   ref,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
+  onWheel,
+  onKeyDown,
   ...props
 }: CanvasViewportProps) {
   const uiLabels = useUiLabels();
@@ -83,6 +89,14 @@ export function CanvasViewport({
     zoomStep,
   });
 
+  const getViewportCenter = () => {
+    const rect = stageRef.current?.getBoundingClientRect();
+    return {
+      x: rect ? rect.width / 2 : 0,
+      y: rect ? rect.height / 2 : 0,
+    };
+  };
+
   const setStageRef = (node: HTMLDivElement | null) => {
     stageRef.current = node;
     if (typeof ref === "function") return ref(node);
@@ -91,7 +105,8 @@ export function CanvasViewport({
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return;
+    onPointerDown?.(event);
+    if (event.defaultPrevented || event.button !== 0) return;
     if (
       event.target instanceof Element
       && event.target.closest('button, a, input, select, textarea, [data-canvas-interactive="true"]')
@@ -104,6 +119,7 @@ export function CanvasViewport({
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    onPointerMove?.(event);
     if (!dragOrigin.current) return;
     const dx = event.clientX - dragOrigin.current.x;
     const dy = event.clientY - dragOrigin.current.y;
@@ -112,6 +128,15 @@ export function CanvasViewport({
   };
 
   const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    onPointerUp?.(event);
+    if (!dragOrigin.current) return;
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    dragOrigin.current = null;
+    setPanning(false);
+  };
+
+  const handlePointerCancel = (event: PointerEvent<HTMLDivElement>) => {
+    onPointerCancel?.(event);
     if (!dragOrigin.current) return;
     event.currentTarget.releasePointerCapture?.(event.pointerId);
     dragOrigin.current = null;
@@ -119,6 +144,8 @@ export function CanvasViewport({
   };
 
   const handleWheel = (event: WheelEvent<HTMLDivElement>) => {
+    onWheel?.(event);
+    if (event.defaultPrevented) return;
     if (wheelZoomRequiresModifier && !event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
     const rect = stageRef.current?.getBoundingClientRect();
@@ -129,16 +156,15 @@ export function CanvasViewport({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget) return;
-    const rect = stageRef.current?.getBoundingClientRect();
-    const cxPoint = rect ? rect.width / 2 : 0;
-    const cyPoint = rect ? rect.height / 2 : 0;
+    onKeyDown?.(event);
+    if (event.defaultPrevented || event.target !== event.currentTarget) return;
+    const center = getViewportCenter();
     if (event.key === "+" || event.key === "=") {
       event.preventDefault();
-      viewport.zoomIn(cxPoint, cyPoint);
+      viewport.zoomIn(center.x, center.y);
     } else if (event.key === "-") {
       event.preventDefault();
-      viewport.zoomOut(cxPoint, cyPoint);
+      viewport.zoomOut(center.x, center.y);
     } else if (event.key === "0") {
       event.preventDefault();
       viewport.reset();
@@ -181,7 +207,7 @@ export function CanvasViewport({
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
       onWheel={handleWheel}
       onKeyDown={handleKeyDown}
     >
@@ -202,7 +228,10 @@ export function CanvasViewport({
             variant="icon"
             aria-label={labels?.zoomOut ?? cvLabels?.zoomOut ?? "Zoom out"}
             icon={<Minimize2 size={14} />}
-            onClick={() => viewport.zoomOut()}
+            onClick={() => {
+              const center = getViewportCenter();
+              viewport.zoomOut(center.x, center.y);
+            }}
           />
           <output className="ui-canvas-viewport__zoom" aria-live="polite">{zoomPct}</output>
           <Button
@@ -211,7 +240,10 @@ export function CanvasViewport({
             variant="icon"
             aria-label={labels?.zoomIn ?? cvLabels?.zoomIn ?? "Zoom in"}
             icon={<Plus size={14} />}
-            onClick={() => viewport.zoomIn()}
+            onClick={() => {
+              const center = getViewportCenter();
+              viewport.zoomIn(center.x, center.y);
+            }}
           />
           <Button
             type="button"

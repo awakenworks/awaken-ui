@@ -56,6 +56,15 @@ export {
   type BrandThemeBridgeShape,
 } from "./theme-bridge.js";
 
+export {
+  checkForbiddenPatterns,
+  NO_RAW_FETCH_RULE,
+  NO_RAW_SET_INTERVAL_RULE,
+  type CheckForbiddenPatternsOptions,
+  type ForbiddenPatternIssue,
+  type ForbiddenPatternRule,
+} from "./patterns.js";
+
 /**
  * Load every `--ui-*` custom property declared in `@awaken/ui`'s
  * `styles/contract.css` (works from both source and compiled `dist`).
